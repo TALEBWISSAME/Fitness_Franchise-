@@ -933,6 +933,29 @@
   gap: 10px;
 }
 
+.profile-health-preview {
+  display: block;
+  margin-top: 16px;
+}
+
+.profile-health-preview > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.profile-health-notice {
+  margin: 14px 0;
+  color: var(--profile-muted);
+  font-size: 13px;
+}
+
+.profile-health-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+
 .profile-cancel-button,
 .profile-save-button {
   min-height: 44px;

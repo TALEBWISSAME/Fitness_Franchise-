@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   ['activities', 'Mes séances', 'M4 12h4l2-6 4 12 2-6h4'],
   ['equipment', 'Catalogue', 'M4 7h16M4 12h16M4 17h16'],
   ['profile', 'Mon profil', 'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+  ['nutrition', 'Ma nutrition', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
 ]
 
 function NavigationIcon({ path }) {
