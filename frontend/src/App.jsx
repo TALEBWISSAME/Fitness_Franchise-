@@ -11,6 +11,7 @@ import ActivitiesPage from './pages/ActivitiesPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import TrainingPage from './pages/TrainingPage.jsx'
 
 import EquipmentPage from './pages/EquipmentPage.jsx'
 import './design-system.css'
@@ -38,13 +39,13 @@ function App() {
   }
 
   return (
-    <div className={`app app-shell${publicPage ? ' app-home' : ''}${currentPage === 'login' ? ' app-login' : ''}${currentPage === 'register' ? ' app-register' : ''}`}>
+    <div className={`app app-shell${publicPage ? ' app-home' : ''}${currentPage === 'login' ? ' app-login' : ''}${currentPage === 'register' ? ' app-register' : ''}${currentPage === 'training' ? ' app-coaching' : ''}`}>
       <a className="skip-link" href="#main-content">
         Aller au contenu
       </a>
 
       {authPage && <PublicHeader currentPage={currentPage} onNavigate={navigate} compact />}
-      {!publicPage && !authPage && <TopNavigation user={user}
+      {!publicPage && !authPage && currentPage !== 'training' && <TopNavigation user={user}
         currentPage={currentPage}
         onNavigate={navigate}
       />}
@@ -65,6 +66,7 @@ function App() {
           {currentPage === 'register' && <RegisterPage onNavigate={navigate} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} user={user} loading={loading} error={error} />}
           {currentPage === 'statistics' && <ConnectedStatistics onNavigate={navigate} />}
+          {currentPage === 'training' && <TrainingPage onNavigate={navigate} />}
         </div></main>
 
         <footer className="footer">

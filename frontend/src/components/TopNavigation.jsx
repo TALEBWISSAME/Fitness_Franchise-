@@ -3,6 +3,7 @@ import BrandMark from './BrandMark.jsx'
 import './TopNavigation.css'
 
 const pages = [
+  ['training', 'Programmes et coaching', 'Vos entraînements personnalisés', 'M4 5h16v16H4zM8 3v4M16 3v4M4 11h16'],
   ['home', 'Accueil', 'Votre point de départ', 'm3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9'],
   ['equipment', 'Équipements', 'Machines et espace réservation', 'M4 17h15a2 2 0 0 1 0 4H4a2 2 0 0 1 0-4Zm11 0 3-13h3M13 8h4M7 19h9'],
   ['activities', 'Activités', 'Les séances disponibles', 'M5 20v-5m5 5V11m5 9V7m5 13V3'],

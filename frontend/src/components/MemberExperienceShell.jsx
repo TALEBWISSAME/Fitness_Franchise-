@@ -3,6 +3,7 @@ import { useAuth } from '../authContext.js'
 import BrandMark from './BrandMark.jsx'
 
 const NAV_ITEMS = [
+  ['training', 'Programmes et coaching', 'M4 5h16v16H4zM8 3v4M16 3v4M4 11h16'],
   ['home', 'Accueil', 'M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9'],
   ['statistics', 'Mes statistiques', 'M4 19h16M6 16v-5m6 5V6m6 10V9'],
   ['activities', 'Mes séances', 'M4 12h4l2-6 4 12 2-6h4'],
