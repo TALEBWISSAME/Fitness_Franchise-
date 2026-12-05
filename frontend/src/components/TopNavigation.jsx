@@ -10,6 +10,7 @@ const pages = [
   ['statistics', 'Mes statistiques', 'Votre rythme d’entraînement', 'M4 19h16M5 14l5-5 4 3 5-7'],
   ['profile', 'Mon profil', 'Votre espace adhérent', 'M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
   ['nutrition', 'Ma nutrition', 'Votre journal alimentaire', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
+  ['wellness', 'Santé, nutrition et badges', 'Votre espace adhérent', 'M3 12h4l2-6 4 12 2-6h6'],
   ['login', 'Connexion', 'Accéder à votre compte', 'M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4'],
   ['register', 'Inscription', 'Préparer votre espace personnel', 'M4 21c0-4.5 3.5-7 8-7m4-7a4 4 0 1 1-8 0 4 4 0 0 1 8 0m2 9v6m-3-3h6'],
 ]

@@ -151,9 +151,7 @@ export default function HealthRecord() {
     <header className="health-heading profile-form-heading">
       <span className="profile-icon-bubble profile-settings-icon"><HealthIcon name="INJURY" /></span>
       <div>
-      <p className="profile-eyebrow">Espace santé</p>
-      <div className="health-title-row"><h2 id={`${id}-title`}>Mes informations de santé</h2><span className="health-private">Privé</span></div>
-      <p>Ces informations sont facultatives et privées. Vous pouvez les modifier ou les supprimer.</p>
+      <div className="health-title-row"><h2 id={`${id}-title`}>Ma santé</h2><span className="health-private">Privé</span></div>
       </div>
     </header>
     <div className="health-tabs" role="group" aria-label="Vues de l’espace santé">
@@ -161,25 +159,32 @@ export default function HealthRecord() {
       <button type="button" className="profile-cancel-button" aria-pressed={view === 'sharing'} onClick={() => setView('sharing')}>Partage avec mon coach</button>
     </div>
     {view === 'sharing' ? <div><h3>Partage avec mon coach</h3>
-      <p>Aucune donnée n’est partagée. Le partage sera disponible lorsque le rattachement à votre coach sera pris en charge.</p></div>
+      <p>Le partage des données de santé est indisponible. Votre dossier reste privé.</p></div>
       : <>
         {!record && !error && <p role="status">Chargement du dossier…</p>}
         {!record && error && <div><p className="profile-message profile-message-error" role="alert">{error}</p>
           <button type="button" className="profile-cancel-button" onClick={() => { setError(''); setReload(n => n + 1) }}>Réessayer</button></div>}
-        {record && <>
+        {record && <div className="health-dashboard-cards">
           <section className="health-measures" aria-labelledby={`${id}-measures`}>
             <header className="health-section-heading"><h3 id={`${id}-measures`}>Mes mesures</h3>
               {!editingMeasures && <button ref={measureButton} type="button" className="profile-cancel-button" disabled={busy}
                 aria-expanded={false} aria-controls={`${id}-measure-form`} onClick={() => {
                   setValues({ heightCm: record.heightCm ?? '', weightKg: record.weightKg ?? '' })
                   setFeedback(null); setEditingMeasures(true)
-                }}>Modifier les mesures</button>}
+                }}>Modifier</button>}
             </header>
             <dl className="health-measure-cards">{measurements.map(([key, label, unit]) => <div className="health-measure-card" key={key}>
               <dt className="health-label"><HealthIcon name={key} />{label} <span>({unit})</span></dt>
               <dd>{record[key] == null ? <span className="health-unset">Non renseigné{key === 'heightCm' ? 'e' : ''}</span>
                 : <>{formatNumber.format(record[key])} <span className="health-unit">{unit}</span></>}</dd>
-            </div>)}</dl>
+            </div>)}
+              <div className="health-measure-card">
+                <dt>IMC</dt>
+                <dd>{record.heightCm > 0 && record.weightKg > 0
+                  ? formatNumber.format(record.weightKg / (record.heightCm / 100) ** 2)
+                  : <span className="health-unset">Non calculé</span>}</dd>
+              </div>
+            </dl>
             <div id={`${id}-measure-form`}>{editingMeasures && <form className="health-measure-form" onSubmit={async event => {
               event.preventDefault()
               const saved = await mutate('measures', async () => {
@@ -204,7 +209,7 @@ export default function HealthRecord() {
           <div className="health-category-grid">{categories.map(category => <HealthCategory key={category.key} category={category}
             items={record.items.filter(item => item.category === category.key)} busy={busy}
             feedback={feedback} mutate={mutate} setRecord={setRecord} clearFeedback={() => setFeedback(null)} />)}</div>
-        </>}
+        </div>}
       </>}
   </section>
 }

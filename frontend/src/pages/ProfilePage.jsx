@@ -21,6 +21,8 @@ const NAV_ITEMS = [
   ['equipment', 'Catalogue', 'M4 7h16M4 12h16M4 17h16'],
   ['profile', 'Mon profil', 'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
   ['nutrition', 'Ma nutrition', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
+  ['wellness', 'Santé, nutrition et badges', 'M3 12h4l2-6 4 12 2-6h6'],
+  ['training', 'Programmes et coaching', 'M4 5h16v16H4zM8 3v4M16 3v4M4 11h16'],
 ]
 
 function ProfileIcon({ path, className = '' }) {
@@ -469,18 +471,26 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
         </header>
 
         <main className="profile-main">
-          <header className="profile-hero">
+          <header className={activePage === 'profile' ? 'profile-hero' : 'wellness-heading'}>
+            {activePage === 'profile' &&
             <img className="profile-hero-image" src="/images/fitness-premium/gym-interior.png" alt="" />
+            }
             <div className="profile-page-heading">
               <p className="profile-eyebrow">Espace adhérent</p>
-              <h1 id="profile-title">{activePage === 'nutrition' ? <>Ma <span>nutrition.</span></> : <>Mon <span>profil.</span></>}</h1>
-              <p>{activePage === 'nutrition' ? 'Retrouvez vos repas et complétez votre journal au fil des jours.' : 'Gérez les informations associées à votre espace Fitness Franchise.'}</p>
+              <h1 id="profile-title">{activePage === 'wellness' ? 'Ma santé, ma nutrition et mes badges' : activePage === 'nutrition' ? <>Ma <span>nutrition.</span></> : <>Mon <span>profil.</span></>}</h1>
+              {activePage === 'profile' && <p>Gérez les informations associées à votre espace Fitness Franchise.</p>}
             </div>
           </header>
           {loading ? (
             <p className="profile-loading" role="status">Chargement de votre profil…</p>
           ) : error ? (
             <p className="profile-message profile-message-error" role="alert">{error}</p>
+          ) : user && activePage === 'wellness' ? (
+            <div className="wellness-grid">
+              <div className="wellness-health"><HealthRecord key={user.id} /></div>
+              {children}
+              <div className="wellness-badges"><SportBadges key={user.id} /></div>
+            </div>
           ) : user && activePage === 'nutrition' ? children : user ? (
             <>
               <ProfileForm user={user} photo={profilePhoto} onSavePhoto={saveProfilePhoto}

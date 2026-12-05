@@ -25,6 +25,9 @@ public class BadgeService {
     public View list(String email) {return view(owner(email),false);}
     @Transactional public View sync(String email) {return view(owner(email),true);}
     private View view(long owner,boolean sync) {
+        if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('public.sport_badges') IS NOT NULL",Boolean.class))) {
+            return new View(false,null,DEFINITIONS.stream().map(badge->new Badge(badge.code(),badge.name(),badge.threshold(),false,null)).toList());
+        }
         var count=sessions.count(owner);
         if(sync && count.isPresent()) for(var badge:DEFINITIONS) if(count.getAsLong()>=badge.threshold()) {
             jdbc.update("INSERT INTO public.sport_badges(adherent_id,badge_code) VALUES (?,?) ON CONFLICT(adherent_id,badge_code) DO NOTHING",owner,badge.code());

@@ -13,7 +13,7 @@ function initialDate() {
   return validMealDate(value ?? '') ? value : parisToday()
 }
 
-export default function NutritionPage() {
+export default function NutritionPage({ syncLocation = true, dashboard = false }) {
   const [date, setDate] = useState(initialDate)
   const [view, setView] = useState(() => new URLSearchParams(window.location.hash.split('?')[1]).get('view') === 'recipes' ? 'recipes' : 'journal')
   const [result, setResult] = useState({ date: '', meals: [], loading: true, error: '' })
@@ -54,13 +54,15 @@ export default function NutritionPage() {
     })
     return () => controller.abort()
   }, [date, reload])
-  useEffect(() => { window.history.replaceState(null, '', `#nutrition?date=${date}${view === 'recipes' ? '&view=recipes' : ''}`) }, [date, view])
+  useEffect(() => {
+    if (syncLocation) window.history.replaceState(null, '', `#nutrition?date=${date}${view === 'recipes' ? '&view=recipes' : ''}`)
+  }, [date, view, syncLocation])
   useEffect(() => {
     if (view !== 'journal') return
     if (formOpen) {
       input.current?.focus({ preventScroll: true })
       input.current?.closest('form')?.scrollIntoView({ block: 'start', behavior: 'instant' })
-    } else addButton.current?.focus()
+    } else if (formFocusVersion > 0) addButton.current?.focus({ preventScroll: true })
   }, [formOpen, formFocusVersion, view])
   const pending = result.date !== date || result.loading
   function change(key, value) {
@@ -112,17 +114,25 @@ export default function NutritionPage() {
     } catch (error) { setRequestError(errorMessage(error)) }
     finally { lock.current = false; setSaving(false) }
   }
-  return <section className="profile-form nutrition-card" aria-labelledby="nutrition-list-title">
+  const recipes = <>
+    <PersonalRecipes catalog={catalog} onAdd={addRecipe} disabled={saving} />
+    {dashboard && <button className="profile-cancel-button recipe-trigger" type="button" aria-expanded={recipesOpen} aria-controls="recipe-finder"
+      onClick={() => setRecipesOpen(previous => !previous)}>Trouver une recette</button>}
+    {recipesOpen && <RecipeFinder onAdd={addRecipe} disabled={saving || !catalog.length}
+      disabledReason={saving ? 'Enregistrement en cours…' : !catalog.length ? 'Le catalogue des aliments est indisponible ou en cours de chargement.' : ''}
+      formOpen={formOpen} onShowForm={() => { setView('journal'); setFormFocusVersion(value => value + 1) }} />}
+  </>
+  return <><section className="profile-form nutrition-card" aria-labelledby="nutrition-list-title">
     <header className="nutrition-heading">
       <div className="profile-form-heading nutrition-profile-heading">
         <span className="profile-icon-bubble profile-settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9" /></svg></span>
-        <div><p className="profile-eyebrow">Ma nutrition</p><h2 id="nutrition-list-title">{view === 'journal' ? 'Mes repas' : 'Mes recettes'}</h2></div>
+        <h2 id="nutrition-list-title">{dashboard || view === 'journal' ? 'Ma nutrition' : 'Mes recettes'}</h2>
       </div>
       <div className="nutrition-actions">
-      <button className="profile-save-button recipe-trigger" type="button" aria-expanded={recipesOpen} aria-controls="recipe-finder"
+      {!dashboard && <button className="profile-cancel-button recipe-trigger" type="button" aria-expanded={recipesOpen} aria-controls="recipe-finder"
         onClick={() => { setView('recipes'); setRecipesOpen(previous => !previous) }}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6" /></svg>
-        Trouver une recette</button>
+        Trouver une recette</button>}
       <button ref={addButton} className="profile-save-button" type="button" disabled={saving || formOpen}
         aria-expanded={Boolean(form)} aria-controls="meal-form" onClick={() => {
           openMeal()
@@ -130,18 +140,18 @@ export default function NutritionPage() {
       </div>
     </header>
     {catalogError && <div><p className="profile-message profile-message-error" role="alert">Catalogue : {catalogError}</p><button type="button" className="profile-cancel-button" onClick={() => setCatalogRetry(value => value + 1)}>Recharger le catalogue</button></div>}
-    <nav className="nutrition-view-switch" aria-label="Vues nutrition">
+    {!dashboard && <nav className="nutrition-view-switch" aria-label="Vues nutrition">
       <button type="button" className="profile-cancel-button" aria-pressed={view === 'journal'} disabled={saving} onClick={() => setView('journal')}>Mon journal</button>
       <button type="button" className="profile-cancel-button" aria-pressed={view === 'recipes'} disabled={saving} onClick={() => setView('recipes')}>Mes recettes</button>
-    </nav>
-    <div hidden={view !== 'journal'}>
+    </nav>}
+    <div hidden={!dashboard && view !== 'journal'}>
     <div className="nutrition-date-navigation"><label className="profile-field nutrition-date" htmlFor="nutrition-date">Date à consulter
       <span className="profile-input-wrap"><input id="nutrition-date" type="date" value={date} disabled={saving}
         onChange={event => { if (validMealDate(event.target.value)) { setDate(event.target.value); setMessage('') } }} /></span>
     </label><div className="nutrition-actions">
-      <button type="button" className="profile-cancel-button" disabled={saving} onClick={()=>setDate(adjacentMealDate(date,-1))}>Jour précédent</button>
+      <button type="button" className="profile-cancel-button" aria-label="Jour précédent" disabled={saving} onClick={()=>setDate(adjacentMealDate(date,-1))}>‹</button>
       <button type="button" className="profile-cancel-button" disabled={saving} onClick={()=>setDate(parisToday())}>Aujourd’hui</button>
-      <button type="button" className="profile-cancel-button" disabled={saving} onClick={()=>setDate(adjacentMealDate(date,1))}>Jour suivant</button>
+      <button type="button" className="profile-cancel-button" aria-label="Jour suivant" disabled={saving} onClick={()=>setDate(adjacentMealDate(date,1))}>›</button>
     </div></div>
     <div aria-busy={pending}>
       {pending ? <p role="status">Chargement des repas…</p> : result.error ? <div>
@@ -149,7 +159,6 @@ export default function NutritionPage() {
         <button className="profile-cancel-button" type="button" onClick={() => { setResult(previous => ({ ...previous, loading: true })); setReload(value => value + 1) }}>Réessayer</button>
       </div> : <>
         <section className="nutrition-day" aria-label="Bilan du jour"><h3>Bilan du jour</h3>
-          <p className="nutrition-empty">Ce bilan compte uniquement les portions consommées des repas enregistrés.</p>
           {(unknownMeals>0 || Object.values(day).some(metric=>metric.partial || metric.value==null)) && <p className="nutrition-partial-note" role="status">Bilan partiel{unknownMeals>0 ? ` · ${unknownMeals} repas sans données nutritionnelles` : ' · Certaines valeurs sont manquantes'}</p>}
           <NutritionValues totals={day} title="Valeurs consommées du jour" /></section>
         {result.meals.length ? MEAL_TYPES.map(([type, label]) => {
@@ -217,12 +226,11 @@ export default function NutritionPage() {
         <button type="button" className="profile-cancel-button" disabled={saving} onClick={() => setForm(null)}>Annuler</button></div>
     </form>}</div>
     </div>
-    <div hidden={view !== 'recipes'}>
+    {!dashboard && <div hidden={view !== 'recipes'}>
       <p className="nutrition-empty">Date du journal sélectionnée : {date.split('-').reverse().join('/')}. Vous pourrez ajuster la date et les portions avant d’enregistrer le repas.</p>
-      <PersonalRecipes catalog={catalog} onAdd={addRecipe} disabled={saving} />
-      {recipesOpen && <RecipeFinder onAdd={addRecipe} disabled={saving || !catalog.length}
-      disabledReason={saving ? 'Enregistrement en cours…' : !catalog.length ? 'Le catalogue des aliments est indisponible ou en cours de chargement.' : ''}
-      formOpen={formOpen} onShowForm={() => { setView('journal'); setFormFocusVersion(value => value + 1) }} />}
-    </div>
+      {recipes}
+    </div>}
   </section>
+  {dashboard && <section className="profile-form wellness-recipes" aria-label="Mes recettes">{recipes}</section>}
+  </>
 }

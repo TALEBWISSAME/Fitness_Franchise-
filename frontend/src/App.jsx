@@ -11,8 +11,8 @@ import ActivitiesPage from './pages/ActivitiesPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
-import TrainingPage from './pages/TrainingPage.jsx'
 import NutritionPage from './pages/NutritionPage.jsx'
+import TrainingPage from './pages/TrainingPage.jsx'
 
 import EquipmentPage from './pages/EquipmentPage.jsx'
 import './design-system.css'
@@ -24,15 +24,23 @@ function App() {
   const { user, loading, error, logout } = useAuth()
   const [logoutError, setLogoutError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
-  const [currentPage, setCurrentPage] = useState(() => /^#nutrition(?:\?|$)/.test(window.location.hash) ? 'nutrition' : 'home')
+  const [currentPage, setCurrentPage] = useState(() => {
+    if (window.location.hash === '#bien-etre') return 'wellness'
+    if (window.location.hash === '#entrainement') return 'training'
+    return /^#nutrition(?:\?|$)/.test(window.location.hash) ? 'nutrition' : 'home'
+  })
 
   const [equipmentCategory, setEquipmentCategory] = useState('')
   const publicPage = currentPage === 'home' || currentPage === 'equipment'
   const authPage = currentPage === 'login' || currentPage === 'register'
 
   function navigate(page, category = '') {
+    if (page === 'training') window.history.replaceState(null, '', '#entrainement')
+    else if (window.location.hash === '#entrainement') window.history.replaceState(null, '', window.location.pathname + window.location.search)
     if (page === 'nutrition' && !window.location.hash.startsWith('#nutrition')) window.history.replaceState(null, '', '#nutrition')
     else if (page !== 'nutrition' && window.location.hash.startsWith('#nutrition')) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    if (page === 'wellness') window.history.replaceState(null, '', '#bien-etre')
+    else if (window.location.hash === '#bien-etre') window.history.replaceState(null, '', window.location.pathname + window.location.search)
     if (page === 'equipment') setEquipmentCategory(category)
     setCurrentPage(page)
     requestAnimationFrame(() => {
@@ -69,6 +77,7 @@ function App() {
           {currentPage === 'register' && <RegisterPage onNavigate={navigate} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} user={user} loading={loading} error={error} />}
           {currentPage === 'nutrition' && <ProfilePage activePage="nutrition" onNavigate={navigate} user={user} loading={loading} error={error}><NutritionPage /></ProfilePage>}
+          {currentPage === 'wellness' && <ProfilePage activePage="wellness" onNavigate={navigate} user={user} loading={loading} error={error}><NutritionPage dashboard syncLocation={false} /></ProfilePage>}
           {currentPage === 'statistics' && <ConnectedStatistics onNavigate={navigate} />}
           {currentPage === 'training' && <TrainingPage onNavigate={navigate} />}
         </div></main>

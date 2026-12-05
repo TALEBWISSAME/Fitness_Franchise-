@@ -61,6 +61,15 @@ backend/src/test/java/com/fitnessfranchise/backend/badges/CompletedSessionCounte
 frontend/src/components/SportBadges.jsx
 frontend/src/components/SportBadges.css
 
+backend/src/test/java/com/fitnessfranchise/backend/badges/BadgeUnavailableTest.java
+frontend/src/components/BadgeShowcase.jsx
+frontend/src/components/TrophyMedal.jsx
+frontend/src/components/BadgesPreview.dev.jsx
+frontend/src/hooks/useBadgeCelebration.js
+frontend/src/utils/badgeTrophies.js
+frontend/src/utils/badgeTrophies.test.js
+frontend/src/dev/badgeDemo.js
+
 # MIGRATIONS
 database/migrations/add_health_record.sql
 database/migrations/add_meals.sql
@@ -75,6 +84,7 @@ database/migrations/add_recipe_photos.sql
 database/migrations/add_sport_badges.sql
 
 # SHARED_REVIEW_HUNKS
+frontend/src/main.jsx
 .gitignore
 backend/src/main/java/com/fitnessfranchise/backend/config/WebConfig.java
 backend/src/main/resources/application.properties
@@ -87,6 +97,7 @@ frontend/src/pages/ProfilePage.jsx
 frontend/src/pages/ProfilePage.css
 
 # DOCS_AND_TEST_FIXTURES
+docs/tests/badges-vitrine.md
 docs/tests/nutrition-catalogue.md
 docs/tests/nutrition-composition.md
 docs/tests/nutrition-photos-catalogue.md

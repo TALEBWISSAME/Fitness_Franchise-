@@ -1,14 +1,110 @@
-.sport-badges { margin-top: 20px; }
+﻿.sport-badges { margin-top: 20px; --trophy-gold: #edc575; --trophy-subtle: #a8b0b1; }
 .profile-section-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .profile-section-switch button[aria-pressed="true"] { border-color: var(--profile-orange); color: #ffb47d; background: #ff650018; }
-.sport-badges .profile-form-heading { margin-bottom: 16px; }
-.app .member-profile .sport-badges :is(h2,h3) { color: var(--profile-text); margin: 0; font-size: 16px; }
-.sport-badge-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; }
-.sport-badge-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border: 1px solid var(--profile-border); border-radius: 12px; background: var(--profile-panel-raised); min-width: 0; }
-.sport-badge-card p { margin: 0; color: var(--profile-muted); font-size: 12px; line-height: 1.6; }
-.badge-medal { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ff650060; border-radius: 50%; color: var(--profile-orange); background: #ff650012; font-size: 24px; }
-.sport-badge-card[data-unlocked="true"] { border-color: #ff650080; }
-.badge-state { font-size: 11px; padding: 3px 8px; border-radius: 20px; border: 1px solid var(--profile-border); color: var(--profile-text); }
-.sport-badge-card[data-unlocked="true"] .badge-state { color: #ffb47d; border-color: #ff650060; }
-.sport-badge-card progress { width: 100%; height: 10px; accent-color: var(--profile-orange); }
-.badge-dependency { padding: 12px; border: 1px solid var(--profile-border); border-radius: 8px; color: #ffb47d; font-size: 13px; line-height: 1.6; }
+.trophy-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.app .member-profile .sport-badges h2 { margin: 0; color: var(--profile-text); font-size: 24px; font-weight: 800; }
+.sport-badges .profile-eyebrow { margin: 0 0 8px; font-size: 10px; letter-spacing: .14em; }
+.trophy-collection-count { color: var(--trophy-gold); font-size: 12px; padding: 8px 12px; border: 1px solid #edc57538; border-radius: 30px; background: #edc57508; }
+.trophy-sync { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.trophy-sync p { margin: 0; color: var(--trophy-subtle); font-size: 12px; }
+.trophy-sync button { min-height: 40px; padding: 8px 12px; }
+.trophy-spotlight { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(170px,.65fr) minmax(0,1.35fr); align-items: center; gap: 20px; padding: 30px; border: 1px solid #d6913c60; border-radius: 18px; background: radial-gradient(ellipse at 15% 45%,#ff650018,transparent 60%),linear-gradient(120deg,#1c1d1b,#101415 80%); overflow: hidden; }
+.trophy-spotlight::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(transparent,#ff850c,#edc575,transparent); }
+.trophy-spotlight-art { position: relative; display: grid; place-items: center; min-height: 260px; }
+.trophy-spotlight-art::before { content: ''; position: absolute; width: 190px; height: 190px; border-radius: 50%; background: #f8751428; filter: blur(35px); z-index: -1; }
+.trophy-orbit { position: absolute; width: 225px; height: 225px; border: 1px solid #dfad591a; border-radius: 50%; }
+.trophy-orbit::before { content: ''; position: absolute; inset: 14px; border: 1px dashed #dfad5928; border-radius: 50%; }
+.trophy-medal { display: block; width: 160px; height: 180px; flex-shrink: 0; filter: drop-shadow(0 12px 16px #0007); }
+.trophy-spotlight-art > .trophy-medal { width: 195px; height: 220px; transform: rotate(-5deg); }
+.trophy-art-caption { position: absolute; bottom: 0; color: #d0a05a; font-size: 8px; letter-spacing: .25em; }
+.trophy-kicker { margin: 0 0 10px; color: var(--trophy-gold); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+.app .member-profile .sport-badges .trophy-spotlight h3 { margin: 0 0 10px; color: var(--profile-text); font-size: clamp(24px,3vw,34px); line-height: 1.15; font-weight: 800; letter-spacing: -.03em; }
+.trophy-target-name { margin: 0 0 18px; color: #ffc17a; font-size: 17px; font-weight: 600; }
+.trophy-goal, .trophy-spotlight-note { color: #bdc2c1; font-size: 13px; line-height: 1.7; }
+.sport-badges .trophy-progress { appearance: none; display: block; width: 100%; height: 8px; border: 0; border-radius: 20px; background: #ffffff10; overflow: hidden; }
+.trophy-progress::-webkit-progress-bar { background: #ffffff10; border-radius: 20px; }
+.trophy-progress::-webkit-progress-value { background: linear-gradient(90deg,#ed6500,#edc575); border-radius: 20px; }
+.trophy-progress::-moz-progress-bar { background: linear-gradient(90deg,#ed6500,#edc575); border-radius: 20px; }
+.trophy-progress-copy { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; color: #c5cbca; font-size: 12px; margin: 10px 0 0; }
+.trophy-progress-copy strong { color: var(--profile-text); font-size: 16px; }
+.trophy-progress-copy span { color: var(--trophy-gold); }
+.badge-dependency { padding: 12px 14px; border-left: 2px solid var(--profile-orange); border-radius: 0 6px 6px 0; background: #0002; color: #d3d8d6; font-size: 13px; line-height: 1.8; }
+.trophy-collection-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin: 28px 0 14px; }
+.app .member-profile .sport-badges .trophy-collection-heading h3 { color: var(--profile-text); margin: 0; font-size: 17px; }
+.trophy-collection-heading p, .trophy-footer-note { color: var(--trophy-subtle); font-size: 11px; line-height: 1.7; margin: 0; }
+.sport-badge-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.sport-badge-card { display: flex; align-items: center; flex-direction: column; min-width: 0; padding: 18px 16px; border: 1px solid var(--profile-border); border-radius: 14px; background: linear-gradient(160deg,#1a2021,#111516); text-align: center; overflow-wrap: anywhere; }
+.sport-badge-card[data-unlocked="true"] { border-color: #dba4547a; background: radial-gradient(ellipse at 50% 35%,#edbd5610,transparent 70%),linear-gradient(160deg,#24221b,#141717); }
+.trophy-card-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; width: 100%; }
+.trophy-level { color: #bcc2bf; font-size: 9px; letter-spacing: .12em; }
+.badge-state { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; border: 1px solid #65706a60; color: #c4cbc7; font-size: 10px; background: #ffffff04; }
+.badge-state svg { width: 13px; height: 13px; }
+.sport-badge-card[data-unlocked="true"] .badge-state { color: #f5cf84; border-color: #b88b4855; background: #c09b3710; }
+.sport-badge-card > .trophy-medal { width: 112px; height: 126px; margin: 12px 0; }
+.trophy-medal-muted { filter: saturate(.35) brightness(.8) drop-shadow(0 8px 12px #0006); }
+.app .member-profile .sport-badges .sport-badge-card h4 { color: var(--profile-text); font-size: 15px; line-height: 1.4; margin: 0 0 7px; }
+.sport-badge-card p { font-size: 11px; color: var(--trophy-subtle); line-height: 1.7; margin: 0; }
+.sport-badge-card .trophy-criterion { margin-top: 12px; color: #d6dbd8; }
+.trophy-card-progress { width: 100%; margin-top: auto; padding-top: 16px; }
+.trophy-card-progress .trophy-progress { height: 5px; margin-bottom: 7px; }
+.sport-badge-card .trophy-earned-date { margin-top: auto; padding-top: 16px; color: var(--trophy-gold); }
+.sport-badge-card .trophy-pending { margin-top: auto; padding-top: 16px; color: #aab5af; }
+.trophy-footer-note { margin-top: 16px; }
+.trophy-celebration { display: flex; align-items: center; gap: 18px; padding: 12px 20px; margin: 0 0 18px; border: 1px solid #edc57580; border-radius: 12px; background: linear-gradient(110deg,#392811,#171a17); animation: trophy-reveal 350ms ease-out both; }
+.trophy-celebration-art { position: relative; flex-shrink: 0; }
+.trophy-celebration .trophy-medal { width: 58px; height: 66px; }
+.trophy-celebration strong { color: #ffe4a9; font-size: 16px; }
+.trophy-celebration p { margin: 5px 0; color: var(--profile-text); font-size: 13px; }
+.trophy-celebration span { color: #c7b48d; font-size: 11px; }
+.trophy-particles { position: absolute; inset: 0; pointer-events: none; }
+.trophy-particles i { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: #ffe3a3; opacity: 0; animation: trophy-particle 900ms ease-out var(--particle-delay) 1 both; transform: rotate(var(--particle-angle)); }
+.trophy-medal-shine .trophy-medal-glint { animation: trophy-glint 1100ms ease-out 1; }
+.trophy-just-unlocked { animation: trophy-card-glow 1300ms ease-out 1; }
+@keyframes trophy-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes trophy-particle { 0% { opacity: 0; transform: rotate(var(--particle-angle)) translateX(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--particle-angle)) translateX(60px); } }
+@keyframes trophy-glint { 0%,100% { opacity: 0; } 35% { opacity: .5; } }
+@keyframes trophy-card-glow { 0%,100% { box-shadow: none; } 40% { box-shadow: 0 0 24px #edb84a40; } }
+.sport-badges :is(button,select):focus-visible { outline: 2px solid var(--trophy-gold); outline-offset: 3px; }
+.badge-demo-page { display: block; padding: clamp(16px,4vw,48px); }
+.badge-demo-content { max-width: 1120px; margin: 0 auto; }
+.badge-demo-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.badge-demo-header strong { color: #f5f6f4; letter-spacing: .15em; font-size: 12px; }
+.badge-demo-header a { color: #ffb47d; font-size: 12px; }
+.badge-demo-notice { position: sticky; top: -1px; z-index: 2; margin-bottom: 18px; padding: 12px 16px; border: 1px solid #ff650070; border-radius: 10px; background: #251a10; color: #ffc890; box-shadow: 0 8px 20px #0003; }
+.badge-demo-notice strong { font-size: 13px; }
+.badge-demo-notice p { margin: 5px 0 0; color: #d4bca1; font-size: 11px; }
+.badge-demo-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 0 0 20px; padding: 16px; border: 1px solid var(--profile-border); border-radius: 12px; background: var(--profile-panel); }
+.badge-demo-scenario { display: flex; flex-direction: column; gap: 8px; flex: 1 1 200px; min-width: 0; color: var(--profile-text); font-size: 12px; }
+.badge-demo-controls select { min-height: 44px; padding: 10px; border: 1px solid var(--profile-border); border-radius: 8px; background: #111516; color: #f5f6f4; font: inherit; }
+.badge-demo-controls :is(button,select):focus-visible, .badge-demo-header a:focus-visible { outline: 2px solid #edc575; outline-offset: 3px; }
+@media (max-width: 800px) { .trophy-spotlight { padding: 22px; grid-template-columns: 160px minmax(0,1fr); } .trophy-spotlight-art { min-height: 220px; } .trophy-spotlight-art > .trophy-medal { width: 160px; height: 180px; } .trophy-orbit { width: 175px; height: 175px; } .sport-badge-grid { gap: 10px; } .sport-badge-card { padding: 14px 10px; } }
+@media (max-width: 600px) { .trophy-spotlight { grid-template-columns: minmax(0,1fr); padding: 20px; gap: 18px; } .trophy-spotlight-art { min-height: 200px; } .trophy-spotlight-content { text-align: center; } .trophy-progress-copy { justify-content: center; gap: 14px; } .sport-badge-grid { grid-template-columns: minmax(0,1fr); } .sport-badge-card { padding: 18px; } .trophy-collection-heading { align-items: flex-start; flex-direction: column; } .trophy-celebration { padding: 12px; gap: 10px; } .badge-demo-controls button { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .trophy-celebration, .trophy-particles i, .trophy-medal-shine .trophy-medal-glint, .trophy-just-unlocked { animation: none; } .trophy-particles { display: none; } }
+.sport-badges { container-type: inline-size; }
+.sport-badges .trophy-section-heading h2 { margin: 0; }
+.sport-badges .trophy-spotlight {
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: .65rem;
+  padding: .7rem;
+}
+.sport-badges .trophy-spotlight-art { min-height: 0; }
+.sport-badges .trophy-spotlight-art::before { width: 4rem; height: 4rem; }
+.sport-badges .trophy-spotlight-art > .trophy-medal { width: 4rem; height: 4.5rem; }
+.sport-badges .trophy-spotlight-content { min-width: 0; text-align: start; }
+.app .member-profile .sport-badges .trophy-spotlight h3 { font-size: 1rem; margin-bottom: .25rem; }
+.sport-badges .trophy-target-name { font-size: .95rem; }
+.sport-badges .badge-dependency { padding: .35rem .55rem; margin: .4rem 0 0; font-size: .8rem; }
+.sport-badges .trophy-collection-heading { margin-block: .8rem .4rem; }
+.sport-badges .sport-badge-grid { gap: .45rem; }
+.sport-badges .sport-badge-card { padding: .5rem; }
+.sport-badges .sport-badge-card > .trophy-medal { width: 3.75rem; height: 4.25rem; margin: .35rem 0; }
+.sport-badges .sport-badge-card h4 { font-size: .875rem; overflow-wrap: normal; hyphens: auto; }
+.sport-badges .trophy-card-top { justify-content: center; }
+.sport-badges .badge-state { font-size: .75rem; white-space: nowrap; }
+@container (max-width: 305px) {
+  .sport-badges .sport-badge-grid { grid-template-columns: minmax(0, 1fr); }
+  .sport-badges .sport-badge-card { display: grid; grid-template-columns: 4rem minmax(0, 1fr); text-align: left; }
+  .sport-badges .sport-badge-card > .trophy-medal { grid-row: 1 / span 4; grid-column: 1; }
+  .sport-badges .sport-badge-card > :not(.trophy-medal) { grid-column: 2; }
+  .sport-badges .trophy-card-top { justify-content: start; }
+}
