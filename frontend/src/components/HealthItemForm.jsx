@@ -70,7 +70,7 @@ export default function HealthItemForm({ item, category, onSave, onCancel, busy,
     return [`${id}-count`, errors[key] ? `${id}-${key}-error` : '', requestError ? `${id}-request-error` : ''].filter(Boolean).join(' ')
   }
   function textField(key, label, required = false, type = 'text') {
-    return <div className="profile-field" key={key}>
+    return <div className="profile-field" data-field={key} key={key}>
       <label htmlFor={`${id}-${key}`}>{label}{required && <span className="health-required"> (obligatoire)</span>}</label>
       <div className="profile-input-wrap"><input id={`${id}-${key}`} ref={key === 'name' ? input : undefined}
         type={type} value={fields[key]} maxLength={300} required={required} disabled={busy}
@@ -94,7 +94,7 @@ export default function HealthItemForm({ item, category, onSave, onCancel, busy,
     }
     onSave({ category: category.key, description })
   }}>
-    <h4 className="health-form-title">{item ? `Modifier : ${category.title}` : category.add}</h4>
+    <header className="health-form-heading"><h4 className="health-form-title">{item ? `Modifier : ${category.title}` : category.add}</h4><span className="health-required">{fields.free ? 'Texte existant conservé' : 'Informations facultatives, sauf le nom'}</span></header>
     {fields.free ? <div className="profile-field">
       <p className="health-hint">Édition libre : le texte existant est conservé sans répartition automatique entre les champs.</p>
       <label htmlFor={`${id}-description`}>{freeLabels[category.key]} <span className="health-required">(obligatoire)</span></label>
@@ -103,7 +103,7 @@ export default function HealthItemForm({ item, category, onSave, onCancel, busy,
         onChange={event => change('description', event.target.value)} onBlur={() => blur('description')} />
       {errors.description && <p id={`${id}-description-error`} className="profile-field-error" role="alert">{errors.description}</p>}
     </div> : <div className="health-item-fields">
-      {category.key === 'ALLERGY' ? <div className="profile-field">
+      {category.key === 'ALLERGY' ? <div className="profile-field" data-field="name">
         <AllergySuggestions id={`${id}-name`} inputRef={input} value={fields.name} onChange={value => change('name', value)}
           busy={busy} invalid={Boolean(errors.name)} describedBy={describedBy('name')} onBlur={() => blur('name')} />
         {errors.name && <p id={`${id}-name-error`} className="profile-field-error" role="alert">{errors.name}</p>}

@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import BrandMark from '../BrandMark.jsx'
 import TrainingIcon from './TrainingIcon.jsx'
 import ProgramForm from './ProgramForm.jsx'
 import ExerciseResult from './ExerciseResult.jsx'
 import { TrainingCalendar, TrainingPerformance } from './TrainingInsights.jsx'
 import { averageProgress, completion, dateLabel } from '../../utils/trainingProgress.js'
+
+const CoachHealthView = lazy(() => import('../CoachHealthView.jsx'))
 
 const initials = name => (name || '?').trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase()
 const navItems = [['dashboard', 'Tableau de bord', 'dashboard'], ['members', 'Mes adhérents', 'members'], ['programs', 'Programmes', 'program'], ['performance', 'Suivi des performances', 'chart'], ['calendar', 'Calendrier', 'calendar']]
@@ -97,6 +99,7 @@ export default function TrainingWorkspace({ context, programs, user, busy, error
               <div className="coaching-tabs" aria-label="Vues de l’adhérent"><button type="button" aria-current="page" onClick={() => navigate('programs')}><TrainingIcon name="dumbbell" />Programme</button><button type="button" onClick={() => navigate('performance')}><TrainingIcon name="chart" />Performances</button><button type="button" onClick={() => navigate('calendar')}><TrainingIcon name="calendar" />Calendrier</button></div>
               {filteredPrograms.length > 0 && <label className="coaching-program-select">Programme à consulter<select value={current?.id || ''} onChange={e => setProgramId(Number(e.target.value))}>{filteredPrograms.map(p => <option value={p.id} key={p.id}>{p.title} — {dateLabel(p.scheduledDate)}</option>)}</select></label>}
               {current ? <ProgramDetail key={current.id} program={current} coach={coach} busy={busy} onResult={onResult} /> : <div className="coaching-program-empty"><TrainingIcon name="dumbbell" /><h3>{search ? 'Aucun programme correspondant' : 'Un nouvel entraînement commence ici'}</h3><p>{coach ? 'Créez un programme personnalisé pour cet adhérent.' : 'Les programmes préparés par votre coach apparaîtront ici.'}</p></div>}
+            {coach && member && <Suspense fallback={<p role="status">Chargement des informations partagées…</p>}><CoachHealthView key={member.id} selectedMemberId={member.id} /></Suspense>}
             </section>}
             <div className="coaching-insights" key={member?.id || 'empty'}>
               {view !== 'calendar' && <TrainingPerformance programs={visible} />}

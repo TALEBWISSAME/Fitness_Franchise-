@@ -1,8 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { getApi, writeApi } from '../api.js'
 import './HealthRecord.css'
-import HealthItemForm from './HealthItemForm.jsx'
+import './HealthPremium.css'
 import { readHealthDescription } from '../utils/healthDescription.js'
+
+const HealthItemForm = lazy(() => import('./HealthItemForm.jsx'))
+const HealthOverview = lazy(() => import('./HealthOverview.jsx'))
+const HealthSharingPanel = lazy(() => import('./HealthSharingPanel.jsx'))
 
 const categories = [
   { key: 'INJURY', title: 'Blessures', add: 'Ajouter une blessure', empty: 'Aucune blessure renseignée.' },
@@ -17,6 +21,8 @@ const iconPaths = {
   INJURY: 'M4 12h4l2-6 4 12 2-6h4',
   ALLERGY: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v2m0 16v2m10-10h-2M4 12H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93',
   LIMITATION: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5m4-9v5h-5',
+  IMC: 'M12 3v18M5 6h14M5 6l-4 8h8L5 6m14 0-4 8h8l-4-8M8 21h8',
+  PRIVATE: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
 }
 
 function HealthIcon({ name }) {
@@ -34,7 +40,7 @@ function HealthEntryContent({ item }) {
       {(fields.zone || fields.detail) && <p className="health-entry-detail">{fields.zone || fields.detail}</p>}
       {fields.date && <p className="health-entry-detail">Date : <time dateTime={fields.date}>{fields.date.split('-').reverse().join('/')}</time></p>}
       {fields.note && <p className="health-entry-detail">{fields.note}</p>}
-      {fields.allergyCategory && <p className="health-entry-detail">Catégorie : {fields.allergyCategory}</p>}
+      {fields.allergyCategory && <span className="health-entry-category">{fields.allergyCategory}</span>}
       {fields.status && <span className="health-entry-status">{fields.status}</span>}
     </>}
   </div>
@@ -46,7 +52,7 @@ function Feedback({ feedback, scope, id }) {
     role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>
 }
 
-function HealthCategory({ category, items, busy, feedback, mutate, setRecord, clearFeedback }) {
+function HealthCategory({ category, items, busy, feedback, mutate, setRecord, clearFeedback, sharing }) {
   const [editor, setEditor] = useState(null)
   const [focusRequest, setFocusRequest] = useState(null)
   const handledFocusRequest = useRef(null)
@@ -74,12 +80,12 @@ function HealthCategory({ category, items, busy, feedback, mutate, setRecord, cl
   return <section className="health-category" aria-labelledby={id}>
     <header className="health-section-heading">
       <h3 id={id}><span className="health-label"><HealthIcon name={category.key} />{category.title}</span> <span className="health-count" aria-label={`${items.length} élément${items.length !== 1 ? 's' : ''}`}>{items.length}</span></h3>
-      <button ref={addButton} type="button" className="profile-cancel-button health-add-button" disabled={busy}
-        aria-expanded={editor === 'add'} aria-controls={`${id}-add`} onClick={() => { clearFeedback(); setEditor('add') }}>{category.add}</button>
     </header>
+    <button ref={addButton} type="button" className="profile-cancel-button health-add-button" disabled={busy}
+      aria-expanded={editor === 'add'} aria-controls={`${id}-add`} onClick={() => { clearFeedback(); setEditor('add') }}><span aria-hidden="true">＋</span>{category.add}</button>
     {!items.length && <p className="health-empty">{category.empty}</p>}
     {!!items.length && <ul className="health-items">{items.map(item => <li key={item.id}>
-      <HealthEntryContent item={item} />
+      <div className="health-entry-main"><HealthEntryContent item={item} /><span className={`health-share-badge${sharing?.items.includes(item.id) ? ' is-shared' : ''}`}>{sharing ? sharing.items.includes(item.id) ? 'Partagé' : 'Privé' : 'État non vérifié'}</span></div>
           <div className="health-entry-actions">
             <button ref={node => { editButtons.current[item.id] = node }} type="button" className="profile-cancel-button" disabled={busy}
               aria-label={`Modifier : ${item.description}`} onClick={() => { clearFeedback(); setEditor(item.id) }}>Modifier</button>
@@ -105,7 +111,11 @@ function HealthCategory({ category, items, busy, feedback, mutate, setRecord, cl
 }
 
 export default function HealthRecord() {
-  const [view, setView] = useState('record')
+  const [view, setView] = useState('home')
+  const [categoryFilter, setCategoryFilter] = useState('ALL')
+  const [sharing, setSharing] = useState(null)
+  const [sharingError, setSharingError] = useState('')
+  const [sharingVersion, setSharingVersion] = useState(0)
   const [record, setRecord] = useState(null)
   const [values, setValues] = useState({ heightCm: '', weightKg: '' })
   const [editingMeasures, setEditingMeasures] = useState(false)
@@ -128,6 +138,12 @@ export default function HealthRecord() {
     return () => controller.abort()
   }, [reload])
   useEffect(() => {
+    const controller = new AbortController()
+    getApi('/me/health/sharing', controller.signal).then(data => { if (!controller.signal.aborted) { setSharing(data); setSharingError('') } })
+      .catch(err => { if (!controller.signal.aborted) setSharingError(err.message) })
+    return () => controller.abort()
+  }, [sharingVersion])
+  useEffect(() => {
     if (editingMeasures) measureInput.current?.focus()
     else if (!busy && restoreMeasureFocus.current) {
       measureButton.current?.focus()
@@ -139,7 +155,7 @@ export default function HealthRecord() {
     if (pending.current) return false
     pending.current = true
     setBusy(true); setFeedback(null)
-    try { await action(); setFeedback({ scope: successScope, text: success }); return true }
+    try { await action(); setSharing(null); setSharingVersion(value => value + 1); setFeedback({ scope: successScope, text: success }); return true }
     catch (err) { setFeedback({ scope, text: err.message, error: true }); return false }
     finally { pending.current = false; setBusy(false) }
   }
@@ -147,20 +163,24 @@ export default function HealthRecord() {
     restoreMeasureFocus.current = true
     setEditingMeasures(false)
   }
-  return <section className="profile-form health-record" aria-labelledby={`${id}-title`} aria-busy={busy}>
+  return <section className="profile-form health-record health-premium" data-health-view={view} aria-labelledby={`${id}-title`} aria-busy={busy}>
+    <header className="health-editorial-banner"><img src="/images/home-premium/hero.png" alt="" decoding="async" /><div><p className="health-eyebrow">FITNESS FRANCHISE · SANTÉ</p><h2>{view === 'home' ? <>Mon espace <em>Santé</em></> : view === 'sharing' ? <>Confidentialité et <em>partage</em></> : <>Mon dossier <em>médical</em></>}</h2><p>Vos informations personnelles, vos choix. Gérez votre dossier en toute confidentialité.</p></div></header>
     <header className="health-heading profile-form-heading">
       <span className="profile-icon-bubble profile-settings-icon"><HealthIcon name="INJURY" /></span>
       <div>
-      <div className="health-title-row"><h2 id={`${id}-title`}>Ma santé</h2><span className="health-private">Privé</span></div>
+      <div className="health-title-row"><h3 id={`${id}-title`}>Mon dossier santé</h3><span className="health-private"><HealthIcon name="PRIVATE" />{sharing ? sharing.measurements.length + sharing.items.length + sharing.nutrition.length ? 'Partage sélectif' : 'Privé' : 'Vérification…'}</span></div>
       </div>
     </header>
     <div className="health-tabs" role="group" aria-label="Vues de l’espace santé">
+      <button type="button" className="profile-cancel-button" aria-pressed={view === 'home'} onClick={() => setView('home')}>Mon espace Santé</button>
       <button type="button" className="profile-cancel-button" aria-pressed={view === 'record'} onClick={() => setView('record')}>Mon dossier</button>
       <button type="button" className="profile-cancel-button" aria-pressed={view === 'sharing'} onClick={() => setView('sharing')}>Partage avec mon coach</button>
     </div>
-    {view === 'sharing' ? <div><h3>Partage avec mon coach</h3>
-      <p>Le partage des données de santé est indisponible. Votre dossier reste privé.</p></div>
+    <Suspense fallback={<p role="status">Chargement de l’espace santé…</p>}>
+    {view === 'sharing' ? <HealthSharingPanel record={record} state={sharing} error={sharingError} onChange={setSharing} onRetry={() => { setSharing(null); setSharingError(''); setSharingVersion(value => value + 1) }} />
+      : view === 'home' ? <>{record ? <HealthOverview record={record} sharing={sharing} onRecord={key => { setCategoryFilter(key); setView('record') }} onSharing={() => setView('sharing')} onMeasures={() => { setView('record'); setEditingMeasures(true) }} /> : error ? <p className="profile-message profile-message-error" role="alert">{error}<button className="profile-cancel-button" type="button" onClick={() => { setError(''); setReload(value => value + 1) }}>Réessayer</button></p> : <p role="status">Chargement du dossier…</p>}</>
       : <>
+        <nav className="health-category-tabs" aria-label="Rubriques du dossier médical">{[{ key: 'ALL', title: 'Tout le dossier' }, ...categories].map(category => <button className="profile-cancel-button" type="button" key={category.key} aria-pressed={categoryFilter === category.key} onClick={() => setCategoryFilter(category.key)}>{category.title}{record && category.key !== 'ALL' && ` (${record.items.filter(item => item.category === category.key).length})`}</button>)}</nav>
         {!record && !error && <p role="status">Chargement du dossier…</p>}
         {!record && error && <div><p className="profile-message profile-message-error" role="alert">{error}</p>
           <button type="button" className="profile-cancel-button" onClick={() => { setError(''); setReload(n => n + 1) }}>Réessayer</button></div>}
@@ -171,15 +191,15 @@ export default function HealthRecord() {
                 aria-expanded={false} aria-controls={`${id}-measure-form`} onClick={() => {
                   setValues({ heightCm: record.heightCm ?? '', weightKg: record.weightKg ?? '' })
                   setFeedback(null); setEditingMeasures(true)
-                }}>Modifier</button>}
+                }}>Modifier les mesures</button>}
             </header>
             <dl className="health-measure-cards">{measurements.map(([key, label, unit]) => <div className="health-measure-card" key={key}>
-              <dt className="health-label"><HealthIcon name={key} />{label} <span>({unit})</span></dt>
+              <dt className="health-label"><HealthIcon name={key} />{label}</dt>
               <dd>{record[key] == null ? <span className="health-unset">Non renseigné{key === 'heightCm' ? 'e' : ''}</span>
-                : <>{formatNumber.format(record[key])} <span className="health-unit">{unit}</span></>}</dd>
+                : <>{formatNumber.format(record[key])} <span className="health-unit">{unit}</span></>}<small className="health-measure-sharing">{sharing ? sharing.measurements.includes(key) ? 'Partagé' : 'Privé' : 'État non vérifié'}</small></dd>
             </div>)}
               <div className="health-measure-card">
-                <dt>IMC</dt>
+                <dt className="health-label"><HealthIcon name="IMC" />IMC</dt>
                 <dd>{record.heightCm > 0 && record.weightKg > 0
                   ? formatNumber.format(record.weightKg / (record.heightCm / 100) ** 2)
                   : <span className="health-unset">Non calculé</span>}</dd>
@@ -206,10 +226,11 @@ export default function HealthRecord() {
             </form>}</div>
             <Feedback feedback={feedback} scope="measures" />
           </section>
-          <div className="health-category-grid">{categories.map(category => <HealthCategory key={category.key} category={category}
-            items={record.items.filter(item => item.category === category.key)} busy={busy}
+          <div className="health-category-grid">{categories.filter(category => categoryFilter === 'ALL' || category.key === categoryFilter).map(category => <HealthCategory key={category.key} category={category}
+            items={record.items.filter(item => item.category === category.key)} busy={busy} sharing={sharing}
             feedback={feedback} mutate={mutate} setRecord={setRecord} clearFeedback={() => setFeedback(null)} />)}</div>
         </div>}
       </>}
+    </Suspense>
   </section>
 }
