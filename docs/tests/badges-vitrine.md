@@ -1,3 +1,19 @@
+# Mes badges — validation actuelle et historique
+
+La finalisation du8décembre2026 dans `integration/meriem-sprint3-20261205` remplace les anciennes dépendances décrites ici : [documentation Badges actuelle](../badges/README.md).
+
+Le compteur réel utilise désormais des séances canoniques explicitement validées, pas le champ`activities.completed_at` de fixture. Le contrat«un programme actuel daté=une occurrence» et les trois changements partagés ont reçu un accord spécifique. L’activation et les migrations ont été testées uniquement surhealth_test:55433.
+
+Les parcours réels Activités/Coaching→séance confirmée→attribution automatique sont validés. Résultats actuels :101tests frontend et183tests backend réussis, aucun échec/ignoré ; détails dans [validation.md](../badges/validation.md). La célébration est désormais un dialogue accessible fermé par l’utilisateur, avec plusieurs trophées présentés séquentiellement ; elle n’expire plus automatiquement à4,5secondes.
+
+Démo de développement conservée : http://127.0.0.1:5174/#demo-badges ; mémoire uniquement, aucun appelAPI. Les codes1/5/10, les médailles et la compatibilité des données sont conservés.
+
+Les anciens scripts`database/tests/badges_completion_fixture.sql` et`demo_sprint3_badge.sql` ne sont pas des migrations à livrer et ne prouvent pas le raccordement actuel. Ne pas les appliquer à la base habituelle. Pour démarrer et tester, suivre [le guide Windows actuel](../badges/demarrage-windows.md).
+
+## Rapport historique conservé ci-dessous
+
+Les commandes, branches et nombres qui suivent décrivent la version précédente. Ils ne doivent pas être utilisés comme procédure actuelle d’installation.
+
 # Mes badges — vitrine sportive et aperçu sans PostgreSQL
 
 Branche : `feat/meriem-sprint3-sante-nutrition-badges`.

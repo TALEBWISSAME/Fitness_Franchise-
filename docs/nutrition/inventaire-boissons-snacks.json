@@ -1,0 +1,271 @@
+{
+  "recipes": [
+    {
+      "id": "smoothie-fraise",
+      "name": "Smoothie à la fraise",
+      "category": "DRINK",
+      "mealType": "SNACK",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        [
+          "fraise",
+          "150 g"
+        ],
+        [
+          "lait",
+          "150 g"
+        ],
+        [
+          "yaourt",
+          "125 g"
+        ]
+      ],
+      "steps": [
+        "Lavez et équeutez les fraises, puis pesez 150 g de pulpe.",
+        "Mixez les fraises, le lait et le yaourt nature jusqu’à obtenir une boisson homogène.",
+        "Versez dans un grand verre et consommez rapidement, sans sucre ajouté."
+      ],
+      "photoBrief": "Smoothie rose à la fraise, au lait et au yaourt nature dans un grand verre ; sans sucre, crème, graines ni garniture supplémentaire.",
+      "vegetarian": true,
+      "photoFile": "smoothie-fraise.webp",
+      "perPortion": {
+        "id": "smoothie-fraise",
+        "name": "Smoothie à la fraise",
+        "calories": 215.75,
+        "protein": 10.0675,
+        "carbs": 24.515,
+        "fat": 9.4175
+      },
+      "foodIds": {
+        "fraise": 9316,
+        "lait": 1211,
+        "yaourt": 1116
+      }
+    },
+    {
+      "id": "cafe-glace",
+      "name": "Café glacé au lait",
+      "category": "DRINK",
+      "mealType": "SNACK",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        [
+          "cafe-filtre",
+          "100 g"
+        ],
+        [
+          "lait",
+          "150 g"
+        ],
+        [
+          "eau",
+          "50 g"
+        ]
+      ],
+      "steps": [
+        "Préparez un café filtre non sucré et laissez-le refroidir ; pesez 100 g de café liquide.",
+        "Placez 50 g de glaçons d’eau potable dans un verre.",
+        "Versez le café refroidi puis les 150 g de lait. Mélangez et servez sans sucre ajouté."
+      ],
+      "nutritionNote": "Le café est pesé : 100 g de café infusé (environ 100 ml), pas 100 g de café moulu. Les 50 g d’eau correspondent aux glaçons ; leur fonte ne change pas les calories. Le refroidissement du café est à anticiper.",
+      "photoBrief": "Café glacé au lait dans un verre, café brun et lait en mélange ou en couches, avec glaçons ; sans sucre, crème ni sirop.",
+      "vegetarian": true,
+      "photoFile": "cafe-glace.webp",
+      "perPortion": {
+        "id": "cafe-glace",
+        "name": "Café glacé au lait",
+        "calories": 92.5,
+        "protein": 4.845,
+        "carbs": 7.17,
+        "fat": 4.925
+      },
+      "foodIds": {
+        "cafe-filtre": 14209,
+        "lait": 1211,
+        "eau": 14411
+      }
+    },
+    {
+      "id": "eau-citron-concombre",
+      "name": "Eau citron-concombre",
+      "category": "DRINK",
+      "mealType": "SNACK",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        [
+          "eau",
+          "300 g"
+        ],
+        [
+          "citron",
+          "30 g"
+        ],
+        [
+          "concombre",
+          "50 g"
+        ]
+      ],
+      "steps": [
+        "Pesez 300 g d’eau potable, soit environ 300 ml. Lavez le concombre et pelez le citron.",
+        "Coupez 30 g de pulpe de citron sans pépins et 50 g de concombre en petits morceaux, puis ajoutez-les à l’eau.",
+        "Servez dans un grand verre. Cette version chiffrée prévoit de boire l’eau et de consommer tous les morceaux de citron et de concombre."
+      ],
+      "nutritionNote": "Calcul valable uniquement si les 30 g de citron et 50 g de concombre sont consommés. S’ils servent seulement à infuser puis sont jetés, leurs valeurs complètes ne doivent pas être comptées : les apports diffusés dans l’eau ne sont pas quantifiés ici. Une infusion seule ne doit pas être assimilée à cette portion ni à zéro calorie.",
+      "photoBrief": "Grand verre d’eau avec petits morceaux de citron sans peau et concombre, destinés à être consommés ; sans menthe, sucre ou autre fruit.",
+      "vegetarian": true,
+      "photoFile": "eau-citron-concombre.webp",
+      "perPortion": {
+        "id": "eau-citron-concombre",
+        "name": "Eau citron-concombre",
+        "calories": 16.2,
+        "protein": 0.655,
+        "carbs": 4.611,
+        "fat": 0.145
+      },
+      "foodIds": {
+        "eau": 14411,
+        "citron": 9150,
+        "concombre": 11205
+      }
+    },
+    {
+      "id": "tartines-banane",
+      "name": "Tartines banane et beurre de cacahuète",
+      "category": "SNACK",
+      "mealType": "SNACK",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        [
+          "pain-complet",
+          "80 g"
+        ],
+        [
+          "banane",
+          "100 g"
+        ],
+        [
+          "beurre-cacahuete",
+          "20 g"
+        ]
+      ],
+      "steps": [
+        "Pesez 80 g de pain complet et faites-le légèrement griller si souhaité.",
+        "Étalez 20 g de beurre de cacahuète lisse sans sel sur le pain.",
+        "Ajoutez les rondelles de 100 g de banane épluchée, puis servez sans autre garniture."
+      ],
+      "photoBrief": "Tartines de pain complet avec beurre de cacahuète et rondelles de banane ; sans miel, chocolat, graines ni noix ajoutées.",
+      "vegetarian": true,
+      "photoFile": "tartines-banane.webp",
+      "perPortion": {
+        "id": "tartines-banane",
+        "name": "Tartines banane et beurre de cacahuète",
+        "calories": 410.2,
+        "protein": 15.492,
+        "carbs": 61.47,
+        "fat": 13.402
+      },
+      "foodIds": {
+        "pain-complet": 18075,
+        "banane": 9040,
+        "beurre-cacahuete": 16398
+      }
+    },
+    {
+      "id": "wrap-poulet",
+      "name": "Wrap protéiné au poulet",
+      "category": "LUNCH",
+      "mealType": "LUNCH",
+      "portions": 1,
+      "minutes": 15,
+      "ingredients": [
+        [
+          "tortilla-complete",
+          "60 g"
+        ],
+        [
+          "poulet-cuit",
+          "100 g"
+        ],
+        [
+          "tomate",
+          "60 g"
+        ],
+        [
+          "concombre",
+          "50 g"
+        ],
+        [
+          "yaourt",
+          "30 g"
+        ]
+      ],
+      "steps": [
+        "Utilisez 100 g de blanc de poulet déjà cuit sans peau et coupez-le en morceaux. Lavez et coupez la tomate et le concombre.",
+        "Réchauffez une tortilla complète de 60 g selon les indications du paquet et étalez les 30 g de yaourt nature.",
+        "Garnissez avec le poulet, les 60 g de tomate et les 50 g de concombre, puis repliez et roulez le wrap."
+      ],
+      "nutritionNote": "Les 100 g de poulet sont pesés après cuisson et correspondent à la référence de blanc rôti. Le temps de 15 minutes suppose le poulet déjà cuit. La tortilla utilise une référence USDA complète prête à réchauffer, pas une farine crue.",
+      "photoBrief": "Wrap de tortilla complète coupé en deux avec poulet cuit, tomate, concombre et yaourt nature visibles ; sans laitue, sauce ou épices ajoutées.",
+      "vegetarian": false,
+      "photoFile": "wrap-poulet.webp",
+      "perPortion": {
+        "id": "wrap-poulet",
+        "name": "Wrap protéiné au poulet",
+        "calories": 387.6,
+        "protein": 38.77,
+        "carbs": 33.081,
+        "fat": 10.576
+      },
+      "foodIds": {
+        "tortilla-complete": 28295,
+        "poulet-cuit": 5064,
+        "tomate": 11529,
+        "concombre": 11205,
+        "yaourt": 1116
+      }
+    },
+    {
+      "id": "oeufs-avocat",
+      "name": "Œufs durs et avocat",
+      "category": "SNACK",
+      "mealType": "SNACK",
+      "portions": 1,
+      "minutes": 10,
+      "ingredients": [
+        [
+          "oeuf-dur",
+          "100 g"
+        ],
+        [
+          "avocat",
+          "100 g"
+        ]
+      ],
+      "steps": [
+        "Utilisez 100 g d’œufs déjà cuits durs et écalés, puis coupez-les en deux.",
+        "Prélevez et pesez 100 g de chair d’avocat, sans peau ni noyau. Coupez-la en lamelles.",
+        "Disposez les œufs et l’avocat sur une assiette et servez immédiatement, sans sauce ni garniture."
+      ],
+      "nutritionNote": "Les œufs sont pesés durs, sans coquille. Les 10 minutes concernent l’assemblage avec des œufs déjà cuits ; si vous partez d’œufs crus, prévoyez en plus leur cuisson et leur refroidissement.",
+      "photoBrief": "Œufs durs coupés en deux avec lamelles d’avocat sur une assiette ; sans pain, sel visible, poivre, citron ni herbes.",
+      "vegetarian": true,
+      "photoFile": "oeufs-avocat.webp",
+      "perPortion": {
+        "id": "oeufs-avocat",
+        "name": "Œufs durs et avocat",
+        "calories": 315.0,
+        "protein": 14.58,
+        "carbs": 9.65,
+        "fat": 25.27
+      },
+      "foodIds": {
+        "oeuf-dur": 1129,
+        "avocat": 9037
+      }
+    }
+  ]
+}

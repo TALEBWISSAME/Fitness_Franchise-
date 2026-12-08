@@ -1,0 +1,1614 @@
+{
+  "version": 3,
+  "source": "USDA SR28 (2015) et Anses Ciqual 2020, aliment 19646 ; sources-aliments.md et sources-ciqual.md",
+  "quantities": "Poids comestibles en grammes pour le plat entier, avant cuisson sauf ingrédients explicitement cuits. Aucun total nutritionnel n’est figé dans cet inventaire.",
+  "notes": [
+    "Les 13 identifiants historiques et leurs noms sont conservés. Les anciennes quantités à l’unité sont exprimées avec les poids conventionnels existants : courgette 200 g, tomate 120 g, œuf 50 g, concombre 300 g, banane 120 g.",
+    "Les recettes au lait utilisent maintenant une quantité pesée en grammes : plus de conversion implicite millilitres/grammes.",
+    "L’eau de cuisson est indiquée dans les instructions et ne sert pas à inventer une valeur nutritionnelle.",
+    "Photographies fournies par Meriem dans recettes images ; consulter le contrôle photos-30.json. Aucune image générée pour cette intégration."
+  ],
+  "recipes": [
+    {
+      "id": "poulet-riz-courgette",
+      "name": "Poulet, riz et courgette",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "key": "poulet",
+          "name": "Poulet",
+          "grams": 250,
+          "catalogueId": 5062,
+          "usdaNdb": "05062",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Blanc de poulet sans peau, cru"
+        },
+        {
+          "key": "riz",
+          "name": "Riz",
+          "grams": 140,
+          "catalogueId": 20444,
+          "usdaNdb": "20444",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Riz blanc long grain non enrichi, cru"
+        },
+        {
+          "key": "courgette",
+          "name": "Courgette",
+          "grams": 200,
+          "catalogueId": 11477,
+          "usdaNdb": "11477",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Courgette avec peau, crue"
+        }
+      ],
+      "instructions": [
+        "Faites cuire le riz dans l’eau puis égouttez-le.",
+        "Coupez le poulet et la courgette en morceaux.",
+        "Faites cuire le poulet à cœur dans une poêle antiadhésive, puis ajoutez la courgette et poursuivez la cuisson jusqu’à ce qu’elle soit tendre.",
+        "Servez avec le riz."
+      ],
+      "photo": {
+        "file": "poulet-riz-courgette.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Poulet découpé, riz blanc et morceaux de courgette, sans sauce ni garniture ajoutée.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "poulet-tomate",
+      "name": "Poulet et riz aux légumes",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "key": "poulet",
+          "name": "Poulet",
+          "grams": 250,
+          "catalogueId": 5062,
+          "usdaNdb": "05062",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Blanc de poulet sans peau, cru"
+        },
+        {
+          "key": "riz",
+          "name": "Riz",
+          "grams": 140,
+          "catalogueId": 20444,
+          "usdaNdb": "20444",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Riz blanc long grain non enrichi, cru"
+        },
+        {
+          "key": "courgette",
+          "name": "Courgette",
+          "grams": 200,
+          "catalogueId": 11477,
+          "usdaNdb": "11477",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Courgette avec peau, crue"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 240,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        }
+      ],
+      "instructions": [
+        "Faites cuire le riz dans l’eau.",
+        "Coupez le poulet, la courgette et les tomates.",
+        "Faites cuire le poulet à cœur dans une poêle antiadhésive. Ajoutez les légumes et laissez mijoter jusqu’à ce qu’ils soient tendres.",
+        "Servez les légumes et le poulet avec le riz."
+      ],
+      "photo": {
+        "file": "poulet-tomate.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Poulet découpé avec riz blanc, courgette et tomate, sans autres ingrédients.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "riz-courgette",
+      "name": "Riz à la courgette",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "riz",
+          "name": "Riz",
+          "grams": 140,
+          "catalogueId": 20444,
+          "usdaNdb": "20444",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Riz blanc long grain non enrichi, cru"
+        },
+        {
+          "key": "courgette",
+          "name": "Courgette",
+          "grams": 400,
+          "catalogueId": 11477,
+          "usdaNdb": "11477",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Courgette avec peau, crue"
+        }
+      ],
+      "instructions": [
+        "Faites cuire le riz dans l’eau.",
+        "Coupez les courgettes et faites-les cuire à la vapeur jusqu’à ce qu’elles soient tendres.",
+        "Égouttez le riz et mélangez-le aux courgettes."
+      ],
+      "photo": {
+        "file": "riz-courgette.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Riz blanc et morceaux de courgette, sans avocat ni autre légume.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "omelette",
+      "name": "Omelette à la courgette",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "key": "oeuf",
+          "name": "Œuf",
+          "grams": 200,
+          "catalogueId": 1123,
+          "usdaNdb": "01123",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Œuf entier frais sans coquille, cru"
+        },
+        {
+          "key": "courgette",
+          "name": "Courgette",
+          "grams": 200,
+          "catalogueId": 11477,
+          "usdaNdb": "11477",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Courgette avec peau, crue"
+        }
+      ],
+      "instructions": [
+        "Coupez la courgette et faites-la cuire dans une poêle antiadhésive.",
+        "Battez les œufs, versez-les sur la courgette.",
+        "Laissez cuire jusqu’à ce que les œufs soient pris, puis servez."
+      ],
+      "photo": {
+        "file": "omelette.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Omelette cuite avec morceaux de courgette, sans pain.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "salade",
+      "name": "Salade de pois chiches",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "key": "pois-chiches",
+          "name": "Pois chiches",
+          "grams": 250,
+          "catalogueId": 16057,
+          "usdaNdb": "16057",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pois chiches bouillis sans sel, cuits et égouttés"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 240,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        },
+        {
+          "key": "concombre",
+          "name": "Concombre",
+          "grams": 150,
+          "catalogueId": 11205,
+          "usdaNdb": "11205",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Concombre avec peau, cru"
+        }
+      ],
+      "instructions": [
+        "Rincez et égouttez les pois chiches cuits.",
+        "Lavez et découpez les tomates et le concombre.",
+        "Mélangez le tout et servez."
+      ],
+      "photo": {
+        "file": "salade.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Pois chiches, tomate et concombre en salade, sans avocat ni autre garniture.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "pates-tomate",
+      "name": "Pâtes à la tomate et au fromage",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "pates",
+          "name": "Pâtes",
+          "grams": 160,
+          "catalogueId": 20420,
+          "usdaNdb": "20420",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pâtes sèches non enrichies, crues"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 360,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        },
+        {
+          "key": "fromage",
+          "name": "Fromage",
+          "grams": 40,
+          "catalogueId": 1009,
+          "usdaNdb": "01009",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Cheddar"
+        }
+      ],
+      "instructions": [
+        "Faites cuire les pâtes dans l’eau.",
+        "Coupez les tomates et faites-les mijoter dans une casserole avec un peu d’eau.",
+        "Égouttez les pâtes, mélangez avec les tomates et ajoutez le fromage râpé."
+      ],
+      "photo": {
+        "file": "pates-tomate.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Pâtes à la tomate parsemées de cheddar, sans pesto.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "porridge",
+      "name": "Porridge à la banane",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 80,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        },
+        {
+          "key": "lait",
+          "name": "Lait",
+          "grams": 300,
+          "catalogueId": 1211,
+          "usdaNdb": "01211",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Lait entier à 3,25 % de matières grasses"
+        },
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 120,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        }
+      ],
+      "instructions": [
+        "Chauffez doucement le lait et les flocons d’avoine en remuant jusqu’à épaississement.",
+        "Coupez la banane en rondelles.",
+        "Répartissez le porridge dans deux bols et ajoutez la banane."
+      ],
+      "photo": {
+        "file": "porridge.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Porridge d’avoine au lait avec rondelles de banane uniquement.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "pates-courgette",
+      "name": "Pâtes à la courgette",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "pates",
+          "name": "Pâtes",
+          "grams": 160,
+          "catalogueId": 20420,
+          "usdaNdb": "20420",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pâtes sèches non enrichies, crues"
+        },
+        {
+          "key": "courgette",
+          "name": "Courgette",
+          "grams": 400,
+          "catalogueId": 11477,
+          "usdaNdb": "11477",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Courgette avec peau, crue"
+        },
+        {
+          "key": "fromage",
+          "name": "Fromage",
+          "grams": 30,
+          "catalogueId": 1009,
+          "usdaNdb": "01009",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Cheddar"
+        }
+      ],
+      "instructions": [
+        "Faites cuire les pâtes dans l’eau.",
+        "Coupez les courgettes et faites-les cuire à la vapeur.",
+        "Mélangez les pâtes égouttées, les courgettes et le fromage."
+      ],
+      "photo": {
+        "file": "pates-courgette.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Pâtes et morceaux de courgette avec cheddar râpé, sans pesto.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "salade-riz",
+      "name": "Salade de riz et pois chiches",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "riz",
+          "name": "Riz",
+          "grams": 120,
+          "catalogueId": 20444,
+          "usdaNdb": "20444",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Riz blanc long grain non enrichi, cru"
+        },
+        {
+          "key": "pois-chiches",
+          "name": "Pois chiches",
+          "grams": 200,
+          "catalogueId": 16057,
+          "usdaNdb": "16057",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pois chiches bouillis sans sel, cuits et égouttés"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 240,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        },
+        {
+          "key": "concombre",
+          "name": "Concombre",
+          "grams": 150,
+          "catalogueId": 11205,
+          "usdaNdb": "11205",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Concombre avec peau, cru"
+        }
+      ],
+      "instructions": [
+        "Faites cuire le riz, puis refroidissez-le rapidement.",
+        "Rincez les pois chiches cuits et coupez les légumes.",
+        "Mélangez les ingrédients et servez ; conservez au frais si le repas est différé."
+      ],
+      "photo": {
+        "file": "salade-riz.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Riz blanc refroidi, pois chiches, tomate et concombre en salade.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "omelette-tomate",
+      "name": "Omelette tomate et fromage",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "key": "oeuf",
+          "name": "Œuf",
+          "grams": 200,
+          "catalogueId": 1123,
+          "usdaNdb": "01123",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Œuf entier frais sans coquille, cru"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 240,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        },
+        {
+          "key": "fromage",
+          "name": "Fromage",
+          "grams": 30,
+          "catalogueId": 1009,
+          "usdaNdb": "01009",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Cheddar"
+        }
+      ],
+      "instructions": [
+        "Coupez les tomates et chauffez-les dans une poêle antiadhésive.",
+        "Battez les œufs puis versez-les sur les tomates.",
+        "Ajoutez le fromage et poursuivez la cuisson jusqu’à ce que les œufs soient pris."
+      ],
+      "photo": {
+        "file": "omelette-tomate.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Omelette cuite à la tomate et au cheddar, sans pain.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "bol-avoine",
+      "name": "Bol avoine, lait et banane",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 1,
+      "minutes": 10,
+      "ingredients": [
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 40,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        },
+        {
+          "key": "lait",
+          "name": "Lait",
+          "grams": 150,
+          "catalogueId": 1211,
+          "usdaNdb": "01211",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Lait entier à 3,25 % de matières grasses"
+        },
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 120,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        }
+      ],
+      "instructions": [
+        "Versez les flocons d’avoine et le lait dans un bol.",
+        "Laissez les flocons s’hydrater quelques minutes.",
+        "Coupez la banane et ajoutez-la juste avant de servir."
+      ],
+      "photo": {
+        "file": "bol-avoine.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Bol de flocons d’avoine hydratés au lait et de rondelles de banane.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "poulet-pates",
+      "name": "Poulet et pâtes à la tomate",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "poulet",
+          "name": "Poulet",
+          "grams": 250,
+          "catalogueId": 5062,
+          "usdaNdb": "05062",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Blanc de poulet sans peau, cru"
+        },
+        {
+          "key": "pates",
+          "name": "Pâtes",
+          "grams": 160,
+          "catalogueId": 20420,
+          "usdaNdb": "20420",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pâtes sèches non enrichies, crues"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 360,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        }
+      ],
+      "instructions": [
+        "Faites cuire les pâtes dans l’eau.",
+        "Coupez le poulet et les tomates, puis faites cuire le poulet à cœur dans une poêle antiadhésive.",
+        "Ajoutez les tomates, laissez mijoter et servez avec les pâtes égouttées."
+      ],
+      "photo": {
+        "file": "poulet-pates.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Pâtes à la tomate avec morceaux de poulet, sans riz.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "pois-chiches-courgette",
+      "name": "Pois chiches aux courgettes",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "pois-chiches",
+          "name": "Pois chiches",
+          "grams": 300,
+          "catalogueId": 16057,
+          "usdaNdb": "16057",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pois chiches bouillis sans sel, cuits et égouttés"
+        },
+        {
+          "key": "courgette",
+          "name": "Courgette",
+          "grams": 400,
+          "catalogueId": 11477,
+          "usdaNdb": "11477",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Courgette avec peau, crue"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 240,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        }
+      ],
+      "instructions": [
+        "Lavez et coupez les légumes.",
+        "Faites cuire les légumes dans une casserole avec un peu d’eau.",
+        "Ajoutez les pois chiches déjà cuits et réchauffez le tout avant de servir."
+      ],
+      "photo": {
+        "file": "pois-chiches-courgette.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Plat chaud de pois chiches, courgettes et tomates, sans autres légumes.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "pancakes-avoine",
+      "name": "Pancakes à l’avoine",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 80,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        },
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 120,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        },
+        {
+          "key": "oeuf",
+          "name": "Œuf",
+          "grams": 100,
+          "catalogueId": 1123,
+          "usdaNdb": "01123",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Œuf entier frais sans coquille, cru"
+        },
+        {
+          "key": "lait",
+          "name": "Lait",
+          "grams": 100,
+          "catalogueId": 1211,
+          "usdaNdb": "01211",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Lait entier à 3,25 % de matières grasses"
+        }
+      ],
+      "instructions": [
+        "Mixez les flocons d’avoine, la banane, les œufs et le lait pour obtenir une pâte.",
+        "Chauffez une poêle antiadhésive et versez de petites louches de pâte.",
+        "Faites cuire les deux faces jusqu’à ce que le centre soit pris, puis répartissez en deux portions."
+      ],
+      "photo": {
+        "file": "pancakes-avoine.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Petits pancakes dorés empilés, quelques rondelles de banane, sans sirop ni garniture supplémentaire.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "tartines-avocat",
+      "name": "Tartines à l’avocat",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 2,
+      "minutes": 10,
+      "ingredients": [
+        {
+          "key": "pain-complet",
+          "name": "Pain complet",
+          "grams": 80,
+          "catalogueId": 18075,
+          "usdaNdb": "18075",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pain complet commercial"
+        },
+        {
+          "key": "avocat",
+          "name": "Avocat",
+          "grams": 100,
+          "catalogueId": 9037,
+          "usdaNdb": "09037",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Avocat, chair crue"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 120,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        }
+      ],
+      "instructions": [
+        "Faites légèrement griller le pain complet.",
+        "Écrasez la chair de l’avocat et coupez la tomate en petits morceaux.",
+        "Répartissez l’avocat et la tomate sur les tartines, puis servez immédiatement."
+      ],
+      "photo": {
+        "file": "tartines-avocat.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Deux tartines de pain complet couvertes d’avocat écrasé et de dés de tomate, sans œuf.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "smoothie-bowl",
+      "name": "Smoothie bowl",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 1,
+      "minutes": 10,
+      "ingredients": [
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 120,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        },
+        {
+          "key": "fraise",
+          "name": "Fraise",
+          "grams": 150,
+          "catalogueId": 9316,
+          "usdaNdb": "09316",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Fraise crue, sans pédoncule"
+        },
+        {
+          "key": "yaourt",
+          "name": "Yaourt nature",
+          "grams": 125,
+          "catalogueId": 1116,
+          "usdaNdb": "01116",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Yaourt nature au lait entier"
+        },
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 20,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        }
+      ],
+      "instructions": [
+        "Lavez et équeutez les fraises, puis coupez la banane.",
+        "Mixez les fruits avec le yaourt pour une préparation épaisse.",
+        "Versez dans un bol et répartissez les flocons d’avoine dessus."
+      ],
+      "photo": {
+        "file": "smoothie-bowl.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Bol rose de fraise et banane, fine garniture de flocons d’avoine, sans graines ni fruits ajoutés.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "yaourt-granola",
+      "name": "Yaourt et granola",
+      "category": "BREAKFAST",
+      "categoryLabel": "Petit-déjeuner",
+      "portions": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "key": "yaourt",
+          "name": "Yaourt nature",
+          "grams": 250,
+          "catalogueId": 1116,
+          "usdaNdb": "01116",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Yaourt nature au lait entier"
+        },
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 50,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        },
+        {
+          "key": "amande",
+          "name": "Amande",
+          "grams": 20,
+          "catalogueId": 12061,
+          "usdaNdb": "12061",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Amandes"
+        },
+        {
+          "key": "miel",
+          "name": "Miel",
+          "grams": 10,
+          "catalogueId": 19296,
+          "usdaNdb": "19296",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Miel"
+        }
+      ],
+      "instructions": [
+        "Mélangez les flocons d’avoine et les amandes concassées avec le miel.",
+        "Faites dorer au four à 160 °C en surveillant et laissez refroidir.",
+        "Répartissez le yaourt dans deux bols et ajoutez le granola juste avant de servir."
+      ],
+      "photo": {
+        "file": "yaourt-granola.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Deux bols de yaourt nature avec granola d’avoine et amandes, sans fruits.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "salade-quinoa",
+      "name": "Salade de quinoa",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "key": "quinoa",
+          "name": "Quinoa",
+          "grams": 120,
+          "catalogueId": 20035,
+          "usdaNdb": "20035",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Quinoa cru"
+        },
+        {
+          "key": "pois-chiches",
+          "name": "Pois chiches",
+          "grams": 150,
+          "catalogueId": 16057,
+          "usdaNdb": "16057",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Pois chiches bouillis sans sel, cuits et égouttés"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate",
+          "grams": 240,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Tomate rouge mûre, crue"
+        },
+        {
+          "key": "concombre",
+          "name": "Concombre",
+          "grams": 150,
+          "catalogueId": 11205,
+          "usdaNdb": "11205",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Concombre avec peau, cru"
+        },
+        {
+          "key": "huile-olive",
+          "name": "Huile d’olive",
+          "grams": 10,
+          "catalogueId": 4053,
+          "usdaNdb": "04053",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Huile d’olive"
+        }
+      ],
+      "instructions": [
+        "Rincez le quinoa puis faites-le cuire dans l’eau selon les indications du paquet ; égouttez et laissez refroidir.",
+        "Rincez les pois chiches cuits et coupez les tomates et le concombre.",
+        "Mélangez le quinoa, les légumes et les pois chiches avec l’huile d’olive, puis répartissez en deux portions."
+      ],
+      "photo": {
+        "file": "salade-quinoa.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Salade de quinoa avec pois chiches, tomate et concombre, sans fromage ni avocat.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "saumon-legumes",
+      "name": "Saumon aux légumes",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "saumon",
+          "name": "Saumon",
+          "grams": 250,
+          "catalogueId": 15076,
+          "usdaNdb": "15076",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Saumon atlantique sauvage, cru"
+        },
+        {
+          "key": "brocoli",
+          "name": "Brocoli",
+          "grams": 300,
+          "catalogueId": 11090,
+          "usdaNdb": "11090",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Brocoli cru"
+        },
+        {
+          "key": "carotte",
+          "name": "Carotte",
+          "grams": 200,
+          "catalogueId": 11124,
+          "usdaNdb": "11124",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Carotte crue"
+        },
+        {
+          "key": "huile-olive",
+          "name": "Huile d’olive",
+          "grams": 10,
+          "catalogueId": 4053,
+          "usdaNdb": "04053",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Huile d’olive"
+        }
+      ],
+      "instructions": [
+        "Préchauffez le four à 180 °C et coupez les carottes et les brocolis.",
+        "Disposez les légumes et le saumon dans un plat et répartissez l’huile d’olive.",
+        "Faites cuire jusqu’à ce que le saumon soit cuit à cœur et les légumes tendres, puis répartissez en deux portions."
+      ],
+      "photo": {
+        "file": "saumon-legumes.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Filet de saumon cuit avec brocoli et carottes, sans riz ni citron ajouté.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "soupe-lentilles",
+      "name": "Soupe de lentilles",
+      "category": "DINNER",
+      "categoryLabel": "Dîner",
+      "portions": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "key": "lentille",
+          "name": "Lentilles sèches",
+          "grams": 120,
+          "catalogueId": 16069,
+          "usdaNdb": "16069",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Lentilles sèches, crues"
+        },
+        {
+          "key": "carotte",
+          "name": "Carotte",
+          "grams": 150,
+          "catalogueId": 11124,
+          "usdaNdb": "11124",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Carotte crue"
+        },
+        {
+          "key": "oignon",
+          "name": "Oignon",
+          "grams": 100,
+          "catalogueId": 11282,
+          "usdaNdb": "11282",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Oignon cru"
+        },
+        {
+          "key": "huile-olive",
+          "name": "Huile d’olive",
+          "grams": 10,
+          "catalogueId": 4053,
+          "usdaNdb": "04053",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Huile d’olive"
+        }
+      ],
+      "instructions": [
+        "Rincez les lentilles sèches, épluchez et coupez les légumes.",
+        "Faites revenir doucement l’oignon avec l’huile puis ajoutez la carotte, les lentilles et 600 ml d’eau.",
+        "Laissez mijoter jusqu’à ce que les lentilles soient tendres ; ajoutez de l’eau si nécessaire et servez."
+      ],
+      "photo": {
+        "file": "soupe-lentilles.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Soupe épaisse de lentilles avec petits morceaux de carotte et d’oignon, sans crème ni pain.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "energy-balls",
+      "name": "Energy balls",
+      "category": "SNACK",
+      "categoryLabel": "Collation",
+      "portions": 6,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 60,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        },
+        {
+          "key": "datte",
+          "name": "Datte",
+          "grams": 100,
+          "catalogueId": 9087,
+          "usdaNdb": "09087",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Dattes Deglet Noor dénoyautées"
+        },
+        {
+          "key": "beurre-cacahuete",
+          "name": "Beurre de cacahuète",
+          "grams": 30,
+          "catalogueId": 16398,
+          "usdaNdb": "16398",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Beurre de cacahuète lisse sans sel"
+        }
+      ],
+      "instructions": [
+        "Dénoyautez les dattes si nécessaire et mixez-les avec les flocons d’avoine.",
+        "Ajoutez le beurre de cacahuète et mélangez pour former une pâte.",
+        "Formez six boules de même taille et réservez au frais avant de servir."
+      ],
+      "photo": {
+        "file": "energy-balls.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Six petites boules d’avoine, dattes et beurre de cacahuète, sans chocolat ni noix de coco.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "smoothie-banane",
+      "name": "Smoothie banane",
+      "category": "SNACK",
+      "categoryLabel": "Collation",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 120,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        },
+        {
+          "key": "lait",
+          "name": "Lait",
+          "grams": 200,
+          "catalogueId": 1211,
+          "usdaNdb": "01211",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Lait entier à 3,25 % de matières grasses"
+        },
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 20,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        }
+      ],
+      "instructions": [
+        "Coupez la banane en morceaux.",
+        "Mixez la banane avec le lait et les flocons d’avoine.",
+        "Versez dans un verre et consommez rapidement, sans ajouter de sucre."
+      ],
+      "photo": {
+        "file": "smoothie-banane.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Grand verre de smoothie beige à la banane et au lait, sans crème ni chocolat.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "fromage-blanc-fruits",
+      "name": "Fromage blanc aux fruits",
+      "category": "SNACK",
+      "categoryLabel": "Collation",
+      "portions": 2,
+      "minutes": 10,
+      "ingredients": [
+        {
+          "key": "fromage-blanc",
+          "name": "Fromage blanc nature, 3% MG environ",
+          "grams": 250,
+          "catalogueId": 2000001,
+          "usdaNdb": null,
+          "reference": "Anses, Table Ciqual 2020, aliment 19646 ; protéines facteur Jones ; voir sources-ciqual.md",
+          "referenceLabel": "Fromage blanc nature, 3% MG environ",
+          "ciqualCode": "19646"
+        },
+        {
+          "key": "fraise",
+          "name": "Fraise",
+          "grams": 150,
+          "catalogueId": 9316,
+          "usdaNdb": "09316",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Fraise crue, sans pédoncule"
+        },
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 100,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        }
+      ],
+      "instructions": [
+        "Lavez et équeutez les fraises, puis épluchez la banane.",
+        "Coupez les fruits en morceaux.",
+        "Répartissez le fromage blanc dans deux bols et ajoutez les fruits juste avant de servir."
+      ],
+      "photo": {
+        "file": "fromage-blanc-fruits.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Deux bols de fromage blanc avec fraises et banane uniquement, sans granola.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "barre-avoine",
+      "name": "Barre d’avoine",
+      "category": "SNACK",
+      "categoryLabel": "Collation",
+      "portions": 4,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "key": "avoine",
+          "name": "Flocons d’avoine",
+          "grams": 100,
+          "catalogueId": 8120,
+          "usdaNdb": "08120",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Flocons d’avoine non enrichis, secs"
+        },
+        {
+          "key": "banane",
+          "name": "Banane",
+          "grams": 120,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Banane, pulpe crue"
+        },
+        {
+          "key": "miel",
+          "name": "Miel",
+          "grams": 20,
+          "catalogueId": 19296,
+          "usdaNdb": "19296",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Miel"
+        },
+        {
+          "key": "amande",
+          "name": "Amande",
+          "grams": 20,
+          "catalogueId": 12061,
+          "usdaNdb": "12061",
+          "reference": "USDA SR28, portion comestible pour 100 g ; voir sources-aliments.md",
+          "referenceLabel": "Amandes"
+        }
+      ],
+      "instructions": [
+        "Écrasez la banane et mélangez-la aux flocons d’avoine, au miel et aux amandes concassées.",
+        "Tassez dans un petit moule tapissé et faites cuire à 170 °C pendant environ 20 minutes en surveillant.",
+        "Laissez refroidir complètement puis découpez quatre barres de même taille."
+      ],
+      "photo": {
+        "file": "barre-avoine.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Quatre barres d’avoine dorées avec morceaux d’amande, sans chocolat ni fruits secs ajoutés.",
+        "style": "Photographie réaliste, fond neutre ou sombre, sans ingrédient absent de la recette ; conserver une lumière et un cadrage homogènes."
+      }
+    },
+    {
+      "id": "smoothie-fraise",
+      "name": "Smoothie à la fraise",
+      "category": "DRINK",
+      "categoryLabel": "Boissons",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        {
+          "key": "fraise",
+          "name": "Fraises équeutées, crues",
+          "grams": 150.0,
+          "catalogueId": 9316,
+          "usdaNdb": "09316",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "lait",
+          "name": "Lait entier 3,25 %",
+          "grams": 150.0,
+          "catalogueId": 1211,
+          "usdaNdb": "01211",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "yaourt",
+          "name": "Yaourt nature au lait entier",
+          "grams": 125.0,
+          "catalogueId": 1116,
+          "usdaNdb": "01116",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        }
+      ],
+      "instructions": [
+        "Lavez et équeutez les fraises, puis pesez 150 g de pulpe.",
+        "Mixez les fraises, le lait et le yaourt nature jusqu’à obtenir une boisson homogène.",
+        "Versez dans un grand verre et consommez rapidement, sans sucre ajouté."
+      ],
+      "nutritionNote": "",
+      "photo": {
+        "file": "smoothie-fraise.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Smoothie rose à la fraise, au lait et au yaourt nature dans un grand verre ; sans sucre, crème, graines ni garniture supplémentaire.",
+        "style": "Photographies fournies par Meriem : vaisselle beige mouchetée, fond anthracite, lumière naturelle chaleureuse."
+      }
+    },
+    {
+      "id": "cafe-glace",
+      "name": "Café glacé au lait",
+      "category": "DRINK",
+      "categoryLabel": "Boissons",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        {
+          "key": "cafe-filtre",
+          "name": "Café filtre infusé non sucré, liquide pesé",
+          "grams": 100.0,
+          "catalogueId": 14209,
+          "usdaNdb": "14209",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "lait",
+          "name": "Lait entier 3,25 %",
+          "grams": 150.0,
+          "catalogueId": 1211,
+          "usdaNdb": "01211",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "eau",
+          "name": "Eau potable (glaçons pour le café)",
+          "grams": 50.0,
+          "catalogueId": 14411,
+          "usdaNdb": "14411",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        }
+      ],
+      "instructions": [
+        "Préparez un café filtre non sucré et laissez-le refroidir ; pesez 100 g de café liquide.",
+        "Placez 50 g de glaçons d’eau potable dans un verre.",
+        "Versez le café refroidi puis les 150 g de lait. Mélangez et servez sans sucre ajouté."
+      ],
+      "nutritionNote": "Le café est pesé : 100 g de café infusé (environ 100 ml), pas 100 g de café moulu. Les 50 g d’eau correspondent aux glaçons ; leur fonte ne change pas les calories. Le refroidissement du café est à anticiper.",
+      "photo": {
+        "file": "cafe-glace.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Café glacé au lait dans un verre, café brun et lait en mélange ou en couches, avec glaçons ; sans sucre, crème ni sirop.",
+        "style": "Photographies fournies par Meriem : vaisselle beige mouchetée, fond anthracite, lumière naturelle chaleureuse."
+      }
+    },
+    {
+      "id": "eau-citron-concombre",
+      "name": "Eau citron-concombre",
+      "category": "DRINK",
+      "categoryLabel": "Boissons",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        {
+          "key": "eau",
+          "name": "Eau potable (glaçons pour le café)",
+          "grams": 300.0,
+          "catalogueId": 14411,
+          "usdaNdb": "14411",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "citron",
+          "name": "Citron sans peau ni pépins, pulpe consommée",
+          "grams": 30.0,
+          "catalogueId": 9150,
+          "usdaNdb": "09150",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "concombre",
+          "name": "Concombre avec peau, cru, consommé",
+          "grams": 50.0,
+          "catalogueId": 11205,
+          "usdaNdb": "11205",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        }
+      ],
+      "instructions": [
+        "Pesez 300 g d’eau potable, soit environ 300 ml. Lavez le concombre et pelez le citron.",
+        "Coupez 30 g de pulpe de citron sans pépins et 50 g de concombre en petits morceaux, puis ajoutez-les à l’eau.",
+        "Servez dans un grand verre. Cette version chiffrée prévoit de boire l’eau et de consommer tous les morceaux de citron et de concombre."
+      ],
+      "nutritionNote": "Calcul valable uniquement si les 30 g de citron et 50 g de concombre sont consommés. S’ils servent seulement à infuser puis sont jetés, leurs valeurs complètes ne doivent pas être comptées : les apports diffusés dans l’eau ne sont pas quantifiés ici. Une infusion seule ne doit pas être assimilée à cette portion ni à zéro calorie.",
+      "photo": {
+        "file": "eau-citron-concombre.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Grand verre d’eau avec petits morceaux de citron sans peau et concombre, destinés à être consommés ; sans menthe, sucre ou autre fruit.",
+        "style": "Photographies fournies par Meriem : vaisselle beige mouchetée, fond anthracite, lumière naturelle chaleureuse."
+      }
+    },
+    {
+      "id": "tartines-banane",
+      "name": "Tartines banane et beurre de cacahuète",
+      "category": "SNACK",
+      "categoryLabel": "Snacks / collations",
+      "portions": 1,
+      "minutes": 5,
+      "ingredients": [
+        {
+          "key": "pain-complet",
+          "name": "Pain complet du commerce",
+          "grams": 80.0,
+          "catalogueId": 18075,
+          "usdaNdb": "18075",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "banane",
+          "name": "Banane épluchée, pulpe crue",
+          "grams": 100.0,
+          "catalogueId": 9040,
+          "usdaNdb": "09040",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "beurre-cacahuete",
+          "name": "Beurre de cacahuète lisse sans sel",
+          "grams": 20.0,
+          "catalogueId": 16398,
+          "usdaNdb": "16398",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        }
+      ],
+      "instructions": [
+        "Pesez 80 g de pain complet et faites-le légèrement griller si souhaité.",
+        "Étalez 20 g de beurre de cacahuète lisse sans sel sur le pain.",
+        "Ajoutez les rondelles de 100 g de banane épluchée, puis servez sans autre garniture."
+      ],
+      "nutritionNote": "",
+      "photo": {
+        "file": "tartines-banane.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Tartines de pain complet avec beurre de cacahuète et rondelles de banane ; sans miel, chocolat, graines ni noix ajoutées.",
+        "style": "Photographies fournies par Meriem : vaisselle beige mouchetée, fond anthracite, lumière naturelle chaleureuse."
+      }
+    },
+    {
+      "id": "wrap-poulet",
+      "name": "Wrap protéiné au poulet",
+      "category": "LUNCH",
+      "categoryLabel": "Déjeuner",
+      "portions": 1,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "key": "tortilla-complete",
+          "name": "Tortilla complète prête à réchauffer",
+          "grams": 60.0,
+          "catalogueId": 28295,
+          "usdaNdb": "28295",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "poulet-cuit",
+          "name": "Blanc de poulet rôti sans peau, pesé cuit",
+          "grams": 100.0,
+          "catalogueId": 5064,
+          "usdaNdb": "05064",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "tomate",
+          "name": "Tomate crue",
+          "grams": 60.0,
+          "catalogueId": 11529,
+          "usdaNdb": "11529",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "concombre",
+          "name": "Concombre avec peau, cru, consommé",
+          "grams": 50.0,
+          "catalogueId": 11205,
+          "usdaNdb": "11205",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "yaourt",
+          "name": "Yaourt nature au lait entier",
+          "grams": 30.0,
+          "catalogueId": 1116,
+          "usdaNdb": "01116",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        }
+      ],
+      "instructions": [
+        "Utilisez 100 g de blanc de poulet déjà cuit sans peau et coupez-le en morceaux. Lavez et coupez la tomate et le concombre.",
+        "Réchauffez une tortilla complète de 60 g selon les indications du paquet et étalez les 30 g de yaourt nature.",
+        "Garnissez avec le poulet, les 60 g de tomate et les 50 g de concombre, puis repliez et roulez le wrap."
+      ],
+      "nutritionNote": "Les 100 g de poulet sont pesés après cuisson et correspondent à la référence de blanc rôti. Le temps de 15 minutes suppose le poulet déjà cuit. La tortilla utilise une référence USDA complète prête à réchauffer, pas une farine crue.",
+      "photo": {
+        "file": "wrap-poulet.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Wrap de tortilla complète coupé en deux avec poulet cuit, tomate, concombre et yaourt nature visibles ; sans laitue, sauce ou épices ajoutées.",
+        "style": "Photographies fournies par Meriem : vaisselle beige mouchetée, fond anthracite, lumière naturelle chaleureuse."
+      }
+    },
+    {
+      "id": "oeufs-avocat",
+      "name": "Œufs durs et avocat",
+      "category": "SNACK",
+      "categoryLabel": "Snacks / collations",
+      "portions": 1,
+      "minutes": 10,
+      "ingredients": [
+        {
+          "key": "oeuf-dur",
+          "name": "Œuf dur, pesé sans coquille",
+          "grams": 100.0,
+          "catalogueId": 1129,
+          "usdaNdb": "01129",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        },
+        {
+          "key": "avocat",
+          "name": "Avocat, chair crue sans peau ni noyau",
+          "grams": 100.0,
+          "catalogueId": 9037,
+          "usdaNdb": "09037",
+          "reference": "USDA SR28, partie comestible pour 100 g"
+        }
+      ],
+      "instructions": [
+        "Utilisez 100 g d’œufs déjà cuits durs et écalés, puis coupez-les en deux.",
+        "Prélevez et pesez 100 g de chair d’avocat, sans peau ni noyau. Coupez-la en lamelles.",
+        "Disposez les œufs et l’avocat sur une assiette et servez immédiatement, sans sauce ni garniture."
+      ],
+      "nutritionNote": "Les œufs sont pesés durs, sans coquille. Les 10 minutes concernent l’assemblage avec des œufs déjà cuits ; si vous partez d’œufs crus, prévoyez en plus leur cuisson et leur refroidissement.",
+      "photo": {
+        "file": "oeufs-avocat.webp",
+        "directory": "frontend/public/images/recipes/",
+        "width": 800,
+        "height": 600,
+        "targetMaxBytes": 150000,
+        "brief": "Œufs durs coupés en deux avec lamelles d’avocat sur une assiette ; sans pain, sel visible, poivre, citron ni herbes.",
+        "style": "Photographies fournies par Meriem : vaisselle beige mouchetée, fond anthracite, lumière naturelle chaleureuse."
+      }
+    }
+  ]
+}

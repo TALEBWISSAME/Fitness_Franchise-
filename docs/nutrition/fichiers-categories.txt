@@ -1,0 +1,11 @@
+docs/nutrition/README.md
+docs/nutrition/categories.md
+docs/nutrition/fichiers-categories.txt
+docs/nutrition/fichiers-modifies.txt
+docs/nutrition/validation.md
+frontend/src/components/NutritionPremium.css
+frontend/src/components/RecipeFinder.jsx
+frontend/src/dev/recipes.js
+frontend/src/pages/NutritionPage.jsx
+frontend/src/utils/mealCategories.test.js
+frontend/src/utils/mealNutrition.js

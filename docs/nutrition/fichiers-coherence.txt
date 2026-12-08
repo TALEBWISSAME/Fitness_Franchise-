@@ -1,0 +1,8 @@
+docs/nutrition/README.md
+docs/nutrition/coherence-visuelle.md
+docs/nutrition/fichiers-coherence.txt
+docs/nutrition/fichiers-modifies.txt
+docs/nutrition/validation.md
+frontend/src/components/NutritionPremium.css
+frontend/src/hooks/useNutritionMotion.js
+frontend/src/pages/NutritionPage.jsx

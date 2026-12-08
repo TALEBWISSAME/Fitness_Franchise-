@@ -1,0 +1,37 @@
+MISSION SANTÉ — fichiers modifiés depuis la sauvegarde initiale de470fichiers
+Branche integration/meriem-sprint3-20261205
+Aucun fichier ajouté à l’index par cette mission.
+
+MODIFICATIONS DE FICHIERS EXISTANTS
+backend/src/main/java/com/fitnessfranchise/backend/health/MedicalRecordService.java
+docs/tests/sante-sprint3.md
+docs/tests/sprint3-meriem-validation.md
+frontend/src/components/HealthRecord.jsx
+
+NOUVEAUX FICHIERS
+backend/src/main/java/com/fitnessfranchise/backend/health/HealthCoachController.java
+backend/src/main/java/com/fitnessfranchise/backend/health/HealthSharingController.java
+backend/src/main/java/com/fitnessfranchise/backend/health/HealthSharingService.java
+backend/src/test/java/com/fitnessfranchise/backend/health/HealthSharingPostgresTest.java
+database/migrations/add_health_sharing.sql
+database/migrations/enable_health_assignment_revocation.sql
+docs/sante/README.md
+docs/sante/architecture-partage.md
+docs/sante/coordination-rattachement.md
+docs/sante/demarrage-windows.md
+docs/sante/fichiers-modifies.txt
+docs/sante/refonte-premium.md
+docs/sante/securite.md
+docs/sante/validation.md
+frontend/health-coach-preview.html
+frontend/src/components/CoachHealthView.jsx
+frontend/src/components/HealthOverview.jsx
+frontend/src/components/HealthPremium.css
+frontend/src/components/HealthSharingPanel.jsx
+frontend/src/dev/health-coach-preview.jsx
+
+RESSOURCES DE VALIDATION LOCALES HORS GIT
+.tmp/sante-finalisation/ (sauvegarde, scripts de parcours, résultats, comptes fictifs, captures et galerie comparative)
+
+PRÉSERVÉS
+Nutrition, Badges, Coaching, Administration, App.jsx, navigation, authentification globale, application.properties, images et maquettes. Les changements préexistants visibles dans git status ne sont pas attribués à cette mission.
