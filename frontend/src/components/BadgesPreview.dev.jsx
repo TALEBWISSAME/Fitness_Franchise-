@@ -6,7 +6,7 @@ import { createBadgeDemo, simulateCompletedSession } from '../dev/badgeDemo.js'
 export default function BadgesPreview() {
   const [scenario, setScenario] = useState(0)
   const [data, setData] = useState(() => createBadgeDemo())
-  const { celebration, observe, reset } = useBadgeCelebration(data)
+  const { celebration, observe, reset, dismiss } = useBadgeCelebration(data)
   function choose(count) {
     const next = createBadgeDemo(count)
     setScenario(count); setData(next); reset(next)
@@ -22,6 +22,6 @@ export default function BadgesPreview() {
       }}>Simuler une séance terminée</button>
       <button className="profile-cancel-button" type="button" onClick={() => choose(scenario)}>Réinitialiser</button>
     </div>
-    <BadgeShowcase data={data} celebration={celebration} />
+    <BadgeShowcase data={data} celebration={celebration} onDismiss={dismiss} />
   </div></main></div>
 }

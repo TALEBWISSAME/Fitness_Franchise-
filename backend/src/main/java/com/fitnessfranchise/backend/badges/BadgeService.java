@@ -1,6 +1,7 @@
 package com.fitnessfranchise.backend.badges;
 
 import com.fitnessfranchise.backend.auth.AccountStore;
+import com.fitnessfranchise.backend.auth.Role;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -10,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-@Transactional(readOnly=true)
+@Transactional
 public class BadgeService {
     private final AccountStore accounts;
     private final JdbcTemplate jdbc;
@@ -21,13 +22,18 @@ public class BadgeService {
     public record Badge(String code,String name,int threshold,boolean unlocked,OffsetDateTime acquiredAt) {}
     public record View(boolean completionAvailable,Long completedSessions,List<Badge> badges) {}
     public BadgeService(AccountStore accounts,JdbcTemplate jdbc,CompletedSessionCounter sessions) {this.accounts=accounts;this.jdbc=jdbc;this.sessions=sessions;}
-    private long owner(String email) {return accounts.findByEmail(email).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED)).id();}
+    private long owner(String email) {
+        var account=accounts.findByEmail(email).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if(account.role()!=Role.MEMBER)throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        return account.id();
+    }
     public View list(String email) {return view(owner(email),false);}
     @Transactional public View sync(String email) {return view(owner(email),true);}
     private View view(long owner,boolean sync) {
         if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('public.sport_badges') IS NOT NULL",Boolean.class))) {
             return new View(false,null,DEFINITIONS.stream().map(badge->new Badge(badge.code(),badge.name(),badge.threshold(),false,null)).toList());
         }
+        jdbc.query("SELECT id FROM public.adherents WHERE id=? FOR "+(sync?"UPDATE":"SHARE"),(r,n)->r.getLong(1),owner);
         var count=sessions.count(owner);
         if(sync && count.isPresent()) for(var badge:DEFINITIONS) if(count.getAsLong()>=badge.threshold()) {
             jdbc.update("INSERT INTO public.sport_badges(adherent_id,badge_code) VALUES (?,?) ON CONFLICT(adherent_id,badge_code) DO NOTHING",owner,badge.code());

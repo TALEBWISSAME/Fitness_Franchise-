@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { getApi, writeApi } from '../api.js'
 import ActivityDetailsModal from '../components/ActivityDetailsModal.jsx'
+const BadgeSessionControls = lazy(() => import('../components/BadgeSessionControls.jsx'))
 import useActivities from '../hooks/useActivities.js'
 import { emptyActivityFilters, filterActivities, formatActivityDate, validateActivityFilters } from '../utils/activityFilters.js'
 import {
@@ -234,6 +235,7 @@ function ActivitiesView({ activities, loading, error, demonstration = false }) {
         {demonstration && <p className="activities-create-feedback" role="status">L’enregistrement est désactivé dans l’aperçu de démonstration.</p>}
       </section>
 
+      {!demonstration && <Suspense fallback={<p role="status">Chargement du suivi des séances…</p>}><BadgeSessionControls revision={activities.map(item => item.id).join(',')} /></Suspense>}
       <div className="activities-list">
         <div className="activities-list-heading">
           <h2>Journal des séances</h2>

@@ -12,17 +12,18 @@ export function TrophyStateIcon({ unlocked }) {
 }
 export default function TrophyMedal({ code, muted = false, shine = false }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const metal = code === 'FIRST_WORKOUT' ? ['#ffe2ba', '#ca8344', '#75401f', '#e3b17a'] : code === 'ON_TRACK' ? ['#ffffff', '#bfcbd2', '#52616d', '#e4eef2'] : ['#fff0b5', '#e8b552', '#a86717', '#f6d782']
   return <svg className={`trophy-medal${muted ? ' trophy-medal-muted' : ''}${shine ? ' trophy-medal-shine' : ''}`} viewBox="0 0 160 180" fill="none" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id={`${id}-gold`} x1="25" y1="40" x2="137" y2="160" gradientUnits="userSpaceOnUse"><stop stopColor="#fff0b5" /><stop offset=".28" stopColor="#e8b552" /><stop offset=".6" stopColor="#a86717" /><stop offset="1" stopColor="#f6d782" /></linearGradient>
+      <linearGradient id={`${id}-gold`} x1="25" y1="40" x2="137" y2="160" gradientUnits="userSpaceOnUse"><stop stopColor={metal[0]} /><stop offset=".28" stopColor={metal[1]} /><stop offset=".6" stopColor={metal[2]} /><stop offset="1" stopColor={metal[3]} /></linearGradient>
       <radialGradient id={`${id}-core`}><stop stopColor="#754019" /><stop offset="1" stopColor="#211a15" /></radialGradient>
     </defs>
     <path d="M44 8h27l25 51-25 15L44 8Z" fill="#d85913" /><path d="M89 8h27L89 74 64 59 89 8Z" fill="#ff7e23" /><path d="m52 8 26 55m29-55L82 64" stroke="#ffd08b" strokeWidth="3" opacity=".55" />
     <path d="m80 46 13 7 15-1 8 12 14 6 2 15 9 12-5 14 1 15-12 9-6 14-15 2-12 9-14-5-15 1-9-12-14-6-2-15-9-12 5-14-1-15 12-9 6-14 15-2 12-9Z" fill={`url(#${id}-gold)`} />
     <circle cx="80" cy="102" r="48" fill="#17191a" stroke="#754a21" strokeWidth="2" />
     <circle cx="80" cy="102" r="42" fill={`url(#${id}-core)`} stroke={`url(#${id}-gold)`} strokeWidth="2" />
-    {Array.from({ length: 16 }, (_, i) => <path key={i} d="M80 57v3" stroke="#e9b65c" strokeWidth="1.5" transform={`rotate(${i * 22.5} 80 102)`} />)}
-    <svg x="57" y="78" width="46" height="46" viewBox="0 0 24 24" stroke="#f6d782" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><TrophySymbol code={code} /></svg>
+    {Array.from({ length: 16 }, (_, i) => <path key={i} d="M80 57v3" stroke={metal[1]} strokeWidth="1.5" transform={`rotate(${i * 22.5} 80 102)`} />)}
+    <svg x="57" y="78" width="46" height="46" viewBox="0 0 24 24" stroke={metal[3]} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><TrophySymbol code={code} /></svg>
     <path className="trophy-medal-glint" d="m41 115 59-58 17 18-61 58Z" fill="#fff2c2" opacity="0" />
     <path d="m36 150 8 3m72-1 8-4" stroke="#d7a448" strokeWidth="2" strokeLinecap="round" />
   </svg>

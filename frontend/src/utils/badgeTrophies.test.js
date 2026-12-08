@@ -37,3 +37,22 @@ test('unavailable progress stays unknown, and available progress has exact remai
   assert.equal(trophyDate('invalid'), null)
   assert.match(trophyDate('2026-11-09T12:00:00Z'), /9 novembre 2026/)
 })
+
+
+test('all real thresholds and counts beyond the collection keep accurate remaining progress', () => {
+  for (const count of [0, 1, 4, 5, 9, 10, 14]) {
+    const data = { completionAvailable: true, completedSessions: count, badges: TROPHIES.map(badge => ({ ...badge, unlocked: count >= badge.threshold })) }
+    for (const badge of TROPHIES) {
+      const progress = trophyProgress(data, badge)
+      assert.equal(progress.completed, Math.min(count, badge.threshold))
+      assert.equal(progress.remaining, Math.max(0, badge.threshold - count))
+    }
+  }
+})
+test('a corrected session count never replays or removes historical trophies', () => {
+  const awarded = simulateCompletedSession(createBadgeDemo(9), '2026-12-08T10:00:00Z')
+  const corrected = { ...awarded, completedSessions: 4 }
+  assert.deepEqual(newlyUnlocked(awarded, corrected), [])
+  assert.ok(corrected.badges.every(badge => badge.unlocked))
+  assert.deepEqual(newlyUnlocked(corrected, { ...corrected, completedSessions: 10 }), [])
+})

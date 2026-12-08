@@ -3,6 +3,7 @@ import BrandMark from '../BrandMark.jsx'
 import TrainingIcon from './TrainingIcon.jsx'
 import ProgramForm from './ProgramForm.jsx'
 import ExerciseResult from './ExerciseResult.jsx'
+const BadgeSessionControls = lazy(() => import('../BadgeSessionControls.jsx'))
 import { TrainingCalendar, TrainingPerformance } from './TrainingInsights.jsx'
 import { averageProgress, completion, dateLabel } from '../../utils/trainingProgress.js'
 
@@ -123,6 +124,7 @@ function ProgramDetail({ program, coach, busy, onResult }) {
     <div className="coaching-program-title"><h3>{program.title}</h3><time dateTime={program.scheduledDate}><TrainingIcon name="calendar" />{dateLabel(program.scheduledDate)}</time></div>
     <div className="coaching-progress"><progress value={progress.done} max={progress.total || 1} aria-label="Exercices terminés" /><strong>{progress.percent}%</strong></div>
     <p className="coaching-muted">{progress.done} exercice{progress.done > 1 ? 's' : ''} terminé{progress.done > 1 ? 's' : ''} sur {progress.total}</p>
+    {!coach && <Suspense fallback={<p role="status">Chargement du suivi des séances…</p>}><BadgeSessionControls programId={program.id} revision={JSON.stringify(program.exercises)} /></Suspense>}
     {program.notes && <p className="coaching-notes">{program.notes}</p>}
     <div className="coaching-table-wrap"><table className="coaching-program-table"><caption>Exercices et objectifs prévus</caption><thead><tr><th scope="col">Exercice</th><th scope="col">Séries</th><th scope="col">Rép.</th><th scope="col">Poids</th><th scope="col">Statut</th>{!coach && <th scope="col">Résultat</th>}</tr></thead>
       <tbody>{program.exercises.map(ex => <tr key={ex.id}><th scope="row"><span className="coaching-exercise-name"><span className="coaching-exercise-symbol"><TrainingIcon name="dumbbell" /></span><span>{ex.name}{ex.result && <small>Réalisé : {ex.result.sets} × {ex.result.repetitions} · {ex.result.weightKg} kg<br />{dateLabel(ex.result.performedDate)}</small>}</span></span></th><td>{ex.sets}</td><td>{ex.repetitions}</td><td>{ex.weightKg} kg</td><td><span className="coaching-exercise-status" data-completed={Boolean(ex.result?.completed)} aria-label={ex.result?.completed ? 'Exercice terminé' : 'Exercice à terminer'}>{ex.result?.completed ? <TrainingIcon name="check" /> : '—'}</span></td>
