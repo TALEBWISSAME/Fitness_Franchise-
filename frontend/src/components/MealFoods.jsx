@@ -2,8 +2,10 @@ import { useRef, useState } from 'react'
 import { NUTRIENTS, nutritionTotals, catalogFood } from '../utils/mealNutrition.js'
 
 const format = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
-export function NutritionValues({ totals, title }) {
+const nutrientIcons = { calories: 'M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 3 1 4 2 4 2-2 2-5 1-9Z', protein: 'M5 8v8m14-8v8M2 10v4m20-4v4M5 12h14', carbs: 'M12 3v18m0-14c-5 0-5-4-5-4s5 0 5 4Zm0 5c5 0 5-4 5-4s-5 0-5 4Zm0 5c-5 0-5-4-5-4s5 0 5 4Z', fat: 'M12 3s-6 7-6 12a6 6 0 0 0 12 0c0-5-6-12-6-12Z' }
+export function NutritionValues({ totals, title, icons = false }) {
   return <div className="nutrition-values" aria-label={title}>{NUTRIENTS.map(([key, label, unit]) => <div key={key}>
+    {icons && <svg className="nutrition-nutrient-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={nutrientIcons[key]} /></svg>}
     <span>{label}</span><strong>{totals[key].value == null ? 'Non renseigné' : `${format.format(totals[key].value)} ${unit}`}</strong>
     {totals[key].partial && <small>Total partiel</small>}
   </div>)}</div>
@@ -23,7 +25,7 @@ export default function MealFoods({ foods, catalog, errors, onChange, disabled, 
   }
   return <section className="meal-food-editor" aria-label="Aliments du repas">
     <h3>Composition du plat</h3>
-    <label className="profile-field meal-search-label" htmlFor={`${idPrefix}meal-food-search`}>Rechercher un aliment
+    <div className="nutrition-food-search-panel"><label className="profile-field meal-search-label" htmlFor={`${idPrefix}meal-food-search`}>Rechercher un aliment
       <span className="profile-input-wrap"><input ref={search} id={`${idPrefix}meal-food-search`} type="search" autoComplete="off" value={query}
         disabled={disabled || foods.length>=50} aria-controls={`${idPrefix}meal-food-results`} aria-expanded={open && Boolean(query.trim())}
         onFocus={()=>setOpen(true)} onChange={event=>{setQuery(event.target.value);setOpen(true)}}
@@ -38,7 +40,7 @@ export default function MealFoods({ foods, catalog, errors, onChange, disabled, 
         onClick={()=>add(entry)}><span>{entry.name}</span>{entry.state && <span className="food-state-badge">{entry.state}</span>}<span className="meal-search-add">Ajouter</span></button>)
         : <p className="nutrition-empty">Aucun aliment trouvé.</p>}
     </div>
-    <p className="nutrition-empty">Les grammes correspondent au plat entier, avant répartition entre les portions.</p>
+    </div><div className="nutrition-food-composition-panel"><p className="nutrition-empty">Les grammes correspondent au plat entier, avant répartition entre les portions.</p>
     {!foods.length && <p className="nutrition-empty">Recherchez un aliment pour composer le plat. Les anciens repas peuvent conserver uniquement leur nom.</p>}
     {!!foods.length && <div className="compact-food-table" role="table" aria-label="Composition du plat entier">
       <div className="compact-food-table-head" role="row"><span role="columnheader">Aliment</span><span role="columnheader">Quantité pour le plat entier (g)</span>
@@ -65,6 +67,6 @@ export default function MealFoods({ foods, catalog, errors, onChange, disabled, 
         </div>
       })}
     </div>}
-    {errors.foods && <p className="profile-field-error" role="alert">{errors.foods}</p>}
+    </div>{errors.foods && <p className="profile-field-error" role="alert">{errors.foods}</p>}
   </section>
 }

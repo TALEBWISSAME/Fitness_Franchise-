@@ -36,7 +36,11 @@ public class PersonalRecipeController {
     public record RecipeRequest(@NotBlank @Size(max=120) String name,
         @NotNull @DecimalMin(value="0",inclusive=false) @DecimalMax("20") @Digits(integer=2,fraction=2) BigDecimal portions,
         @NotNull @Size(min=1,max=50) List<@NotNull @Valid Food> foods,
-        @Size(max=3000) String instructions) {}
+        @Size(max=3000) String instructions,
+        @Size(max=500) String description,
+        MealType category,
+        @Min(1) @Max(1440) @Digits(integer=4,fraction=0) BigDecimal minutes) {}
     public record Recipe(long id,String name,BigDecimal portions,List<Food> foods,String instructions,
-        Map<String,Metric> totals,Map<String,Metric> perPortion,long photoVersion) {}
+        Map<String,Metric> totals,Map<String,Metric> perPortion,long photoVersion,
+        String description,MealType category,Integer minutes) {}
 }

@@ -42,3 +42,19 @@ test('per-portion values divide correctly even for fractional prepared portions,
   assert.equal(totals.carbs.value, 0)
   assert.equal(personalRecipeMeal({ id: 1, name: 'Fictif', portions: 0.5, foods: [] }).consumedPortions, 0.5)
 })
+
+
+test('optional recipe metadata preserves legacy blanks and validates bounded category, duration and description', () => {
+  const legacy = { name: 'Recette historique fictive', portions: 2, foods: [{ foodId: 20444, grams: 140 }], instructions: '' }
+  assert.deepEqual(validateRecipe(legacy), {})
+  assert.equal(recipePayload(legacy).category, null)
+  assert.equal(recipePayload(legacy).minutes, null)
+  const current = { ...legacy, description: ' Bol maison ', category: 'LUNCH', minutes: '25' }
+  assert.deepEqual(validateRecipe(current), {})
+  assert.equal(recipePayload(current).description, 'Bol maison')
+  assert.equal(recipePayload(current).minutes, 25)
+  for (const minutes of ['0', '-1', '1.5', '1441', 'abc']) assert.ok(validateRecipe({ ...current, minutes }).minutes)
+  assert.ok(validateRecipe({ ...current, category: 'UNKNOWN' }).category)
+  assert.ok(validateRecipe({ ...current, description: 'x'.repeat(501) }).description)
+  assert.equal(recipePayload({ ...legacy, description: ' ', category: '', minutes: '' }).description, null)
+})

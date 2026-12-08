@@ -1,6 +1,7 @@
 package com.fitnessfranchise.backend.nutrition;
 
 import com.fitnessfranchise.backend.auth.AccountStore;
+import com.fitnessfranchise.backend.auth.Role;
 import static com.fitnessfranchise.backend.nutrition.MealController.*;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,14 +21,19 @@ public class MealService {
     public MealService(AccountStore accounts, JdbcTemplate jdbc, FoodCatalog catalog) { this.accounts=accounts; this.jdbc=jdbc; this.catalog=catalog; }
     private Long owner(String email) {
         if (email == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        Long id = accounts.findByEmail(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED)).id();
+        var account = accounts.findByEmail(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if (account.role() != Role.MEMBER) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        Long id = account.id();
         if (id == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         return id;
     }
     public List<Meal> list(String email, LocalDate date) {
-        return jdbc.query("SELECT id, name, meal_type, meal_date, portions, foods, consumed_portions, recipe_id, photo IS NOT NULL FROM public.meals WHERE adherent_id=? AND meal_date=? ORDER BY id",
+        return listRange(email,date,date);
+    }
+    public List<Meal> listRange(String email, LocalDate start, LocalDate end) {
+        return jdbc.query("SELECT id, name, meal_type, meal_date, portions, foods, consumed_portions, recipe_id, photo IS NOT NULL FROM public.meals WHERE adherent_id=? AND meal_date BETWEEN ? AND ? ORDER BY meal_date,id",
             (rs, row) -> meal(rs.getLong(1),rs.getString(2),MealType.valueOf(rs.getString(3)),rs.getObject(4,LocalDate.class),rs.getBigDecimal(5),decode(rs.getString(6)),rs.getBigDecimal(7),rs.getString(8),rs.getBoolean(9)),
-            owner(email), date);
+            owner(email), start, end);
     }
     @Transactional public Meal add(String email, MealRequest request) {
         Long owner=owner(email);

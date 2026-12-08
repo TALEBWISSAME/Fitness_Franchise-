@@ -1,4 +1,5 @@
-import { ingredientName } from '../dev/recipes.js'
+import { MEAL_TYPES } from './nutrition.js'
+import { ingredientName, RECIPE_FOOD_IDS } from '../dev/recipes.js'
 
 export const NUTRIENTS = [['calories', 'Calories', 'kcal'], ['protein', 'Protéines', 'g'], ['carbs', 'Glucides', 'g'], ['fat', 'Lipides', 'g']]
 export function emptyFood() { return { name: '', foodId: null, grams: '', calories: null, protein: null, carbs: null, fat: null } }
@@ -62,7 +63,8 @@ export function recipeMeal(recipe, portions) {
   const foods = recipe.ingredients.map(([id, amount]) => {
     const count = amount === '½' ? 0.5 : parseFloat(amount)
     const grams = /g|ml/.test(amount) ? count : count * unitGrams[id]
-    return { ...emptyFood(), recipeKey: id, name: ingredientName(id) + (id === 'riz' ? ' (cru)' : id === 'pates' ? ' (crues)' : id === 'pois-chiches' ? ' (cuits)' : ''), grams }
+    return { ...emptyFood(), foodId: RECIPE_FOOD_IDS[id] ?? null, recipeKey: id, name: ingredientName(id) + (id === 'riz' ? ' (cru)' : id === 'pates' ? ' (crues)' : id === 'pois-chiches' ? ' (cuits)' : ''), grams }
   })
-  return { recipeId: recipe.id, name: recipe.name, portions, consumedPortions: 1, foods: scaleFoods(foods, portions / recipe.portions) }
+  return { recipeId: recipe.id, name: recipe.name, portions, consumedPortions: 1, foods: scaleFoods(foods, portions / recipe.portions),
+    type: recipe.mealType ?? (MEAL_TYPES.some(([type]) => type === recipe.category) ? recipe.category : recipe.category === 'DRINK' ? 'SNACK' : 'LUNCH'), ...(recipe.nutritionNote ? { nutritionNote: recipe.nutritionNote } : {}) }
 }
