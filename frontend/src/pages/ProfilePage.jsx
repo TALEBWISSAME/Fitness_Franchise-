@@ -4,6 +4,8 @@ import BrandMark from '../components/BrandMark.jsx'
 import './ProfilePage.css'
 import HealthRecord from '../components/HealthRecord.jsx'
 import SportBadges from '../components/SportBadges.jsx'
+import useProfileMotion from '../hooks/useProfileMotion.js'
+import './ProfileRestoredTheme.css'
 
 const ProfilePreview = import.meta.env.DEV
   ? lazy(() => import('../components/ProfilePreview.dev.jsx'))
@@ -260,11 +262,6 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
             <span>Identifiant</span>
             <strong>{user.id}</strong>
           </div>
-          <div className="profile-account-row">
-            <ProfileIcon path="M3 5h18v14H3zM4 6l8 7 8-7" />
-            <span>Email</span>
-            <strong title={user.email}>{user.email}</strong>
-          </div>
         </div>
         <div className="profile-summary-promo">
           <img src="/images/home-premium/hero.png" alt="" />
@@ -371,6 +368,8 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
 }
 
 export default function ProfilePage({ onNavigate, user = null, loading = false, error = '', activePage = 'profile', children }) {
+  const profileSurface = useRef(null)
+  useProfileMotion(profileSurface)
   const [profileSection, setProfileSection] = useState('health')
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 641px)').matches)
@@ -442,7 +441,7 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
   )
 
   return (
-    <section className="member-profile" aria-labelledby="profile-title" aria-busy={loading}
+    <section ref={profileSurface} className="member-profile profile-restored-theme" data-profile-page={activePage} aria-labelledby="profile-title" aria-busy={loading}
       data-menu-open={menuOpen}>
       <button className="profile-menu-backdrop" type="button" aria-label="Fermer le menu"
         tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
