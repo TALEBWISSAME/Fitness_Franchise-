@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -40,13 +41,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnabledIfEnvironmentVariable(named = "W01_TEST_DB_USERNAME", matches = ".+")
 @EnabledIfEnvironmentVariable(named = "W01_TEST_DB_PASSWORD", matches = ".+")
 class AccountPostgresIntegrationTest {
-    @Test void personalQueryExcludesOtherOwnerAndLegacyAndHonorsInclusiveDates() {
+    @Test void personalQueryExcludesOtherOwnerAndLegacyAndHonorsInclusiveDates() throws Exception {
         var owner = adherents.saveAndFlush(new Adherent("read-a-" + UUID.randomUUID() + "@example.test", "A", "hash"));
         var other = adherents.saveAndFlush(new Adherent("read-b-" + UUID.randomUUID() + "@example.test", "B", "hash"));
         var request = new com.fitnessfranchise.backend.activity.ActivityRequest("BIKE", 20, 2.5,
                 java.time.LocalDateTime.parse("2026-10-11T23:59:59"));
         var own = activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(request, owner));
-        activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(request, other));
+        var otherActivity = activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(request, other));
         activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(request));
         activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(
                 new com.fitnessfranchise.backend.activity.ActivityRequest("BIKE", 20, 2.5,
@@ -56,6 +57,22 @@ class AccountPostgresIntegrationTest {
                 java.time.LocalDateTime.parse("2026-10-12T00:00:00"), "BIKE"))
                 .extracting(com.fitnessfranchise.backend.activity.Activity::getId).containsExactly(own.getId());
         assertThat(activities.findMyActivitiesFiltered(owner.getId(), null, null, "TREADMILL")).isEmpty();
+
+        var memberSession = user(owner.getEmail()).roles("MEMBER");
+        mvc.perform(get("/api/activities").with(memberSession)
+                .param("memberId", other.getId().toString()).param("from", "2026-10-11").param("to", "2026-10-11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(own.getId()))
+                .andExpect(jsonPath("$[0].adherent").doesNotExist());
+        mvc.perform(get("/api/activities").with(user(other.getEmail()).roles("MEMBER"))
+                .param("adherentId", owner.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(otherActivity.getId()));
+        mvc.perform(get("/api/me/activity-summary").with(memberSession)
+                .param("memberId", other.getId().toString()).param("from", "2026-10-12").param("to", "2026-10-12"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalSessions").value(1));
     }
     @Test void weeklyGoalsPersistUpdateAndStayIsolated() throws Exception {
         String email = "goal-" + UUID.randomUUID() + "@example.test";
@@ -70,22 +87,22 @@ class AccountPostgresIntegrationTest {
         activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(request));
         activities.saveAndFlush(new com.fitnessfranchise.backend.activity.Activity(
                 new com.fitnessfranchise.backend.activity.ActivityRequest("TREADMILL", 20, 2.5, monday.plusWeeks(1).atStartOfDay()), ownerEntity));
-        var user = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(email);
-        mvc.perform(get("/api/me/weekly-goal").with(user))
+        var memberSession = user(email).roles("MEMBER");
+        mvc.perform(get("/api/me/weekly-goal").with(memberSession))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.targetSessions").isEmpty())
                 .andExpect(jsonPath("$.completedSessions").value(1));
         for (int target : new int[] {3, 1}) {
-            mvc.perform(put("/api/me/weekly-goal").with(user).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            mvc.perform(put("/api/me/weekly-goal").with(memberSession).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"targetSessions\":" + target + "}"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.targetSessions").value(target));
         }
-        mvc.perform(get("/api/me/weekly-goal").with(user)).andExpect(status().isOk())
+        mvc.perform(get("/api/me/weekly-goal").with(memberSession)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.achieved").value(true)).andExpect(jsonPath("$.progressPercent").value(100));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM public.weekly_goals WHERE adherent_id = ?", Long.class, owner.id())).isEqualTo(2);
         assertThat(jdbc.queryForObject("SELECT target_sessions FROM public.weekly_goals WHERE adherent_id = ? AND week_start = ?",
                 Integer.class, owner.id(), monday.minusWeeks(1))).isEqualTo(7);
         var other = store.create("goal-b-" + UUID.randomUUID() + "@example.test", "Other", encoder.encode("example-password"));
-        mvc.perform(get("/api/me/weekly-goal").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(other.email())))
+        mvc.perform(get("/api/me/weekly-goal").with(user(other.email()).roles("MEMBER")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.targetSessions").isEmpty())
                 .andExpect(jsonPath("$.completedSessions").value(0));
     }
@@ -96,6 +113,118 @@ class AccountPostgresIntegrationTest {
     @Autowired EntityManager entityManager;
     @Autowired JdbcTemplate jdbc;
     @Autowired org.springframework.security.crypto.password.PasswordEncoder encoder;
+
+    @Test void adminListsAndUpdatesMemberIdentityWithoutExposingSecretsOrChangingRole() throws Exception {
+        String email = "managed-" + UUID.randomUUID() + "@example.test";
+        long id = store.create(email, "Compte historique", encoder.encode("example-password")).id();
+        String coachEmail = "managed-coach-" + UUID.randomUUID() + "@example.test";
+        jdbc.update("""
+                INSERT INTO public.adherents (email, display_name, password_hash, role)
+                VALUES (?, 'Coach historique', ?, 'COACH')
+                """, coachEmail, encoder.encode("example-password"));
+        var admin = user("admin").roles("ADMIN");
+        String base = "/api/admin/members";
+        mvc.perform(get(base).param("search", email)).andExpect(status().isUnauthorized());
+        for (String role : java.util.List.of("MEMBER", "COACH")) {
+            String actor = role.equals("COACH") ? coachEmail : email;
+            mvc.perform(get(base).with(user(actor).roles(role))).andExpect(status().isForbidden());
+            mvc.perform(put(base + "/" + id + "/status").with(user(actor).roles(role)).with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"blocked\":true}"))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(put(base + "/" + id).with(admin).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"Nom modifié\"}")).andExpect(status().isForbidden());
+        mvc.perform(put(base + "/" + id).with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"Nom modifié\",\"role\":\"ADMIN\"}"))
+                .andExpect(status().isBadRequest());
+        for (String role : java.util.List.of("COACH", "ADMIN")) {
+            long staffId = jdbc.queryForObject("""
+                    INSERT INTO public.adherents (email, display_name, password_hash, role)
+                    VALUES (?, 'Staff', 'test-hash', ?) RETURNING id
+                    """, Long.class, role.toLowerCase(java.util.Locale.ROOT) + "-" + email, role);
+            mvc.perform(put(base + "/" + staffId).with(admin).with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"displayName\":\"Nom modifié\"}"))
+                    .andExpect(status().isNotFound());
+            mvc.perform(put(base + "/" + staffId + "/status").with(admin).with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"blocked\":true}"))
+                    .andExpect(status().isNotFound());
+            assertThat(jdbc.queryForObject("SELECT display_name FROM public.adherents WHERE id = ?", String.class, staffId))
+                    .isEqualTo("Staff");
+            assertThat(jdbc.queryForObject("SELECT blocked FROM public.adherents WHERE id = ?", Boolean.class, staffId))
+                    .isFalse();
+        }
+        mvc.perform(put(base + "/" + id).with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"firstName\":\"Camille\",\"lastName\":\"Martin\",\"displayName\":\"Camille Martin\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(base).with(admin).param("search", email).param("status", "ACTIVE")
+                .param("verification", "UNVERIFIED"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.matching").value(1))
+                .andExpect(jsonPath("$.members[0].firstName").value("Camille"))
+                .andExpect(jsonPath("$.members[0].lastName").value("Martin"))
+                .andExpect(jsonPath("$.members[0].email").value(email))
+                .andExpect(jsonPath("$.members[0].blocked").value(false))
+                .andExpect(jsonPath("$.members[0].emailVerified").value(false))
+                .andExpect(jsonPath("$.members[0].passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.members[0].tokenHash").doesNotExist())
+                .andExpect(jsonPath("$.members[0].city").doesNotExist())
+                .andExpect(jsonPath("$.stats.active").isNumber())
+                .andExpect(jsonPath("$.stats.blocked").isNumber())
+                .andExpect(jsonPath("$.stats.total").isNumber())
+                .andExpect(jsonPath("$.stats.recent").isNumber());
+        mvc.perform(get(base).with(admin).param("search", email).param("status", "BLOCKED"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.matching").value(0));
+        assertThat(jdbc.queryForObject("SELECT role FROM public.adherents WHERE id = ?", String.class, id))
+                .isEqualTo("MEMBER");
+    }
+
+    @Test void blockingRevokesExistingSessionsAndUnblockingRequiresFreshAuthentication() throws Exception {
+        String email = "blocked-" + UUID.randomUUID() + "@example.test";
+        long id = store.create(email, "Compte test", encoder.encode("example-password")).id();
+        var activeSession = memberSession(email);
+        var unusedSession = memberSession(email);
+        mvc.perform(get("/api/me").session(activeSession)).andExpect(status().isOk());
+        setBlocked(id, true);
+        mvc.perform(get("/api/me").session(activeSession)).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/login").with(csrf())
+                .param("email", email).param("password", "example-password"))
+                .andExpect(status().isUnauthorized());
+        setBlocked(id, false);
+        mvc.perform(get("/api/activities").session(unusedSession)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me").session(memberSession(email))).andExpect(status().isOk());
+    }
+
+    private MockHttpSession memberSession(String email) throws Exception {
+        return (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf())
+                .param("email", email).param("password", "example-password"))
+                .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+    }
+
+    private void setBlocked(long id, boolean blocked) throws Exception {
+        mvc.perform(put("/api/admin/members/" + id + "/status").with(user("admin").roles("ADMIN")).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"blocked\":" + blocked + "}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test void adminDistributionIncludesCategorizedAndLegacyActivities() throws Exception {
+        Long equipmentId = jdbc.queryForObject("""
+                INSERT INTO public.equipments (name, type, category)
+                VALUES ('Machine test', 'ROWING', 'Catégorie PostgreSQL de test') RETURNING id
+                """, Long.class);
+        jdbc.update("""
+                INSERT INTO public.activities (equipment_type, equipment_id, duration_minutes, distance_km, date)
+                VALUES ('ROWING', ?, 10, 2.5, CURRENT_TIMESTAMP), ('ROWING', NULL, 10, 2.5, CURRENT_TIMESTAMP)
+                """, equipmentId);
+        var counts = activities.countByEquipmentCategory();
+        assertThat(counts).anySatisfy(row -> {
+            assertThat(row.getCategory()).isEqualTo("Catégorie PostgreSQL de test");
+            assertThat(row.getCount()).isEqualTo(1);
+        });
+        assertThat(counts).anySatisfy(row -> {
+            assertThat(row.getCategory()).isEqualTo("Non classées");
+            assertThat(row.getCount()).isPositive();
+        });
+        assertThat(counts.stream().mapToLong(row -> row.getCount()).sum()).isEqualTo(activities.count());
+    }
 
     @ParameterizedTest
     @EnumSource(value = Role.class, names = {"COACH", "ADMIN"})
@@ -151,7 +280,13 @@ class AccountPostgresIntegrationTest {
         assertThat(context.getAuthentication().getAuthorities()).extracting("authority")
                 .containsExactly("ROLE_" + role.name());
         mvc.perform(get("/api/me").session(session))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.role").value(role.name()))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
+        mvc.perform(get("/api/activities").session(session))
+                .andExpect(status().is(role == Role.MEMBER ? 200 : 403));
+        mvc.perform(get("/api/admin/stats/members/count").session(session))
+                .andExpect(status().is(role == Role.ADMIN ? 200 : 403));
     }
 
     @Test void registrationIsPersistedAndCanAuthenticate() throws Exception {
@@ -213,11 +348,24 @@ class AccountPostgresIntegrationTest {
     }
 
     @Test
+    void postgresRejectsUnsupportedRole() {
+        assertThatThrownBy(() -> jdbc.update("""
+                INSERT INTO public.adherents (email, display_name, password_hash, role)
+                VALUES (?, 'Invalid role', 'hash', 'UNKNOWN')
+                """, "invalid-role-" + UUID.randomUUID() + "@example.test"))
+            .hasRootCauseInstanceOf(org.postgresql.util.PSQLException.class)
+            .hasStackTraceContaining("adherents_role_allowed");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Role.class, names = {"ADMIN", "COACH"})
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
-    void committedRegistrationIsVisibleToSeparateLoginAndDuplicateIs409() throws Exception {
+    void committedRegistrationIsVisibleToSeparateLoginAndDuplicateIs409(Role requestedRole) throws Exception {
         var email = "w01-commit-" + UUID.randomUUID() + "@example.test";
         try {
-            var body = "{\"email\":\"" + email + "\",\"password\":\"example-password\",\"displayName\":\"Wissame\",\"role\":\"ADMIN\"}";
+            var body = """
+                {"email":"%s","password":"example-password","displayName":"Wissame","role":"%s"}
+                """.formatted(email, requestedRole.name());
             mvc.perform(post("/api/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.displayName").value("Wissame"));
             assertThat(jdbc.queryForObject("select role from public.adherents where email = ?", String.class, email)).isEqualTo("MEMBER");

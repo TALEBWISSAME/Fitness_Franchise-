@@ -29,7 +29,9 @@ export function isEquipmentCatalog(value) {
     && typeof equipment.type === 'string'
     && equipment.type.trim() !== ''
     && typeof equipment.category === 'string'
-    && equipment.category.trim() !== '')
+    && equipment.category.trim() !== ''
+    && (equipment.status === undefined
+      || ['AVAILABLE', 'MAINTENANCE', 'DISABLED'].includes(equipment.status)))
 }
 
 export function getEquipmentCategoryLabel(category) {
@@ -39,6 +41,10 @@ export function getEquipmentCategoryLabel(category) {
 
 export function equipmentRequiresDistance(type) {
   return DISTANCE_ACTIVITY_EQUIPMENT_TYPES.has(type)
+}
+
+export function getAvailableEquipment(catalog) {
+  return catalog.filter(equipment => equipment.status === undefined || equipment.status === 'AVAILABLE')
 }
 
 export function getEquipmentTypeOptions(catalog) {

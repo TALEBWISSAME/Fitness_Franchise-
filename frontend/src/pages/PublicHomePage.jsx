@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../authContext.js'
+import { roleDestination } from '../roleNavigation.js'
 import { PublicHeader } from '../components/PublicSiteChrome.jsx'
 import BrandMark from '../components/BrandMark.jsx'
 import EquipmentUniverses from '../components/equipment/EquipmentUniverses.jsx'
@@ -46,8 +47,9 @@ const advantages = [
 export default function PublicHomePage({ onNavigate }) {
   const { user } = useAuth()
   const [selectedSpace, setSelectedSpace] = useState(null)
-  const account = () => onNavigate(user ? 'profile' : 'login')
-  const join = () => onNavigate(user ? 'statistics' : 'register')
+  const account = () => onNavigate(roleDestination(user?.role))
+  const join = () => onNavigate(user ? roleDestination(user.role) : 'register')
+  const staffAccount = user?.role === 'COACH' || user?.role === 'ADMIN'
 
   return <div className="franchise-home home-editorial">
     <PublicHeader onNavigate={onNavigate} />
@@ -61,7 +63,7 @@ export default function PublicHomePage({ onNavigate }) {
         <p className="fh-hero-lead">Explorez les équipements, retrouvez vos entraînements et construisez votre progression, à votre rythme.</p>
         <div className="fh-actions">
           <a className="fh-primary" href="#nos-espaces">Découvrir nos espaces <Arrow /></a>
-          <button className="fh-secondary" type="button" onClick={join}>{user ? 'Voir ma progression' : 'Créer mon compte'} <Arrow diagonal /></button>
+          <button className="fh-secondary" type="button" onClick={join}>{staffAccount ? 'Accéder à mon espace' : user ? 'Voir ma progression' : 'Créer mon compte'} <Arrow diagonal /></button>
         </div>
         <div className="fh-hero-features" aria-label="Fonctionnalités de votre espace personnel">
           <div><SpaceIcon type="strength" /><span><strong>Vos séances</strong><small>Un historique personnel</small></span></div>
@@ -142,11 +144,11 @@ export default function PublicHomePage({ onNavigate }) {
         <article className="home-fact"><div className="home-fact-visual"><span className="home-fact-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="11" /><circle cx="16" cy="16" r="6" /><path d="m16 16 12-12m-6 0h6v6" /></svg></span></div><h3>Objectifs hebdomadaires</h3><p>Un cap chaque semaine pour avancer à votre rythme.</p></article>
       </div>
     </section>
-    <section className="home-final-cta home-final-premium" aria-labelledby="home-final-title"><img src="/images/home-premium/invitation.png" alt="Illustration d’un sportif s’entraînant avec un haltère" loading="lazy" width="1536" height="1024" /><div className="home-final-premium-content"><p className="fh-eyebrow">VOTRE PROCHAIN CHAPITRE COMMENCE ICI</p><h2 id="home-final-title">Prêt à commencer<br /><em>votre parcours ?</em></h2><p>Donnez une place à chaque séance. Créez votre espace et avancez vers vos objectifs, un entraînement à la fois.</p><div className="fh-actions"><button className="fh-primary" type="button" onClick={join}>{user ? 'Consulter mes statistiques' : 'Créer mon compte'} <Arrow /></button><a className="fh-secondary" href="#nos-espaces">Explorer nos espaces <Arrow diagonal /></a></div><span className="home-final-signature">L’ÉNERGIE D’AVANCER. LE PLAISIR DE PROGRESSER.</span></div></section>
+    <section className="home-final-cta home-final-premium" aria-labelledby="home-final-title"><img src="/images/home-premium/invitation.png" alt="Illustration d’un sportif s’entraînant avec un haltère" loading="lazy" width="1536" height="1024" /><div className="home-final-premium-content"><p className="fh-eyebrow">VOTRE PROCHAIN CHAPITRE COMMENCE ICI</p><h2 id="home-final-title">Prêt à commencer<br /><em>votre parcours ?</em></h2><p>Donnez une place à chaque séance. Créez votre espace et avancez vers vos objectifs, un entraînement à la fois.</p><div className="fh-actions"><button className="fh-primary" type="button" onClick={join}>{staffAccount ? 'Accéder à mon espace' : user ? 'Consulter mes statistiques' : 'Créer mon compte'} <Arrow /></button><a className="fh-secondary" href="#nos-espaces">Explorer nos espaces <Arrow diagonal /></a></div><span className="home-final-signature">L’ÉNERGIE D’AVANCER. LE PLAISIR DE PROGRESSER.</span></div></section>
     <footer className="fh-footer home-footer">
       <div className="fh-footer-identity"><a href="#accueil" aria-label="Fitness Franchise - Retour à l’accueil"><BrandMark /></a><p>L’énergie d’avancer.<br />Le plaisir de progresser.</p></div>
       <div className="fh-footer-column"><h3>Navigation</h3><a href="#accueil">Accueil</a><a href="#nos-espaces">Nos espaces</a><button type="button" onClick={() => onNavigate('equipment')}>Équipements</button><a href="#notre-concept">À propos</a></div>
-      <div className="fh-footer-column"><h3>Mon compte</h3><button type="button" onClick={join}>{user ? 'Ma progression' : 'Créer mon compte'}</button><button type="button" onClick={account}>{user ? 'Mon espace' : 'Se connecter'}</button><button type="button" onClick={account}>Mon profil</button><button type="button" onClick={() => onNavigate(user ? 'activities' : 'login')}>Mes séances</button><button type="button" onClick={() => onNavigate(user ? 'statistics' : 'login')}>Mes statistiques</button></div>
+      <div className="fh-footer-column"><h3>Mon compte</h3><button type="button" onClick={account}>{user ? 'Mon espace' : 'Se connecter'}</button>{(!user || user.role === 'MEMBER') && <><button type="button" onClick={join}>{user ? 'Ma progression' : 'Créer mon compte'}</button><button type="button" onClick={() => onNavigate(user ? 'profile' : 'login')}>Mon profil</button><button type="button" onClick={() => onNavigate(user ? 'activities' : 'login')}>Mes séances</button><button type="button" onClick={() => onNavigate(user ? 'statistics' : 'login')}>Mes statistiques</button></>}</div>
       <div className="fh-footer-column"><h3>Fitness Franchise</h3><a href="#votre-progression">Le suivi sportif</a><a href="#nos-coachs">Nos coachs · démo</a><a href="#temoignages">Témoignages · démo</a><a href="#nos-equipements">Les 4 univers</a></div>
       <div className="fh-footer-column"><h3>Le projet</h3><p>Projet universitaire<br />M1 Informatique</p><p>Photos d’ambiance et portraits générés. Équipe, espaces et témoignages de démonstration.</p></div>
       <p className="fh-footer-copyright">© 2026 Fitness Franchise · Projet universitaire · Présentation illustrative</p>

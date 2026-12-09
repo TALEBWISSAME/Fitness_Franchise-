@@ -32,11 +32,11 @@ class EquipmentControllerTest {
     @Test
     void returnsEquipmentUsingThePublicResponseFields() throws Exception {
         when(equipmentService.findAll()).thenReturn(List.of(
-                new EquipmentResponse(12L, "Tapis de course", "TREADMILL", "cardio"),
-                new EquipmentResponse(13L, "Presse à cuisses", "LEG_PRESS", "lower-body")));
+                new EquipmentResponse(12L, "Tapis de course", "TREADMILL", "cardio", EquipmentStatus.AVAILABLE),
+                new EquipmentResponse(13L, "Presse à cuisses", "LEG_PRESS", "lower-body", EquipmentStatus.AVAILABLE)));
 
         mvc.perform(get("/api/equipments")
-                        .with(user("member@example.test"))
+                        .with(user("member@example.test").roles("MEMBER"))
                         .header("Origin", "http://localhost:5173"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
@@ -45,6 +45,7 @@ class EquipmentControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Tapis de course"))
                 .andExpect(jsonPath("$[0].type").value("TREADMILL"))
                 .andExpect(jsonPath("$[0].category").value("cardio"))
+                .andExpect(jsonPath("$[0].status").value("AVAILABLE"))
                 .andExpect(jsonPath("$[1].id").value(13))
                 .andExpect(jsonPath("$[1].type").value("LEG_PRESS"));
 

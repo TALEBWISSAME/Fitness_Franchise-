@@ -32,6 +32,15 @@ test('login and service failures return understandable messages without server d
   } finally { globalThis.fetch = original }
 })
 
+test('conflicts distinguish duplicate registration from an unavailable equipment resource', async () => {
+  const original = globalThis.fetch
+  try {
+    globalThis.fetch = async () => ({ ok: false, status: 409 })
+    await assert.rejects(requestApi('/auth/register'), /adresse email est déjà utilisée/)
+    await assert.rejects(requestApi('/activities'), /n’est plus disponible/)
+  } finally { globalThis.fetch = original }
+})
+
 test('registration authorization failures are not reported as expired sessions', async () => {
   const originalFetch = globalThis.fetch
   const originalWindow = globalThis.window

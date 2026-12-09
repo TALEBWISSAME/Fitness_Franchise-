@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../authContext.js'
+import { roleDestination } from '../roleNavigation.js'
 import BrandMark from './BrandMark.jsx'
 
 export function SiteArrow({ diagonal = false }) {
@@ -14,7 +15,7 @@ function useSiteNavigation(onNavigate, currentPage) {
     onNavigate('home')
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }))
   }
-  return { user, section, account: () => onNavigate(user ? 'profile' : 'login') }
+  return { user, section, account: () => onNavigate(roleDestination(user?.role)) }
 }
 
 export function PublicHeader({ onNavigate, currentPage = 'home', compact = false }) {
@@ -50,7 +51,7 @@ export function PublicFooter({ onNavigate, currentPage = 'home' }) {
   return <footer className="fh-footer">
     <div className="fh-footer-identity"><a href="#accueil" aria-label="Fitness Franchise - Retour à l’accueil" onClick={event => section(event, 'accueil')}><BrandMark /></a><p>L’énergie d’avancer.<br />Le plaisir de progresser.</p></div>
     <div className="fh-footer-column"><h3>Navigation</h3><a href="#accueil" onClick={event => section(event, 'accueil')}>Accueil</a><a href="#nos-espaces" onClick={event => section(event, 'nos-espaces')}>Nos espaces</a><button type="button" onClick={() => onNavigate('equipment')}>Équipements</button></div>
-    <div className="fh-footer-column"><h3>Mon compte</h3><button type="button" onClick={account}>Mon espace</button><button type="button" onClick={() => onNavigate(user ? 'activities' : 'login')}>Mes séances</button><button type="button" onClick={() => onNavigate(user ? 'statistics' : 'login')}>Mes statistiques</button></div>
+    <div className="fh-footer-column"><h3>Mon compte</h3><button type="button" onClick={account}>Mon espace</button>{(!user || user.role === 'MEMBER') && <><button type="button" onClick={() => onNavigate(user ? 'activities' : 'login')}>Mes séances</button><button type="button" onClick={() => onNavigate(user ? 'statistics' : 'login')}>Mes statistiques</button></>}</div>
     <div className="fh-footer-column"><h3>Fitness Franchise</h3><a href="#notre-concept" onClick={event => section(event, 'notre-concept')}>À propos</a><a href="#votre-progression" onClick={event => section(event, 'votre-progression')}>Le suivi sportif</a><p>Projet universitaire<br />M1 Informatique</p></div>
     <p className="fh-footer-copyright">© 2026 Fitness Franchise · Projet universitaire</p>
   </footer>

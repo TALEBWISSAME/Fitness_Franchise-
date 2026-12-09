@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS public.adherents (
     display_name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role VARCHAR(20) NOT NULL DEFAULT 'MEMBER',
+    role VARCHAR(20) NOT NULL DEFAULT 'MEMBER'
+        CONSTRAINT adherents_role_allowed CHECK (role IN ('MEMBER', 'COACH', 'ADMIN')),
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

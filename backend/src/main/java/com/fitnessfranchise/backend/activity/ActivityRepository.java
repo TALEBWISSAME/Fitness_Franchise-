@@ -9,6 +9,19 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ActivityRepository extends JpaRepository<Activity, Long> {
+    interface CategoryCount {
+        String getCategory();
+        long getCount();
+    }
+
+    @Query(value = """
+        SELECT COALESCE(NULLIF(BTRIM(e.category), ''), 'Non classées') AS category, COUNT(*) AS count
+        FROM public.activities a
+        LEFT JOIN public.equipments e ON e.id = a.equipment_id
+        GROUP BY 1
+        ORDER BY 2 DESC, 1
+        """, nativeQuery = true)
+    List<CategoryCount> countByEquipmentCategory();
 
     List<Activity> findAllByOrderByDateDescIdDesc();
 

@@ -1,0 +1,101 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+  background: #0c0c0c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  padding: clamp(16px, 5vw, 48px);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 20%, #321a0f, transparent 65%), #0c0c0c;
+}
+
+.panel {
+  width: min(100%, 700px);
+  padding: clamp(20px, 5vw, 38px);
+  border: 1px solid #38312d;
+  border-radius: 20px;
+  background: #171717;
+  box-shadow: 0 24px 80px #0008;
+  text-align: center;
+}
+
+header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #3c3734;
+  color: #ff812e;
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 24px auto 16px;
+  border-radius: 50%;
+  background: #412614;
+  color: #ff9a54;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.success .state-icon { background: #21372a; color: #86dda2; }
+
+h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); }
+
+p {
+  max-width: 46ch;
+  margin: 16px auto 24px;
+  color: #d3cfcb;
+  line-height: 1.6;
+}
+
+.action, button {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #ff781f;
+  color: #19110b;
+  font: inherit;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:hover, button:hover { background: #ff9653; }
+.action:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+label { display: block; margin: 18px 0 7px; color: #d3cfcb; text-align: left; }
+input[type="password"] {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  background: #0c0c0c;
+  color: #fff;
+  font: inherit;
+}
+
+.resend-action {
+  border: 1px solid #ff781f;
+  background: transparent;
+  color: #fff;
+}
+
+.resend-action:hover { background: #422516; }
+.login-link { display: inline-block; margin-top: 16px; color: #fff; }

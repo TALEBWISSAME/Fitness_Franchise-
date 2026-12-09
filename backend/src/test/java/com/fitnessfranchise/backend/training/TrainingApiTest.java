@@ -1,6 +1,8 @@
 package com.fitnessfranchise.backend.training;
 
+import com.fitnessfranchise.backend.auth.Role;
 import com.fitnessfranchise.backend.config.WebConfig;
+import com.fitnessfranchise.backend.training.TrainingModels.Context;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -25,14 +27,38 @@ class TrainingApiTest {
         mvc.perform(get("/api/training/context")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/training/programs")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/training/programs").with(csrf()).contentType("application/json").content(PROGRAM)).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/training/programs").with(user("coach")).contentType("application/json").content(PROGRAM)).andExpect(status().isForbidden());
-        mvc.perform(put("/api/training/exercises/1/result").with(user("member")).contentType("application/json").content("{}"))
+        mvc.perform(post("/api/training/programs").with(user("coach").roles("COACH")).contentType("application/json").content(PROGRAM)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/training/exercises/1/result").with(user("member").roles("MEMBER")).contentType("application/json").content("{}"))
             .andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
+    @Test void trainingRoutesAreRestrictedToTheirRoles() throws Exception {
+        mvc.perform(get("/api/training/context").with(user("admin").roles("ADMIN")))
+            .andExpect(status().isForbidden());
+        mvc.perform(post("/api/training/programs").with(user("member").roles("MEMBER")).with(csrf())
+            .contentType("application/json").content(PROGRAM)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/training/exercises/1/result").with(user("coach").roles("COACH")).with(csrf())
+            .contentType("application/json").content("{}")).andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
+    @Test void membersAndCoachesCanReadTheirTrainingRoutes() throws Exception {
+        when(service.context("coach@example.test")).thenReturn(new Context(Role.COACH, java.util.List.of()));
+        when(service.programs("coach@example.test")).thenReturn(java.util.List.of());
+        when(service.context("member@example.test")).thenReturn(new Context(Role.MEMBER, java.util.List.of()));
+        when(service.programs("member@example.test")).thenReturn(java.util.List.of());
+
+        mvc.perform(get("/api/training/context").with(user("coach@example.test").roles("COACH")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("COACH"));
+        mvc.perform(get("/api/training/programs").with(user("coach@example.test").roles("COACH")))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/training/context").with(user("member@example.test").roles("MEMBER")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("MEMBER"));
+        mvc.perform(get("/api/training/programs").with(user("member@example.test").roles("MEMBER")))
+            .andExpect(status().isOk());
+    }
     @Test void creationUsesSessionAndIgnoresSpoofedCoach() throws Exception {
         when(service.create(eq("coach@example.test"), any())).thenReturn(7L);
-        mvc.perform(post("/api/training/programs").with(user("coach@example.test")).with(csrf()).contentType("application/json")
+        mvc.perform(post("/api/training/programs").with(user("coach@example.test").roles("COACH")).with(csrf()).contentType("application/json")
             .content(PROGRAM.replace("\"memberId\":2", "\"memberId\":2,\"coachId\":999")))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(7));
         verify(service).create(eq("coach@example.test"), any());
@@ -46,16 +72,16 @@ class TrainingApiTest {
             PROGRAM.replace("\"name\":\"Squat\"", "\"name\":\" \""),
             "{\"memberId\":2,\"title\":\"X\",\"scheduledDate\":\"2026-11-19\",\"exercises\":[]}",
             "{\"memberId\":2,\"title\":\"X\",\"scheduledDate\":\"2026-11-19\",\"exercises\":[null]}" }) {
-            mvc.perform(post("/api/training/programs").with(user("coach")).with(csrf()).contentType("application/json").content(body)).andExpect(status().isBadRequest());
+            mvc.perform(post("/api/training/programs").with(user("coach").roles("COACH")).with(csrf()).contentType("application/json").content(body)).andExpect(status().isBadRequest());
         }
         verifyNoInteractions(service);
     }
     @Test void resultRequiresCompletionAndDateAndUsesSessionIdentity() throws Exception {
-        mvc.perform(put("/api/training/exercises/1/result").with(user("member")).with(csrf()).contentType("application/json")
+        mvc.perform(put("/api/training/exercises/1/result").with(user("member").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content("{\"sets\":3,\"repetitions\":10,\"weightKg\":20}"))
             .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
-        mvc.perform(put("/api/training/exercises/1/result").with(user("member")).with(csrf()).contentType("application/json")
+        mvc.perform(put("/api/training/exercises/1/result").with(user("member").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content("{\"memberId\":999,\"completed\":true,\"sets\":3,\"repetitions\":10,\"weightKg\":20,\"performedDate\":\"2026-11-01\"}"))
             .andExpect(status().isNoContent());
         verify(service).saveResult(eq("member"),eq(1L),any());

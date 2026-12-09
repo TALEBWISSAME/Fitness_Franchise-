@@ -1,0 +1,16 @@
+.admin-coaches { padding: clamp(14px, 2vw, 26px); }
+.admin-coaches-create { display: inline-flex; align-items: center; gap: 7px; }
+.admin-coaches-create svg { width: 19px; height: 19px; }
+.admin-coaches .admin-members-stats > div { min-height: 100px; }
+.admin-coaches .admin-members-filters { gap: 10px; }
+.admin-coaches .admin-members-filters label:first-child { flex: 1 1 280px; }
+.admin-coaches .admin-members-table th,
+.admin-coaches .admin-members-table td { padding: 10px clamp(6px, .8vw, 14px); }
+.admin-coaches .admin-members-actions { flex-wrap: nowrap; }
+.admin-coaches .admin-members-icon-button { width: 38px; min-width: 38px; }
+.admin-coaches .admin-members-pagination { margin-top: 18px; }
+@media (max-width: 760px) {
+  .admin-coaches .admin-members-table td:last-child {
+    grid-template-columns: minmax(95px, 36%) minmax(0, 1fr);
+  }
+}

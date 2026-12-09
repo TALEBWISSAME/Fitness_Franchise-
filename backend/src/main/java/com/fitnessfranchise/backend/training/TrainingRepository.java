@@ -13,15 +13,27 @@ public class TrainingRepository {
 
     public List<Member> members(long coach) {
         return db.query("""
-            SELECT a.id,a.display_name FROM public.adherents a JOIN public.coach_members cm ON cm.member_id=a.id
-            WHERE cm.coach_id=? AND a.role='MEMBER' ORDER BY a.display_name,a.id
+            SELECT m.id,m.display_name
+            FROM public.coach_assignments ca
+            JOIN public.adherents m ON m.id=ca.member_id
+            JOIN public.adherents c ON c.id=ca.coach_id
+            WHERE ca.coach_id=? AND c.role='COACH' AND NOT c.blocked
+              AND NOT EXISTS (SELECT 1 FROM public.coach_password_setup s WHERE s.adherent_id=c.id)
+              AND m.role='MEMBER' AND NOT m.blocked
+            ORDER BY m.display_name,m.id
             """, (r,n) -> new Member(r.getLong("id"),r.getString("display_name")), coach);
     }
     public boolean assigned(long coach, long member) {
-        return Boolean.TRUE.equals(db.queryForObject("""
-            SELECT EXISTS(SELECT 1 FROM public.coach_members cm JOIN public.adherents a ON a.id=cm.member_id
-            WHERE cm.coach_id=? AND cm.member_id=? AND a.role='MEMBER')
-            """, Boolean.class, coach, member));
+        return !db.query("""
+            SELECT ca.member_id
+            FROM public.coach_assignments ca
+            JOIN public.adherents c ON c.id=ca.coach_id
+            JOIN public.adherents m ON m.id=ca.member_id
+            WHERE ca.coach_id=? AND ca.member_id=? AND c.role='COACH' AND NOT c.blocked
+              AND NOT EXISTS (SELECT 1 FROM public.coach_password_setup s WHERE s.adherent_id=c.id)
+              AND m.role='MEMBER' AND NOT m.blocked
+            FOR UPDATE OF ca
+            """, (r,n) -> r.getLong(1), coach, member).isEmpty();
     }
     public long create(long coach, ProgramRequest request) {
         long id = db.queryForObject("""
@@ -35,8 +47,19 @@ public class TrainingRepository {
         return id;
     }
     public List<Program> programs(long account, boolean coach) {
-        String filter = coach ? "p.coach_id=? AND EXISTS(SELECT 1 FROM public.coach_members cm WHERE cm.coach_id=p.coach_id AND cm.member_id=p.member_id)" : "p.member_id=?";
-        return db.query("SELECT p.*,a.display_name FROM public.training_programs p JOIN public.adherents a ON a.id=p.member_id WHERE " + filter + " ORDER BY p.scheduled_date DESC,p.id DESC",
+        String filter = coach ? """
+            p.coach_id=? AND EXISTS(
+                SELECT 1
+                FROM public.coach_assignments ca
+                JOIN public.adherents c ON c.id=ca.coach_id
+                JOIN public.adherents m ON m.id=ca.member_id
+                WHERE ca.coach_id=p.coach_id AND ca.member_id=p.member_id
+                  AND c.role='COACH' AND NOT c.blocked
+                  AND NOT EXISTS (SELECT 1 FROM public.coach_password_setup s WHERE s.adherent_id=c.id)
+                  AND m.role='MEMBER' AND NOT m.blocked
+            )
+            """ : "p.member_id=?";
+        return db.query("SELECT p.*,a.display_name FROM public.training_programs p JOIN public.adherents a ON a.id=p.member_id AND a.role='MEMBER' AND NOT a.blocked WHERE " + filter + " ORDER BY p.scheduled_date DESC,p.id DESC",
             (r,n) -> new Program(r.getLong("id"),r.getLong("member_id"),r.getString("display_name"),r.getString("title"),
                 r.getObject("scheduled_date",LocalDate.class),r.getString("notes"),exercises(r.getLong("id"))),account);
     }
@@ -52,7 +75,8 @@ public class TrainingRepository {
     public boolean ownsExercise(long member,long exercise) {
         return Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS(SELECT 1 FROM public.training_exercises e JOIN public.training_programs p ON p.id=e.program_id
-            WHERE e.id=? AND p.member_id=?)
+            JOIN public.adherents a ON a.id=p.member_id
+            WHERE e.id=? AND p.member_id=? AND a.role='MEMBER' AND NOT a.blocked)
             """, Boolean.class,exercise,member));
     }
     public void saveResult(long exercise,ResultRequest r) {

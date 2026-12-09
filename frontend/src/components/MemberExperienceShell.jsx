@@ -21,7 +21,8 @@ function isMobileViewport() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches
 }
 
-export default function MemberExperienceShell({ activePage, onNavigate, children }) {
+export default function MemberExperienceShell({ activePage, onNavigate, children,
+  navItems = NAV_ITEMS, navigationLabel = 'Navigation espace adhérent', navigationId = 'member-navigation' }) {
   const { user, logout } = useAuth()
   const [isMobile, setIsMobile] = useState(isMobileViewport)
   const [menuOpen, setMenuOpen] = useState(() => !isMobileViewport())
@@ -61,17 +62,19 @@ export default function MemberExperienceShell({ activePage, onNavigate, children
     <div className="statistics-experience member-experience" data-menu-open={menuOpen}>
       <button className="statistics-menu-backdrop" type="button" aria-label="Fermer le menu"
         tabIndex={menuOpen ? -1 : 0} onClick={() => setMenuOpen(false)} />
-      <aside className="statistics-sidebar" id="member-navigation" aria-label="Navigation espace adhérent"
+      <aside className="statistics-sidebar" id={navigationId} aria-label={navigationLabel}
         aria-hidden={!menuOpen && isMobile} inert={!menuOpen && isMobile}>
         <button className="statistics-brand" type="button" onClick={() => navigateFromMenu('home')}
           aria-label="Fitness Franchise — Accueil">
           <BrandMark />
         </button>
         <nav className="statistics-side-nav" aria-label="Navigation principale">
-          {NAV_ITEMS.map(([page, label, icon]) => (
+          {navItems.map(([page, label, icon, preparation = false]) => (
             <button key={page} className="statistics-nav-link" type="button"
               aria-current={page === activePage ? 'page' : undefined}
-              aria-label={label} title={label} onClick={() => navigateFromMenu(page)}>
+              aria-label={label} aria-disabled={preparation || undefined}
+              title={preparation ? `${label} — En préparation` : label}
+              onClick={preparation ? undefined : () => navigateFromMenu(page)}>
               <NavigationIcon path={icon} />
               <span>{label}</span>
             </button>
@@ -89,7 +92,7 @@ export default function MemberExperienceShell({ activePage, onNavigate, children
       <div className="statistics-page-column">
         <header className="statistics-topbar">
           <button className="statistics-menu-toggle" type="button" aria-expanded={menuOpen}
-            aria-controls="member-navigation"
+            aria-controls={navigationId}
             aria-label={menuOpen ? 'Réduire ou fermer le menu latéral' : 'Ouvrir le menu latéral'}
             onClick={() => setMenuOpen(open => !open)}>
             <NavigationIcon path={menuOpen ? 'm6 6 12 12M6 18 18 6' : 'M3 8h18M3 16h18'} />

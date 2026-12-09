@@ -1,0 +1,19 @@
+.coach-assigned-members {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.coach-assigned-members li {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--border, #d6d1c8);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+.coach-assigned-members span {
+  color: var(--text-secondary, #626262);
+  overflow-wrap: anywhere;
+}

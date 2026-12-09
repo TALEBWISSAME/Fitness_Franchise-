@@ -32,21 +32,85 @@ class TrainingPostgresIntegrationTest {
             System.getenv().getOrDefault("TRAINING_TEST_DB_USER","training_test"),
             System.getenv().getOrDefault("TRAINING_TEST_DB_PASSWORD",""));
         var jdbc=new JdbcTemplate(source);
-        // Minimal account fixture: the application uses the existing Sprint 2 account schema.
-        jdbc.execute("CREATE TABLE IF NOT EXISTS public.adherents(id BIGINT PRIMARY KEY,display_name VARCHAR(100) NOT NULL,role VARCHAR(20) NOT NULL)");
-        // Send the complete PostgreSQL script: generic semicolon splitting would
-        // incorrectly split the dollar-quoted block used for application grants.
-        String migration=java.nio.file.Files.readString(java.nio.file.Path.of("../database/migrations/sprint3_training.sql"));
+        jdbc.execute("""
+            CREATE TABLE IF NOT EXISTS public.adherents(
+                id BIGINT PRIMARY KEY,
+                display_name VARCHAR(100) NOT NULL,
+                role VARCHAR(20) NOT NULL,
+                blocked BOOLEAN NOT NULL DEFAULT FALSE
+            )
+            """);
+        jdbc.execute("ALTER TABLE public.adherents ADD COLUMN IF NOT EXISTS blocked BOOLEAN NOT NULL DEFAULT FALSE");
+        jdbc.execute("""
+            CREATE TABLE IF NOT EXISTS public.coach_assignments(
+                member_id BIGINT PRIMARY KEY REFERENCES public.adherents(id),
+                coach_id BIGINT NOT NULL REFERENCES public.adherents(id),
+                assigned_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CHECK (member_id <> coach_id)
+            )
+            """);
+        jdbc.execute("""
+            CREATE TABLE IF NOT EXISTS public.coach_password_setup(
+                adherent_id BIGINT PRIMARY KEY REFERENCES public.adherents(id)
+            )
+            """);
+
+        String reconciliation=java.nio.file.Files.readString(
+            java.nio.file.Path.of("../database/migrations/reconcile_coach_members.sql"));
+        try (var c=source.getConnection();var statement=c.createStatement()) {
+            statement.execute(reconciliation);
+        }
+        if (jdbc.queryForObject("SELECT count(*) FROM public.adherents WHERE id IN (900000001,900000002)",Integer.class) != 0) {
+            throw new IllegalStateException("Training test database contains reconciliation fixture IDs");
+        }
+        jdbc.update("""
+            INSERT INTO public.adherents(id,display_name,role,blocked)
+            VALUES (900000001,'Migration Coach','COACH',FALSE),(900000002,'Migration Member','MEMBER',FALSE)
+            """);
+        jdbc.execute("""
+            CREATE TABLE IF NOT EXISTS public.coach_members(
+                member_id BIGINT PRIMARY KEY REFERENCES public.adherents(id),
+                coach_id BIGINT NOT NULL REFERENCES public.adherents(id),
+                CHECK (member_id <> coach_id)
+            )
+            """);
+        jdbc.update("INSERT INTO public.coach_members(member_id,coach_id) VALUES (900000002,900000001)");
+        try (var c=source.getConnection();var statement=c.createStatement()) {
+            statement.execute(reconciliation);
+            if (jdbc.queryForObject("SELECT count(*) FROM public.coach_assignments WHERE member_id=900000002 AND coach_id=900000001",Integer.class) != 1
+                    || Boolean.TRUE.equals(jdbc.queryForObject(
+                        "SELECT to_regclass('public.coach_members') IS NOT NULL",Boolean.class))) {
+                throw new IllegalStateException("Legacy attribution was not moved to coach_assignments");
+            }
+        } finally {
+            jdbc.update("DELETE FROM public.coach_assignments WHERE member_id=900000002");
+            jdbc.update("DELETE FROM public.adherents WHERE id IN (900000001,900000002)");
+        }
+        if (jdbc.queryForObject("SELECT count(*) FROM public.coach_assignments WHERE member_id=900000002 AND coach_id=900000001",Integer.class) != 0) {
+            throw new IllegalStateException("Reconciliation test fixture was not fully removed");
+        }
+        String migration=java.nio.file.Files.readString(
+            java.nio.file.Path.of("../database/migrations/sprint3_training.sql"));
         try (var c=source.getConnection();var statement=c.createStatement()) {
             statement.execute(migration);
-            statement.execute(migration); // Reapplying must preserve the schema.
+            statement.execute(migration);
+        }
+
+        Boolean legacyRelationExists=jdbc.queryForObject(
+            "SELECT to_regclass('public.coach_members') IS NOT NULL",Boolean.class);
+        if (Boolean.TRUE.equals(legacyRelationExists)) {
+            throw new IllegalStateException("Training migration must not create coach_members");
         }
     }
     @BeforeEach void setup() throws Exception {
         connection=source.getConnection(); connection.setAutoCommit(false);
         db=new JdbcTemplate(new SingleConnectionDataSource(connection,true));
-        db.update("INSERT INTO public.adherents VALUES (1,'Coach A','COACH'),(2,'Member A','MEMBER'),(3,'Member B','MEMBER'),(4,'Coach B','COACH')");
-        db.update("INSERT INTO public.coach_members(member_id,coach_id) VALUES (2,1),(3,4)");
+        db.update("""
+            INSERT INTO public.adherents(id,display_name,role,blocked)
+            VALUES (1,'Coach A','COACH',FALSE),(2,'Member A','MEMBER',FALSE),
+                   (3,'Member B','MEMBER',FALSE),(4,'Coach B','COACH',FALSE)
+            """);
+        db.update("INSERT INTO public.coach_assignments(member_id,coach_id) VALUES (2,1),(3,4)");
         repository=new TrainingRepository(db);
         var accounts=mock(AccountStore.class);
         for (long id=1;id<=4;id++) {
@@ -79,10 +143,43 @@ class TrainingPostgresIntegrationTest {
     }
     @Test void reassigningMemberRevokesFormerCoachAccessButPreservesMemberHistory() {
         long id=service.create("1@example.test",program(2));
-        db.update("UPDATE public.coach_members SET coach_id=4 WHERE member_id=2");
+        db.update("UPDATE public.coach_assignments SET coach_id=4 WHERE member_id=2");
+        assertThat(service.context("1@example.test").members()).isEmpty();
+        assertThat(service.programs("1@example.test")).isEmpty();
+        assertThat(service.programs("4@example.test")).isEmpty();
+        assertThat(service.programs("2@example.test")).extracting(Program::id).containsExactly(id);
+        assertThatThrownBy(() -> service.create("1@example.test",program(2))).isInstanceOf(ResponseStatusException.class).hasMessageContaining("403");
+    }
+
+    @Test void removingAssignmentRevokesCoachAccessButPreservesMemberHistory() {
+        long id=service.create("1@example.test",program(2));
+        db.update("DELETE FROM public.coach_assignments WHERE member_id=2");
         assertThat(service.context("1@example.test").members()).isEmpty();
         assertThat(service.programs("1@example.test")).isEmpty();
         assertThat(service.programs("2@example.test")).extracting(Program::id).containsExactly(id);
-        assertThatThrownBy(() -> service.create("1@example.test",program(2))).isInstanceOf(ResponseStatusException.class).hasMessageContaining("403");
+        assertThatThrownBy(() -> service.create("1@example.test",program(2)))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("403");
+    }
+
+    @Test void blockedMembersAndCoachesCannotReadOrCreatePrograms() {
+        long id=service.create("1@example.test",program(2));
+        long exercise=service.programs("2@example.test").getFirst().exercises().getFirst().id();
+        db.update("UPDATE public.adherents SET blocked=TRUE WHERE id=2");
+        assertThat(service.context("1@example.test").members()).isEmpty();
+        assertThat(service.programs("1@example.test")).isEmpty();
+        assertThat(service.programs("2@example.test")).isEmpty();
+        assertThatThrownBy(() -> service.create("1@example.test",program(2)))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("403");
+        assertThatThrownBy(() -> service.saveResult("2@example.test",exercise,
+            new ResultRequest(true,3,10,BigDecimal.TEN,LocalDate.of(2026,11,1))))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
+        assertThat(db.queryForObject("SELECT count(*) FROM public.training_programs WHERE id=?",Integer.class,id))
+            .isEqualTo(1);
+
+        db.update("UPDATE public.adherents SET blocked=TRUE WHERE id=1");
+        assertThat(service.context("1@example.test").members()).isEmpty();
+        assertThat(service.programs("1@example.test")).isEmpty();
+        assertThatThrownBy(() -> service.create("1@example.test",program(2)))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("403");
     }
 }

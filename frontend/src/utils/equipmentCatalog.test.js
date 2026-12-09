@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   getEquipmentCategoryLabel,
   groupEquipmentByCategory,
+  getAvailableEquipment,
   isEquipmentCatalog,
   equipmentRequiresDistance,
   getEquipmentTypeOptions,
@@ -17,6 +18,9 @@ const equipment = [
 
 test('accepts a catalog with the API response shape and rejects malformed rows', () => {
   assert.equal(isEquipmentCatalog(equipment), true)
+  assert.equal(isEquipmentCatalog([{ ...equipment[0], status: 'AVAILABLE' }]), true)
+  assert.equal(isEquipmentCatalog([{ ...equipment[0], status: 'DISABLED' }]), true)
+  assert.equal(isEquipmentCatalog([{ ...equipment[0], status: 'BROKEN' }]), false)
   assert.equal(isEquipmentCatalog([]), true)
   assert.equal(isEquipmentCatalog([{ ...equipment[0], id: 0 }]), false)
   assert.equal(isEquipmentCatalog([{ ...equipment[0], category: '' }]), false)
@@ -29,6 +33,16 @@ test('groups equipment by the API category without losing catalog order', () => 
     { category: 'cardio', label: 'Cardio', items: [equipment[1], equipment[2]] },
   ])
   assert.equal(getEquipmentCategoryLabel('other-category'), 'Other Category')
+})
+
+test('only available machines can be selected for new sessions', () => {
+  const machines = [
+    { ...equipment[0], status: 'AVAILABLE' },
+    { ...equipment[1], status: 'MAINTENANCE' },
+    { ...equipment[2], status: 'DISABLED' },
+  ]
+  assert.deepEqual(getAvailableEquipment(machines), [machines[0]])
+  assert.deepEqual(getAvailableEquipment(equipment), equipment)
 })
 
 test('requires distance only for treadmill, bike, elliptical and rowing', () => {

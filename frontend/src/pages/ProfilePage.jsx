@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../authContext.js'
+import { resendEmailConfirmation } from '../emailConfirmation.js'
 import BrandMark from '../components/BrandMark.jsx'
 import './ProfilePage.css'
 import HealthRecord from '../components/HealthRecord.jsx'
@@ -134,6 +135,16 @@ function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, o
 
 function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageError }) {
   const { updateProfile } = useAuth()
+  const [resending, setResending] = useState(false)
+  const [resendFeedback, setResendFeedback] = useState(null)
+  const emailVerified = resendFeedback?.verified || user.emailVerified
+
+  async function resendConfirmation() {
+    setResendFeedback(null)
+    setResending(true)
+    try { setResendFeedback(await resendEmailConfirmation()) }
+    finally { setResending(false) }
+  }
   const [values, setValues] = useState(() => profileValues(user))
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
@@ -236,6 +247,20 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
             <h3>{user.displayName}</h3>
             <p>{user.email}</p>
             <span className="profile-member-status"><span />Adhérent actif</span>
+            {user.role === 'MEMBER' && <>
+              <p className="profile-email-status" data-verified={emailVerified === true}>
+                {emailVerified === true ? 'Adresse e-mail vérifiée'
+                  : emailVerified === false ? 'Adresse e-mail non vérifiée' : 'Statut de vérification indisponible'}
+              </p>
+              {emailVerified === false && <button className="profile-email-resend" type="button"
+                disabled={resending} onClick={resendConfirmation}>
+                {resending ? 'Envoi en cours…' : 'Renvoyer l’e-mail de confirmation'}
+              </button>}
+              {resendFeedback && <p className="profile-email-feedback"
+                role={resendFeedback.success || resendFeedback.verified ? 'status' : 'alert'}>
+                {resendFeedback.message}
+              </p>}
+            </>}
             <div className="profile-photo-actions">
               <input ref={photoInput} className="profile-photo-input" type="file"
                 accept="image/jpeg,image/png,image/webp" onChange={changePhoto} tabIndex={-1} aria-hidden="true" />

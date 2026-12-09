@@ -2,6 +2,8 @@ package com.fitnessfranchise.backend.auth;
 
 import com.fitnessfranchise.backend.config.WebConfig;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -42,6 +44,10 @@ class AuthFlowTest {
             session.getAttribute("SPRING_SECURITY_CONTEXT");
         assertThat(context.getAuthentication().getAuthorities()).extracting("authority")
             .containsExactly("ROLE_" + role.name());
+        mvc.perform(get("/api/me").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.role").value(role.name()))
+            .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
     @Test void registersNormalizedAccountAndHashesPassword() throws Exception {
         when(store.findByEmail("a@example.test")).thenReturn(Optional.empty());
@@ -210,15 +216,17 @@ class AuthFlowTest {
                 .header("Access-Control-Request-Headers", "X-UNEXPECTED"))
             .andExpect(status().isForbidden());
     }
-    @Test void clientCannotChooseRoleAndRegistrationDoesNotLogin() throws Exception {
+    @ParameterizedTest
+    @EnumSource(value = Role.class, names = {"ADMIN", "COACH"})
+    void clientCannotChooseRoleAndRegistrationDoesNotLogin(Role requestedRole) throws Exception {
         when(store.findByEmail("a@example.test")).thenReturn(Optional.empty());
         when(store.create(any(), any(), any())).thenAnswer(i ->
                 new AccountStore.Account(1L, i.getArgument(0), i.getArgument(1), i.getArgument(2)));
         var session = new MockHttpSession();
         mvc.perform(post("/api/auth/register").session(session).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(BODY.replace("}", ",\"role\":\"ADMIN\"}")))
-            .andExpect(status().isCreated()).andExpect(jsonPath("$.role").doesNotExist());
+                .content(BODY.replace("}", ",\"role\":\"" + requestedRole.name() + "\"}")))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("MEMBER"));
         mvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
     }
 

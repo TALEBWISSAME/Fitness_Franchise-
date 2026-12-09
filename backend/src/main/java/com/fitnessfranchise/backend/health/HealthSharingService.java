@@ -36,16 +36,16 @@ public class HealthSharingService {
     }
     private boolean table(String name) { return Boolean.TRUE.equals(db.queryForObject("SELECT to_regclass(?) IS NOT NULL",Boolean.class,"public."+name)); }
     public boolean available() {
-        if(!table("coach_members")||!table("health_measurement_shares")||!table("health_item_shares")||!table("health_nutrition_shares"))return false;
+        if(!table("coach_assignments")||!table("health_measurement_shares")||!table("health_item_shares")||!table("health_nutrition_shares"))return false;
         return Boolean.TRUE.equals(db.queryForObject("""
-            SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('public.coach_members')
+            SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('public.coach_assignments')
              AND tgname='health_assignment_revocation' AND tgenabled IN ('O','A')
              AND tgfoid=to_regprocedure('public.revoke_health_shares_on_assignment_change()'))
             """,Boolean.class));
     }
     private Coach assigned(long member,boolean write) {
-        if(!table("coach_members"))return null;
-        var list=db.query("SELECT c.id,c.display_name FROM public.coach_members cm JOIN public.adherents c ON c.id=cm.coach_id WHERE cm.member_id=? AND c.role='COACH' FOR "+(write?"UPDATE":"SHARE")+" OF cm",
+        if(!table("coach_assignments"))return null;
+        var list=db.query("SELECT c.id,c.display_name FROM public.coach_assignments cm JOIN public.adherents c ON c.id=cm.coach_id WHERE cm.member_id=? AND c.role='COACH' FOR "+(write?"UPDATE":"SHARE")+" OF cm",
             (r,n)->new Coach(r.getLong(1),r.getString(2)),member);
         return list.isEmpty()?null:list.getFirst();
     }
@@ -89,8 +89,8 @@ public class HealthSharingService {
     }
     public List<Coach> members(String email) {
         var a=account(email,Role.COACH);
-        if(!table("coach_members"))return List.of();
-        return db.query("SELECT m.id,m.display_name FROM public.coach_members cm JOIN public.adherents m ON m.id=cm.member_id WHERE cm.coach_id=? AND m.role='MEMBER' ORDER BY m.id",(r,n)->new Coach(r.getLong(1),r.getString(2)),a.id());
+        if(!table("coach_assignments"))return List.of();
+        return db.query("SELECT m.id,m.display_name FROM public.coach_assignments cm JOIN public.adherents m ON m.id=cm.member_id WHERE cm.coach_id=? AND m.role='MEMBER' ORDER BY m.id",(r,n)->new Coach(r.getLong(1),r.getString(2)),a.id());
     }
     public SharedRecord read(String email,long memberId) {
         var a=account(email,Role.COACH);

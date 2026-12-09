@@ -618,6 +618,31 @@
   box-shadow: 0 0 9px rgba(67, 211, 138, .4);
 }
 
+.profile-person-details .profile-email-status {
+  margin: 8px 0 0;
+  color: #ffaf75;
+}
+
+.profile-person-details .profile-email-status[data-verified="true"] {
+  color: #86dda2;
+}
+
+.profile-email-resend {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #ff781f;
+  border-radius: 8px;
+  background: #ff781f12;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-email-resend:hover:not(:disabled) { background: #ff781f30; }
+.profile-email-resend:disabled { opacity: .7; cursor: wait; }
+.profile-person-details .profile-email-feedback[role="status"] { color: #86dda2; }
+.profile-person-details .profile-email-feedback[role="alert"] { color: #ffaf75; }
+
 .profile-account-data {
   display: grid;
   border-top: 1px solid #2A3032;

@@ -7,7 +7,8 @@ export async function requestApi(path, options = {}) {
     const error = new Error(response.status === 401 ? (path === '/auth/login' ? 'Email ou mot de passe incorrect.'
       : path === '/auth/register' ? 'Inscription refusée. Actualisez la page et réessayez.'
         : 'Votre session a expiré. Reconnectez-vous.')
-      : response.status === 409 ? 'Cette adresse email est déjà utilisée.'
+      : response.status === 409 && path === '/auth/register' ? 'Cette adresse email est déjà utilisée.'
+        : response.status === 409 ? 'Cette ressource a changé ou n’est plus disponible. Actualisez et réessayez.'
         : response.status === 403 ? 'Votre demande n’a pas pu être validée. Actualisez la page et réessayez.'
           : response.status === 400 ? 'Vérifiez les informations saisies et les dates sélectionnées.'
             : response.status === 413 ? 'Le fichier est trop volumineux. Choisissez une photo de 5 Mo maximum.'

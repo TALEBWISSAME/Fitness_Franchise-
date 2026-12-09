@@ -6,6 +6,7 @@ import useActivities from '../hooks/useActivities.js'
 import { emptyActivityFilters, filterActivities, formatActivityDate, validateActivityFilters } from '../utils/activityFilters.js'
 import {
   equipmentRequiresDistance,
+  getAvailableEquipment,
   getEquipmentCategoryLabel,
   groupEquipmentByCategory,
   isEquipmentCatalog,
@@ -60,9 +61,10 @@ function ActivitiesView({ activities, loading, error, demonstration = false }) {
   const filterError = validateActivityFilters(filters)
   const filteredActivities = filterActivities(activities, filters)
   const summary = summarizeActivityList(filteredActivities)
-  const equipmentGroups = groupEquipmentByCategory(equipmentCatalog)
+  const availableEquipment = getAvailableEquipment(equipmentCatalog)
+  const equipmentGroups = groupEquipmentByCategory(availableEquipment)
   const equipmentFilterOptions = getEquipmentTypeOptions(equipmentCatalog)
-  const selectedEquipment = equipmentCatalog.find(equipment => String(equipment.id) === newActivity.equipmentId)
+  const selectedEquipment = availableEquipment.find(equipment => String(equipment.id) === newActivity.equipmentId)
   const selectedEquipmentRequiresDistance = selectedEquipment
     ? equipmentRequiresDistance(selectedEquipment.type)
     : false
@@ -215,6 +217,8 @@ function ActivitiesView({ activities, loading, error, demonstration = false }) {
           </button>
         </form>
         {equipmentLoading && <p className="activities-create-feedback" role="status">Chargement du catalogue d’équipements…</p>}
+        {!equipmentLoading && !equipmentError && equipmentCatalog.length > 0 && availableEquipment.length === 0
+          && <p className="activities-create-feedback" role="status">Aucune machine n’est actuellement disponible pour une nouvelle séance.</p>}
         {equipmentError && <div className="activities-create-load-error" role="alert">
           <p>{equipmentError}</p>
           <button className="button-outline" type="button" onClick={retryEquipmentLoad}>Réessayer</button>

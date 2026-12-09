@@ -40,7 +40,7 @@ class ActivityControllerTest {
         ReflectionTestUtils.setField(recent, "id", 2L);
         ReflectionTestUtils.setField(older, "id", 1L);
 when(activityService.findMyActivities(null, null, null))
-        .thenReturn(List.of(recent, older));        mockMvc.perform(get("/api/activities").with(user("a@example.test")).header("Origin", "http://localhost:5173"))
+        .thenReturn(List.of(recent, older));        mockMvc.perform(get("/api/activities").with(user("a@example.test").roles("MEMBER")).header("Origin", "http://localhost:5173"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
                 .andExpect(content().json("""
@@ -54,7 +54,7 @@ when(activityService.findMyActivities(null, null, null))
     @Test
     void returnsEmptyArrayWhenNoActivitiesExist() throws Exception {
 when(activityService.findMyActivities(null, null, null))
-        .thenReturn(List.of());        mockMvc.perform(get("/api/activities").with(user("a@example.test")))
+        .thenReturn(List.of());        mockMvc.perform(get("/api/activities").with(user("a@example.test").roles("MEMBER")))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]", JsonCompareMode.STRICT));
     }
@@ -62,7 +62,7 @@ when(activityService.findMyActivities(null, null, null))
     @ParameterizedTest
     @ValueSource(doubles = {2.5, 0.0})
     void acceptsValidActivity(double distance) throws Exception {
-        mockMvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mockMvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"equipmentType":"TREADMILL","durationMinutes":20,
@@ -79,7 +79,7 @@ when(activityService.findMyActivities(null, null, null))
 
     @Test
     void acceptsEquipmentIdWithoutDistanceForCatalogMachine() throws Exception {
-        mockMvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mockMvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"equipmentId":16,"durationMinutes":20,
@@ -104,7 +104,7 @@ when(activityService.findMyActivities(null, null, null))
                 """;
         String fieldName = invalidField.substring(0, invalidField.indexOf(':'));
         String invalidJson = validJson.replaceFirst(fieldName + ":(?:\"[^\"]*\"|[0-9.]+)", invalidField);
-        mockMvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mockMvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(invalidJson))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(activityService);
@@ -112,7 +112,7 @@ when(activityService.findMyActivities(null, null, null))
 
     @Test
     void rejectsMissingFields() throws Exception {
-        mockMvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mockMvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(activityService);
@@ -120,7 +120,7 @@ when(activityService.findMyActivities(null, null, null))
 
     @Test
     void rejectsNonPositiveEquipmentId() throws Exception {
-        mockMvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mockMvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"equipmentId":0,"durationMinutes":20,
@@ -138,7 +138,7 @@ when(activityService.findMyActivities(null, null, null))
                         .header("Access-Control-Request-Headers", "content-type"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
-                .andExpect(header().string("Access-Control-Allow-Methods", "GET,POST,PUT"));
+                .andExpect(header().string("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE"));
     }
 
     @Test

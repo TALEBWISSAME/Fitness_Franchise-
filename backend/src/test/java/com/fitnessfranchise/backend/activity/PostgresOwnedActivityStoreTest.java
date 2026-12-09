@@ -4,6 +4,7 @@ import com.fitnessfranchise.backend.auth.Adherent;
 import com.fitnessfranchise.backend.auth.AdherentRepository;
 import com.fitnessfranchise.backend.equipment.Equipment;
 import com.fitnessfranchise.backend.equipment.EquipmentRepository;
+import com.fitnessfranchise.backend.equipment.EquipmentStatus;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +39,7 @@ class PostgresOwnedActivityStoreTest {
     @Test
     void resolvesAndPersistsCatalogEquipmentAndItsType() {
         Equipment treadmill = new Equipment(3L, "Tapis", "TREADMILL", "cardio");
-        when(equipmentRepository.findById(3L)).thenReturn(Optional.of(treadmill));
+        when(equipmentRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(treadmill));
 
         Long id = store.save(new ActivityRequest(3L, null, 30, 4.2, date), 7L);
 
@@ -53,7 +54,7 @@ class PostgresOwnedActivityStoreTest {
     @Test
     void requiresDistanceForAllDistanceBasedEquipment() {
         for (String type : new String[] {"TREADMILL", "BIKE", "ELLIPTICAL", "ROWING"}) {
-            when(equipmentRepository.findById(3L))
+            when(equipmentRepository.findByIdForUpdate(3L))
                     .thenReturn(Optional.of(new Equipment(3L, "Machine", type, "cardio")));
             assertBadRequest(() -> store.save(new ActivityRequest(3L, null, 30, null, date), 7L));
         }
@@ -62,7 +63,7 @@ class PostgresOwnedActivityStoreTest {
 
     @Test
     void storesNullDistanceForNonDistanceEquipmentEvenIfClientSendsOne() {
-        when(equipmentRepository.findById(16L))
+        when(equipmentRepository.findByIdForUpdate(16L))
                 .thenReturn(Optional.of(new Equipment(16L, "Presse", "LEG_PRESS", "lower-body")));
 
         store.save(new ActivityRequest(16L, null, 30, 2.5, date), 7L);
@@ -74,8 +75,8 @@ class PostgresOwnedActivityStoreTest {
 
     @Test
     void rejectsUnknownOrMismatchedEquipment() {
-        when(equipmentRepository.findById(404L)).thenReturn(Optional.empty());
-        when(equipmentRepository.findById(3L))
+        when(equipmentRepository.findByIdForUpdate(404L)).thenReturn(Optional.empty());
+        when(equipmentRepository.findByIdForUpdate(3L))
                 .thenReturn(Optional.of(new Equipment(3L, "Tapis", "TREADMILL", "cardio")));
 
         assertBadRequest(() -> store.save(new ActivityRequest(404L, null, 20, 1.0, date), 7L));
@@ -91,7 +92,7 @@ class PostgresOwnedActivityStoreTest {
         assertThat(saved.getEquipmentId()).isNull();
         assertThat(saved.getEquipmentType()).isEqualTo("TREADMILL");
         assertThat(saved.getDistanceKm()).isEqualTo(2.5);
-        verifyNoInteractions(equipmentRepository);
+        verify(equipmentRepository).existsByTypeIgnoreCase("TREADMILL");
     }
 
     @Test
@@ -106,7 +107,7 @@ class PostgresOwnedActivityStoreTest {
 
         assertThat(savedActivity().getEquipmentType()).isEqualTo("LEG_PRESS");
         assertThat(savedActivity().getDistanceKm()).isNull();
-        verifyNoInteractions(equipmentRepository);
+        verify(equipmentRepository).existsByTypeIgnoreCase("LEG_PRESS");
     }
 
     @Test
@@ -115,6 +116,28 @@ class PostgresOwnedActivityStoreTest {
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode().value()).isEqualTo(401));
         verifyNoInteractions(accounts, equipmentRepository, activities);
+    }
+
+    @Test
+    void refusesDisabledAndMaintenanceEquipmentForNewSessions() {
+        when(equipmentRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(
+                new Equipment(3L, "Tapis", "TREADMILL", "cardio", EquipmentStatus.DISABLED)));
+        when(equipmentRepository.findByIdForUpdate(4L)).thenReturn(Optional.of(
+                new Equipment(4L, "Vélo", "BIKE", "cardio", EquipmentStatus.MAINTENANCE)));
+
+        assertConflict(() -> store.save(new ActivityRequest(3L, null, 20, 2.0, date), 7L));
+        assertConflict(() -> store.save(new ActivityRequest(4L, null, 20, 2.0, date), 7L));
+        verify(activities, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void refusesLegacyTypeWhenAllMatchingMachinesAreUnavailable() {
+        when(equipmentRepository.existsByTypeIgnoreCase("TREADMILL")).thenReturn(true);
+        when(equipmentRepository.existsByTypeIgnoreCaseAndStatus("TREADMILL", EquipmentStatus.AVAILABLE))
+                .thenReturn(false);
+
+        assertConflict(() -> store.save(new ActivityRequest("TREADMILL", 20, 2.0, date), 7L));
+        verify(activities, never()).saveAndFlush(any());
     }
 
     private Activity savedActivity() {
@@ -126,5 +149,10 @@ class PostgresOwnedActivityStoreTest {
     private static void assertBadRequest(Runnable action) {
         assertThatThrownBy(action::run).isInstanceOfSatisfying(ResponseStatusException.class,
                 exception -> assertThat(exception.getStatusCode().value()).isEqualTo(400));
+    }
+
+    private static void assertConflict(Runnable action) {
+        assertThatThrownBy(action::run).isInstanceOfSatisfying(ResponseStatusException.class,
+                exception -> assertThat(exception.getStatusCode().value()).isEqualTo(409));
     }
 }

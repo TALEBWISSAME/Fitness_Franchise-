@@ -33,7 +33,7 @@ class PersonalActivityApiTest {
     @Test void summaryAndLegacyAliasApplyFilters() throws Exception {
         loginAccount();
         for (String path : new String[] {"/api/me/activity-summary", "/api/activities/dashboard"}) {
-            mvc.perform(get(path).with(user("a@example.test"))
+            mvc.perform(get(path).with(user("a@example.test").roles("MEMBER"))
                     .param("from", "2026-10-07").param("to", "2026-10-20").param("equipmentType", "BIKE"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.totalSessions").value(0))
                     .andExpect(jsonPath("$.totalDurationMinutes").value(0))
@@ -44,7 +44,7 @@ class PersonalActivityApiTest {
     }
     @Test void trendSerializesWeekDatesCountsAndPartialFlags() throws Exception {
         loginAccount();
-        mvc.perform(get("/api/me/activity-trend").with(user("a@example.test"))
+        mvc.perform(get("/api/me/activity-trend").with(user("a@example.test").roles("MEMBER"))
                 .param("from", "2026-10-07").param("to", "2026-10-20"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.timezone").value("Europe/Paris"))
                 .andExpect(jsonPath("$.weeks.length()").value(3))
@@ -55,11 +55,11 @@ class PersonalActivityApiTest {
     @Test void badFiltersReturn400OnEveryRoute() throws Exception {
         loginAccount();
         for (String path : new String[] {"/api/activities", "/api/me/activity-summary", "/api/me/activity-trend"}) {
-            mvc.perform(get(path).with(user("a@example.test")).param("equipmentType", "UNKNOWN"))
+            mvc.perform(get(path).with(user("a@example.test").roles("MEMBER")).param("equipmentType", "UNKNOWN"))
                     .andExpect(status().isBadRequest());
-            mvc.perform(get(path).with(user("a@example.test")).param("from", "2026-10-20").param("to", "2026-10-01"))
+            mvc.perform(get(path).with(user("a@example.test").roles("MEMBER")).param("from", "2026-10-20").param("to", "2026-10-01"))
                     .andExpect(status().isBadRequest());
-            mvc.perform(get(path).with(user("a@example.test")).param("from", "not-a-date"))
+            mvc.perform(get(path).with(user("a@example.test").roles("MEMBER")).param("from", "not-a-date"))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(repository);

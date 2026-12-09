@@ -1,5 +1,5 @@
 -- SPECIFIC APPROVAL REQUIRED BEFORE EXECUTING, including on the isolated DB.
--- After sprint3_training.sql and add_health_sharing.sql. Run as schema owner.
+-- After add_coach_assignments.sql and add_health_sharing.sql. Run as schema owner.
 -- Changes only health consent state when the existing coaching assignment changes.
 -- No account, health record, meal, training program or exercise is modified.
 BEGIN;
@@ -19,6 +19,6 @@ END
 $health_revoke$;
 -- Re-runnable without a time window in which the old trigger is absent.
 CREATE OR REPLACE TRIGGER health_assignment_revocation
- AFTER UPDATE OF member_id,coach_id OR DELETE ON public.coach_members
+ AFTER UPDATE OF member_id,coach_id OR DELETE ON public.coach_assignments
  FOR EACH ROW EXECUTE FUNCTION public.revoke_health_shares_on_assignment_change();
 COMMIT;

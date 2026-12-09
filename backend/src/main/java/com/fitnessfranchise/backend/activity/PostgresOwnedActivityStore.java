@@ -31,8 +31,11 @@ public class PostgresOwnedActivityStore implements OwnedActivityStore {
         String equipmentType = request.equipmentType();
         Double distanceKm = request.distanceKm();
         if (request.equipmentId() != null) {
-            selectedEquipment = equipment.findById(request.equipmentId())
+            selectedEquipment = equipment.findByIdForUpdate(request.equipmentId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Équipement inconnu"));
+            if (selectedEquipment.getStatus() != com.fitnessfranchise.backend.equipment.EquipmentStatus.AVAILABLE) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet équipement n'est pas disponible");
+            }
             if (equipmentType != null && !equipmentType.isBlank()
                     && !selectedEquipment.getType().equalsIgnoreCase(equipmentType.trim())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le type ne correspond pas à l'équipement");
@@ -53,6 +56,11 @@ public class PostgresOwnedActivityStore implements OwnedActivityStore {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La distance est obligatoire pour l'ancien format");
             }
             equipmentType = equipmentType.trim();
+            if (equipment.existsByTypeIgnoreCase(equipmentType)
+                    && !equipment.existsByTypeIgnoreCaseAndStatus(equipmentType,
+                            com.fitnessfranchise.backend.equipment.EquipmentStatus.AVAILABLE)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet équipement n'est pas disponible");
+            }
             if (!ActivityRules.requiresDistance(equipmentType)) {
                 distanceKm = null;
             }

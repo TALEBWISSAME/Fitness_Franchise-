@@ -18,8 +18,8 @@ class EquipmentServiceTest {
         List<EquipmentResponse> result = new EquipmentService(repository).findAll();
 
         assertThat(result).containsExactly(
-                new EquipmentResponse(4L, "Développé poitrine", "CHEST_PRESS", "upper-body"),
-                new EquipmentResponse(2L, "Tapis de course", "TREADMILL", "cardio"));
+                new EquipmentResponse(4L, "Développé poitrine", "CHEST_PRESS", "upper-body", EquipmentStatus.AVAILABLE),
+                new EquipmentResponse(2L, "Tapis de course", "TREADMILL", "cardio", EquipmentStatus.AVAILABLE));
         verify(repository).findAllByOrderByCategoryAscNameAsc();
     }
 }

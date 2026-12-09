@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import BrandMark from './BrandMark.jsx'
+import { roleDestination } from '../roleNavigation.js'
 import './TopNavigation.css'
 
 const pages = [
@@ -13,6 +14,8 @@ const pages = [
   ['wellness', 'Santé, nutrition et badges', 'Votre espace adhérent', 'M3 12h4l2-6 4 12 2-6h6'],
   ['login', 'Connexion', 'Accéder à votre compte', 'M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4'],
   ['register', 'Inscription', 'Préparer votre espace personnel', 'M4 21c0-4.5 3.5-7 8-7m4-7a4 4 0 1 1-8 0 4 4 0 0 1 8 0m2 9v6m-3-3h6'],
+  ['coach', 'Espace coach', '', 'M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+  ['admin', 'Espace administrateur', '', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
 ]
 
 export default function TopNavigation({ currentPage, onNavigate, user }) {
@@ -22,6 +25,13 @@ export default function TopNavigation({ currentPage, onNavigate, user }) {
   const triggerRef = useRef(null)
   const panelRef = useRef(null)
   const navigationId = useId()
+  const staffPage = ['COACH', 'ADMIN'].includes(user?.role) ? roleDestination(user.role) : null
+  const visiblePages = pages.filter(([page]) => {
+    if (user?.role === 'ADMIN') return ['home', 'equipment', 'admin'].includes(page)
+    if (user?.role === 'COACH') return ['home', 'equipment', 'coach', 'training'].includes(page)
+    if (user?.role === 'MEMBER') return page !== 'coach' && page !== 'admin'
+    return page !== 'coach' && page !== 'admin' && page !== 'training'
+  })
 
   function navigate(page) {
     setOpen(false)
@@ -123,13 +133,13 @@ export default function TopNavigation({ currentPage, onNavigate, user }) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false"><path d={open ? 'm6 6 12 12M6 18 18 6' : 'M4 8h16M4 16h11'} /></svg><span>Menu</span>
         </button>
         <span className="topbar-context">{pages.find(page => page[0] === currentPage)?.[1]}</span>
-        <button className="user-avatar topbar-account" type="button" aria-label="Accéder à mon compte" title="Accéder à mon compte" onClick={() => navigate(user ? 'profile' : 'login')}>
+        <button className="user-avatar topbar-account" type="button" aria-label="Accéder à mon compte" title="Accéder à mon compte" onClick={() => navigate(staffPage ?? (user ? 'profile' : 'login'))}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7" /></svg>
         </button>
       </div>
       <nav className="topnav-panel" data-open={open} inert={!open} aria-hidden={!open} id={navigationId} ref={panelRef} aria-label="Navigation principale">
         <div className="topnav-panel-heading"><span>Explorez votre espace</span><span>Fitness Franchise</span></div>
-        <ul className="topnav-list">{pages.map(([page, label, , path], index) => <li key={page} style={{ '--link-order': index }}>
+        <ul className="topnav-list">{visiblePages.map(([page, label, , path], index) => <li key={page} style={{ '--link-order': index }}>
           <button className="topnav-link" type="button" aria-current={currentPage === page ? 'page' : undefined} onClick={() => navigate(page)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path} /></svg>
             <span><strong>{label}</strong></span>

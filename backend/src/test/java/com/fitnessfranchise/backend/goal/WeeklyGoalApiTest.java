@@ -24,25 +24,25 @@ class WeeklyGoalApiTest {
         verifyNoInteractions(service);
     }
     @Test void writesRequireValidCsrf() throws Exception {
-        mvc.perform(put("/api/me/weekly-goal").with(user("a")).contentType("application/json")
+        mvc.perform(put("/api/me/weekly-goal").with(user("a").roles("MEMBER")).contentType("application/json")
                 .content("{\"targetSessions\":3}")).andExpect(status().isForbidden());
-        mvc.perform(put("/api/me/weekly-goal").with(user("a")).with(csrf().useInvalidToken())
+        mvc.perform(put("/api/me/weekly-goal").with(user("a").roles("MEMBER")).with(csrf().useInvalidToken())
                 .contentType("application/json").content("{\"targetSessions\":3}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
     @Test void validWriteUsesAuthenticatedIdentity() throws Exception {
-        mvc.perform(put("/api/me/weekly-goal").with(user("a")).with(csrf()).contentType("application/json")
+        mvc.perform(put("/api/me/weekly-goal").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"targetSessions\":3,\"memberId\":999}"))
                 .andExpect(status().isOk());
         verify(service).set("a", 3);
-        mvc.perform(get("/api/me/weekly-goal").with(user("a"))).andExpect(status().isOk());
+        mvc.perform(get("/api/me/weekly-goal").with(user("a").roles("MEMBER"))).andExpect(status().isOk());
         verify(service).get("a");
     }
     @Test void invalidTargetsAreRejected() throws Exception {
         for (String body : new String[] {"{}", "{\"targetSessions\":null}", "{\"targetSessions\":0}",
                 "{\"targetSessions\":15}", "{\"targetSessions\":3.5}", "{\"targetSessions\":\"3\"}", "{\"targetSessions\":\"bad\"}"}) {
-            mvc.perform(put("/api/me/weekly-goal").with(user("a")).with(csrf())
+            mvc.perform(put("/api/me/weekly-goal").with(user("a").roles("MEMBER")).with(csrf())
                     .contentType("application/json").content(body)).andExpect(status().isBadRequest());
         }
         verifyNoInteractions(service);

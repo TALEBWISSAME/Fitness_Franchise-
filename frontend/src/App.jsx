@@ -1,5 +1,8 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { isEmailResendEntry, pageFromPath, pathFromPage, resolveRolePage, resolveSessionPage } from './roleNavigation.js'
+import CoachPage from './pages/CoachPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import './App.css'
 import { useAuth } from './authContext.js'
 import ConnectedStatistics from './components/ConnectedStatistics.jsx'
@@ -21,27 +24,45 @@ import './pages/FitnessPremiumEquipment.css'
 import './pages/FitnessPremiumLogin.css'
 
 function App() {
-  const { user, loading, error, logout } = useAuth()
+  const { user, role, loading, error, logout } = useAuth()
   const [logoutError, setLogoutError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
-  const [currentPage, setCurrentPage] = useState(() => {
-    if (window.location.hash === '#bien-etre') return 'wellness'
-    if (window.location.hash === '#entrainement') return 'training'
-    return /^#nutrition(?:\?|$)/.test(window.location.hash) ? 'nutrition' : 'home'
-  })
+  const [requestedPage, setCurrentPage] = useState(() => pageFromPath(window.location.pathname, window.location.hash))
+  const [previousSession, setPreviousSession] = useState(null)
+  const session = loading ? null : `${user?.id ?? 'anonymous'}:${role ?? ''}`
+  if (session !== previousSession) {
+    setPreviousSession(session)
+    setCurrentPage(page => resolveSessionPage(page, user, role, loading, window.location.search))
+  }
+  const currentPage = resolveRolePage(requestedPage, user, role, loading)
+
+  useEffect(() => {
+    const onPopState = () => setCurrentPage(pageFromPath(window.location.pathname, window.location.hash))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    if (currentPage !== 'session-loading') {
+      const path = pathFromPage(currentPage)
+      if (window.location.pathname !== path) {
+        const resendQuery = currentPage === 'login' && isEmailResendEntry(window.location.search)
+          ? '?email-confirmation=resend' : ''
+        window.history.replaceState(null, '', path + resendQuery + (currentPage === 'nutrition' && window.location.hash.startsWith('#nutrition') ? window.location.hash : ''))
+      }
+    }
+  }, [currentPage])
 
   const [equipmentCategory, setEquipmentCategory] = useState('')
   const publicPage = currentPage === 'home' || currentPage === 'equipment'
   const authPage = currentPage === 'login' || currentPage === 'register'
 
   function navigate(page, category = '') {
-    if (page === 'training') window.history.replaceState(null, '', '#entrainement')
-    else if (window.location.hash === '#entrainement') window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    if (page === 'nutrition' && !window.location.hash.startsWith('#nutrition')) window.history.replaceState(null, '', '#nutrition')
-    else if (page !== 'nutrition' && window.location.hash.startsWith('#nutrition')) window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    if (page === 'wellness') window.history.replaceState(null, '', '#bien-etre')
-    else if (window.location.hash === '#bien-etre') window.history.replaceState(null, '', window.location.pathname + window.location.search)
     if (page === 'equipment') setEquipmentCategory(category)
+    const destination = resolveRolePage(page, user, role, loading)
+    if (destination !== 'session-loading' && window.location.pathname !== pathFromPage(destination)) {
+      window.history.pushState(null, '', pathFromPage(destination))
+    }
     setCurrentPage(page)
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: 'instant' })
@@ -63,13 +84,16 @@ function App() {
 
       <div className="content-layout">
         <main className="main" id="main-content" tabIndex={-1}>
-          {user && !publicPage && <div className="member-toolbar"><span><span className="member-presence" />Bonjour, <strong>{user.displayName}</strong></span><div><button className="button-outline" type="button" onClick={() => navigate('statistics')}>Ma progression</button> <button className="button-outline" type="button" disabled={loggingOut} onClick={async () => {
+          {user && !publicPage && currentPage !== 'training' && <div className="member-toolbar"><span><span className="member-presence" />Bonjour, <strong>{user.displayName}</strong></span><div>{role === 'MEMBER' && <button className="button-outline" type="button" onClick={() => navigate('statistics')}>Ma progression</button>} <button className="button-outline" type="button" disabled={loggingOut} onClick={async () => {
             setLoggingOut(true)
             try { await logout(); setLogoutError(''); navigate('login') } catch { setLogoutError('Déconnexion impossible. Réessayez.') }
             finally { setLoggingOut(false) }
           }}>{loggingOut ? 'Déconnexion…' : 'Se déconnecter'}</button></div></div>}
           {logoutError && <p className="ui-error" role="alert">{logoutError}</p>}
-          <div key={user?.id ?? 'anonymous'}>
+          <div key={`${user?.id ?? 'anonymous'}:${role ?? ''}`}>
+          {currentPage === 'session-loading' && <p role="status">Vérification de votre session…</p>}
+          {currentPage === 'coach' && <CoachPage user={user} />}
+          {['admin', 'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment'].includes(currentPage) && <AdminPage onNavigate={navigate} currentPage={currentPage} />}
           {currentPage === 'home' && <HomePage onNavigate={navigate} />}
           {currentPage === 'equipment' && <EquipmentPage onNavigate={navigate} initialCategory={equipmentCategory} />}
           {currentPage === 'activities' && <MemberExperienceShell activePage="activities" onNavigate={navigate}><ActivitiesPage /></MemberExperienceShell>}

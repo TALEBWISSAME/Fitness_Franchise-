@@ -33,7 +33,7 @@ class ActivityOwnershipTest {
     }
     @Test void serverAssignsOwnerFromIdentityAndIgnoresMemberId() throws Exception {
         for (String email : new String[] {"a@example.test", "b@example.test"}) {
-            mvc.perform(post("/api/activities").with(user(email)).with(csrf())
+            mvc.perform(post("/api/activities").with(user(email).roles("MEMBER")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isAccepted())
                 .andExpect(content().json("{\"status\":\"ACCEPTED\",\"message\":\"Activite recue et validee\"}"));
@@ -44,7 +44,7 @@ class ActivityOwnershipTest {
         verifyNoInteractions(legacyRepository);
     }
     @Test void catalogEquipmentIdIsStillAssociatedWithTheAuthenticatedOwner() throws Exception {
-        mvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 {"equipmentId":16,"durationMinutes":20,"distanceKm":null,
@@ -63,19 +63,19 @@ class ActivityOwnershipTest {
         verifyNoInteractions(ownedActivities, legacyRepository);
     }
     @Test void missingOrInvalidCsrfIsRejectedEvenWhenAuthenticated() throws Exception {
-        mvc.perform(post("/api/activities").with(user("a@example.test"))
+        mvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER"))
             .contentType(MediaType.APPLICATION_JSON).content(BODY)).andExpect(status().isForbidden());
-        mvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf().useInvalidToken())
+        mvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf().useInvalidToken())
             .contentType(MediaType.APPLICATION_JSON).content(BODY)).andExpect(status().isForbidden());
         verifyNoInteractions(ownedActivities, legacyRepository);
     }
     @Test void unknownAccountCannotCreateActivity() throws Exception {
-        mvc.perform(post("/api/activities").with(user("unknown@example.test")).with(csrf())
+        mvc.perform(post("/api/activities").with(user("unknown@example.test").roles("MEMBER")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(BODY)).andExpect(status().isUnauthorized());
         verifyNoInteractions(ownedActivities, legacyRepository);
     }
     @Test void invalidPayloadNeverReachesPersistence() throws Exception {
-        mvc.perform(post("/api/activities").with(user("a@example.test")).with(csrf())
+        mvc.perform(post("/api/activities").with(user("a@example.test").roles("MEMBER")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(BODY.replace(":20", ":0")))
             .andExpect(status().isBadRequest());
         verifyNoInteractions(ownedActivities, legacyRepository);

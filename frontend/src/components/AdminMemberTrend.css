@@ -1,0 +1,25 @@
+.admin-page .admin-member-trend { margin-top: 20px; padding: clamp(18px, 2vw, 26px); border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(135deg, var(--surface-raised), var(--surface)); color: var(--text-primary); }
+.admin-trend-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.admin-trend-header h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+.admin-trend-periods { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-trend-periods button { min-height: 36px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-inset); color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.admin-trend-periods button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.admin-trend-periods button:focus-visible, .admin-trend-point:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.admin-trend-empty { min-height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; }
+.admin-trend-empty svg { width: 36px; height: 36px; color: var(--accent); }
+.admin-trend-empty p { margin: 0; font-weight: 600; }
+.admin-trend-empty span, .admin-trend-figure figcaption { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.admin-trend-figure { position: relative; margin: 20px 0 0; }
+.admin-trend-chart { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 22px; padding: 26px 14px 0 0; }
+.admin-trend-y { height: 230px; display: flex; flex-direction: column; justify-content: space-between; color: var(--text-secondary); font-size: 12px; }
+.admin-trend-plot { position: relative; height: 230px; margin: 6px 0; }
+.admin-trend-plot > svg { width: 100%; height: 100%; overflow: visible; }
+.admin-trend-grid { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.admin-trend-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.admin-trend-point { position: absolute; width: 24px; height: 24px; padding: 7px; transform: translate(-50%, -50%); border: 0; background: transparent; cursor: pointer; }
+.admin-trend-point::after { content: ''; display: block; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+.admin-trend-x { grid-column: 2; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--text-secondary); font-size: 12px; }
+.admin-trend-tooltip { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; padding: 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--surface-inset); font-size: 13px; }
+.admin-trend-tooltip strong { color: var(--accent); }
+.admin-page .admin-trend-source { margin: 16px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
+@media (max-width: 600px) { .admin-trend-header { align-items: flex-start; flex-direction: column; } .admin-trend-periods { width: 100%; } .admin-trend-periods button { flex: 1; padding-inline: 9px; } }

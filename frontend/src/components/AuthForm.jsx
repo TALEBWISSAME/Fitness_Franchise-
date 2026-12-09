@@ -37,7 +37,6 @@ export default function AuthForm({ mode, onNavigate }) {
         form.reset(); setSuccess(true)
       } else {
         await login(values.email.trim(), values.password)
-        onNavigate('statistics')
       }
     } catch (err) { setError(err instanceof TypeError ? 'Le service est momentanément inaccessible. Réessayez dans un instant.' : err.message) }
     finally { setBusy(false) }

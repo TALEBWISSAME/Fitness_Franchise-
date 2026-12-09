@@ -41,13 +41,13 @@ class HealthSharingPostgresTest {
     @BeforeEach void fixture(){
         String suffix=UUID.randomUUID().toString();ae="health-a-"+suffix+"@example.test";be="health-b-"+suffix+"@example.test";ce="health-c-"+suffix+"@example.test";de="health-d-"+suffix+"@example.test";
         a=create(ae,"MEMBER");b=create(be,"MEMBER");c=create(ce,"COACH");d=create(de,"COACH");
-        db.update("INSERT INTO public.coach_members(member_id,coach_id) VALUES (?,?)",a,c);
+        db.update("INSERT INTO public.coach_assignments(member_id,coach_id) VALUES (?,?)",a,c);
         assertThat(sharing.available()).as("Approved revocation trigger must be installed on isolated DB").isTrue();
         medical.update(ae,new Measurements(n("170"),n("65")));
     }
     long create(String email,String role){return db.queryForObject("INSERT INTO public.adherents(display_name,email,password_hash,role) VALUES ('Compte fictif santé',?,?,?) RETURNING id",Long.class,email,encoder.encode(password),role);}
     @AfterEach void cleanup(){
-        if(a!=0)db.update("DELETE FROM public.coach_members WHERE member_id IN (?,?)",a,b);
+        if(a!=0)db.update("DELETE FROM public.coach_assignments WHERE member_id IN (?,?)",a,b);
         db.update("DELETE FROM public.adherents WHERE id IN (?,?,?,?)",a,b,c,d);
     }
     HealthSharingController.Choice yes(){return new HealthSharingController.Choice(c,true);}
@@ -101,11 +101,11 @@ class HealthSharingPostgresTest {
     }
     @Test void assignmentRoundTripAndUnlinkNeverRestorePermissions(){
         sharing.choose(ae,"measurement","heightCm",yes());sharing.choose(ae,"nutrition","calories",yes());
-        db.update("UPDATE public.coach_members SET coach_id=? WHERE member_id=?",d,a);expectStatus(()->sharing.read(ce,a),404);assertThat(sharing.read(de,a).measurements()).isEmpty();
+        db.update("UPDATE public.coach_assignments SET coach_id=? WHERE member_id=?",d,a);expectStatus(()->sharing.read(ce,a),404);assertThat(sharing.read(de,a).measurements()).isEmpty();
         expectStatus(()->sharing.choose(ae,"measurement","heightCm",yes()),409);
-        db.update("UPDATE public.coach_members SET coach_id=? WHERE member_id=?",c,a);assertThat(sharing.read(ce,a).measurements()).isEmpty();assertThat(sharing.read(ce,a).nutrition()).isEmpty();
-        sharing.choose(ae,"measurement","heightCm",yes());db.update("DELETE FROM public.coach_members WHERE member_id=?",a);assertThat(sharing.state(ae).coach()).isNull();
-        db.update("INSERT INTO public.coach_members(member_id,coach_id) VALUES (?,?)",a,c);assertThat(sharing.state(ae).measurements()).isEmpty();
+        db.update("UPDATE public.coach_assignments SET coach_id=? WHERE member_id=?",c,a);assertThat(sharing.read(ce,a).measurements()).isEmpty();assertThat(sharing.read(ce,a).nutrition()).isEmpty();
+        sharing.choose(ae,"measurement","heightCm",yes());db.update("DELETE FROM public.coach_assignments WHERE member_id=?",a);assertThat(sharing.state(ae).coach()).isNull();
+        db.update("INSERT INTO public.coach_assignments(member_id,coach_id) VALUES (?,?)",a,c);assertThat(sharing.state(ae).measurements()).isEmpty();
     }
     @Test void realSessionsCsrfAndCoachWritesDenied()throws Exception{
         var member=login(ae);var coach=login(ce);var otherCoach=login(de);var other=login(be);
@@ -126,7 +126,7 @@ class HealthSharingPostgresTest {
         var executor=Executors.newSingleThreadExecutor();
         try(var connection=db.getDataSource().getConnection()){
             connection.setAutoCommit(false);
-            try(var update=connection.prepareStatement("UPDATE public.coach_members SET coach_id=? WHERE member_id=?")){update.setLong(1,d);update.setLong(2,a);update.executeUpdate();}
+            try(var update=connection.prepareStatement("UPDATE public.coach_assignments SET coach_id=? WHERE member_id=?")){update.setLong(1,d);update.setLong(2,a);update.executeUpdate();}
             var started=new CountDownLatch(1);
             var future=executor.submit(()->{started.countDown();expectStatus(()->sharing.choose(ae,"measurement","heightCm",yes()),409);});
             assertThat(started.await(2,TimeUnit.SECONDS)).isTrue();
@@ -137,14 +137,14 @@ class HealthSharingPostgresTest {
     }
     @Test void missingActiveRevocationGuardFailsClosedAndStillAllowsPersonalRecordAndRevocation(){
         sharing.choose(ae,"measurement","heightCm",yes());
-        db.execute("ALTER TABLE public.coach_members DISABLE TRIGGER health_assignment_revocation");
+        db.execute("ALTER TABLE public.coach_assignments DISABLE TRIGGER health_assignment_revocation");
         try {
             assertThat(sharing.state(ae).available()).isFalse();
             expectStatus(()->sharing.choose(ae,"measurement","heightCm",yes()),503);
             expectStatus(()->sharing.read(ce,a),503);
             assertThat(medical.get(ae).heightCm()).isEqualByComparingTo("170");
             sharing.revoke(ae);
-        } finally { db.execute("ALTER TABLE public.coach_members ENABLE TRIGGER health_assignment_revocation"); }
+        } finally { db.execute("ALTER TABLE public.coach_assignments ENABLE TRIGGER health_assignment_revocation"); }
         assertThat(sharing.state(ae).measurements()).isEmpty();
     }
     @Test void revocationWaitsForInFlightReadAndNextReadIsPrivate()throws Exception{

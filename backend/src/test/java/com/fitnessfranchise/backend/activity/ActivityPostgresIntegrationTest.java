@@ -41,5 +41,14 @@ class ActivityPostgresIntegrationTest {
                 .hasFieldOrPropertyWithValue("durationMinutes", request.durationMinutes())
                 .hasFieldOrPropertyWithValue("distanceKm", request.distanceKm())
                 .hasFieldOrPropertyWithValue("date", request.date());
+
+        ActivityRequest nonDistanceRequest = new ActivityRequest("WEIGHT_TRAINING", 30, null,
+                LocalDateTime.parse("2026-10-12T14:30:00"));
+        Long nonDistanceId = repository.save(new Activity(nonDistanceRequest)).getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(repository.findById(nonDistanceId).orElseThrow())
+                .hasFieldOrPropertyWithValue("distanceKm", null);
     }
 }
