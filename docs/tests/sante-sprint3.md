@@ -1,6 +1,8 @@
+> Livraison actuelle : utiliser [le guide commun Sprint 3](../../database/MIGRATION_SPRINT3.md) et son SQL complet. Les constats datés ci-dessous décrivent les étapes historiques de validation.
+
 # Dossier santé — validation locale
 
-Implémentation dans « Mon profil » → « Espace santé », avec les vues « Mon dossier » et « Partage avec mon coach ». Toutes les informations restent privées. Aucun partage fictif n'est activé.
+Implémentation dans « Mon espace Santé », avec les vues « Mon dossier » et « Partage avec mon coach ». Les informations sont privées par défaut ; le partage réel sélectif est décrit dans [docs/sante](../sante/README.md).
 
 ## Installation sur la base locale choisie
 
@@ -18,7 +20,8 @@ Terminal backend (arrêter d'abord l'ancien serveur 8080 dans son terminal) :
 
 ```powershell
 cd backend
-$env:DB_PASSWORD = '<mot de passe local de fitness_app>'
+$secretSprint3 = Read-Host 'Mot de passe PostgreSQL local' -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secretSprint3).Password
 .\mvnw.cmd spring-boot:run
 # Alternative si Maven est installé dans le PATH (exécuter une seule commande) :
 # mvn spring-boot:run
@@ -76,15 +79,9 @@ Catégories : `INJURY`, `ALLERGY`, `LIMITATION`. Description non vide, 300 carac
 
 ## Partage : coordination nécessaire pour #43–#47
 
-L'inspection du code serveur et des migrations versionnées ne trouve ni entité coach, ni relation coach–adhérent, ni service permettant de vérifier un rattachement actif. Le champ `adherents.role` ne représente pas cette relation. Aucun accès à des tickets distants n'a été effectué ; le périmètre implémenté suit la demande fournie.
+L’intégration actuelle dispose de rôles MEMBER/COACH et de `coach_members`, fournis par le travail de l’équipe. Le partage individuel médical et nutritionnel, privé par défaut et révocable, est maintenant implémenté et testé sur la base isolée. Les modifications médicales révoquent les autorisations concernées ; le trigger approuvé uniquement sur la base isolée empêche leur réactivation après A → B → A.
 
-À convenir avec l'équipe backend et base de données avant de livrer le partage :
-
-- Identité authentifiée du coach et attribution contrôlée du rôle ; pas de rôle choisi librement à l'inscription.
-- Table de rattachement avec clés étrangères, unicité des liens actifs, statut actif/terminé et règles précises de création, de changement de coach et de rupture. Décider si plusieurs coachs peuvent être rattachés simultanément.
-- Service serveur qui vérifie le rôle et le lien actif à **chaque lecture**. Définir un endpoint de consultation coach en lecture seule.
-- Consentement par élément et par coach : taille, poids et chaque entrée de liste doivent pouvoir être partagés séparément. Absence de consentement = privé. Révocation effective dès la lecture suivante, sans copie de dossier ni accès conservé après rupture du lien. Définir si une modification conserve le consentement ; à valider explicitement.
-- Migration, DTO et tests conjoints avec adhérents A/B, coach C rattaché et coach D non rattaché : privé initial, partage sélectif, refus de D, révocation et rupture du lien. Ces tests de partage ne sont pas exécutables tant que ce modèle manque.
+Voir [la validation Santé actuelle](../sante/validation.md), [l’architecture](../sante/architecture-partage.md) et [la coordination avec Lamia](../sante/coordination-rattachement.md). Le montage du composant coach dans sa navigation et l’installation sur la base d’équipe restent à coordonner. Les résultats ci-dessous décrivent la version historique, pas les tests actuels.
 
 ## Vérifications exécutées
 

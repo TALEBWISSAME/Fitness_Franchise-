@@ -1,43 +1,22 @@
-# Livraison Sprint 3 — Nutrition, Santé et Badges
+# Livraison Sprint 3 — 9 décembre 2026
 
-Branche à publier après autorisation : `integration/meriem-sprint3-20261205`.
-La structure et le design actuels sont conservés. Aucun commit ni push effectué.
+Branche : `integration/meriem-sprint3-20261205` ; PR #88 vers main, sans fusion.
 
-## État validé
+## Installation
+Le [guide commun](../../database/MIGRATION_SPRINT3.md) et [le SQL transactionnel](../../database/migrations/sprint3_complete.sql) remplacent les anciennes listes manuelles. Les 24 migrations individuelles restent disponibles. Les scripts de `database/tests/` sont des fixtures réservées aux bases isolées ; ne pas les lancer sur une base d’équipe.
 
-Migration de la base habituelle exécutée par Meriem dans pgAdmin. Contrôle après migration : 23 tables publiques et 56 aliments. Backend démarré avec le rôle applicatif `fitness_app`. Contrôles rapides réussis : dossier médical et consentements, Nutrition (30 recettes, objectifs, favoris, journal), trois trophées avec suivi réel activé, contexte et programmes Coaching. Ces contrôles ne constituent pas une nouvelle campagne complète de tests.
+## Fonctionnalités livrées
+- Santé indépendante : mesures, IMC, dossier multi-entrées et historique, partage individuel privé par défaut, lecture seule coach, révocation au changement de coach.
+- Nutrition : 30 recettes publiques et photos locales, catalogue PostgreSQL 56 aliments sourcés, recherche/filtres, favoris, recettes et photos privées, journal par date, totaux consommés, objectifs facultatifs et graphique sur sept jours.
+- Badges : confirmation serveur des séances canoniques, protection contre les doublons, conservation des trophées historiques, progression dans le profil et célébration existante.
+- Historique : 30 jours Europe/Paris, journées regroupées, filtres, cartes Santé/Nutrition/Badges.
+- Navigation : menu du profil par rôle, header sombre escamotable sans bande beige ; pages Santé et profil accessibles directement après F5.
 
-## Installation pour l’équipe
+## Validation
+- SQL complet : socle Sprint 1/2 avec ancien repas fictif, 24 tables et 56 aliments après migration ; données antérieures conservées ; réexécution identique ; rollback sur erreur volontaire vérifié sur une seconde base isolée.
+- Frontend : 74 tests réussis, aucun échec ni test ignoré ; lint et build production réussis. Vite signale seulement un bundle principal dépassant 500 Ko, sans échec de compilation.
+- Backend : 187 tests recensés, 176 réussis, 0 échec, 0 erreur, 11 ignorés. Les suites PostgreSQL Santé/Nutrition/Badges/Historique sont activées sur health_test:55433. Les 11 ignorés concernent les environnements spécifiques Auth (8), Activités (1) et Coaching (2), non configurés pour cette exécution.
+- Les vérifications navigateur ciblées couvrent les rôles, routes, F5, responsive jusqu’à 320 px, filtres, formulaires, partage et célébration sur réponses de test isolées. Les 9 séances et 2 trophées de la démonstration restent inchangés, le dixième verrouillé.
 
-Configurer PostgreSQL localement et transmettre son mot de passe au backend par `DB_PASSWORD`, sans fichier versionné contenant de secret. Depuis `backend`, lancer `.\mvnw.cmd spring-boot:run`, ou `mvn spring-boot:run` lorsque Maven est dans le PATH. Depuis `frontend`, lancer `npm.cmd ci` puis `npm.cmd run dev`. Backend 8080, frontend `http://localhost:5173/`. Activer `FITNESS_BADGES_COMPLETED_SESSIONS_ENABLED=true` uniquement après installation et validation du schéma des séances. Chaque membre utilise ses propres comptes ; aucun identifiant de connexion n’est livré.
-
-## Migrations
-
-Ne pas rejouer le schéma initial sur une base existante. Les dépendances complètes sont décrites dans `docs/badges/migrations-sprint3.md`. Les dix scripts effectivement nécessaires et appliqués sur la base de Meriem étaient, dans l’ordre :
-
-1. `database/migrations/sprint3_training.sql`
-2. `database/migrations/seed_food_catalog_recipes.sql`
-3. `database/migrations/seed_food_catalog_ciqual.sql`
-4. `database/migrations/seed_food_catalog_drinks_snacks.sql`
-5. `database/migrations/extend_personal_recipe_metadata.sql`
-6. `database/migrations/add_nutrition_favorites.sql`
-7. `database/migrations/add_nutrition_goals.sql`
-8. `database/migrations/add_health_sharing.sql`
-9. `database/migrations/enable_health_assignment_revocation.sql`
-10. `database/migrations/add_badge_sessions.sql`
-
-Ces scripts ne sont pas un remplacement des migrations antérieures : contrôler les prérequis sur chaque autre base. Les scripts de vérification et de démonstration restent dans `database/tests/`, séparés des migrations.
-
-## Commits proposés
-
-1. `feat(nutrition): finaliser journal, recettes, catalogue, favoris et objectifs`
-2. `feat(sante): partager les données autorisées dans l’espace coach`
-3. `feat(badges): attribuer les trophées aux séances confirmées`
-4. `style(profil): harmoniser les modules avec l’accueil`
-5. `docs(sprint3): préparer migrations et livraison`
-
-Les blocs de `TrainingWorkspace.jsx` sont à répartir entre Santé et Badges ; `TrainingService.java` et `ActivitiesPage.jsx` concernent le raccordement des séances. Ne pas indexer globalement ces fichiers partagés sans relire leurs blocs. Les ressources et composants de présentation communs aux trois modules peuvent être réunis dans le quatrième commit pour éviter leur duplication.
-
-## Publication
-
-La liste explicite des changements candidats est `docs/pr/livraison-sprint3-fichiers.txt`. Elle complète les fichiers déjà présents dans les commits de la branche, notamment les migrations antérieures et les contributions de Lamia et Wissame. Les guides locaux, identifiants, archives, dumps, logs, bases et captures temporaires ne sont pas à publier. Préparer l’index par chemins et blocs, contrôler le diff indexé, puis demander l’autorisation avant commit/push. Publier cette branche et ouvrir une PR vers `main`, sans fusion ni push forcé.
+## Confidentialité
+Aucun dump, secret, mot de passe, compte de démonstration privé ou fichier temporaire n’est livré. Les secrets passent par les variables d’environnement locales. Aucun schéma de base habituelle n’a été modifié pendant cette publication. L’administration reste la contribution de l’équipe, sans ajout de fonctionnalité dans cette livraison.

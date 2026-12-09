@@ -1,180 +1,46 @@
-# Selection explicite candidate a la publication (non indexee)
-# Les fichiers deja commits restent inclus dans la branche.
-
-backend/src/main/java/com/fitnessfranchise/backend/badges/BadgeController.java
-backend/src/main/java/com/fitnessfranchise/backend/badges/BadgeService.java
-backend/src/main/java/com/fitnessfranchise/backend/badges/CompletedSessionCounter.java
-backend/src/main/java/com/fitnessfranchise/backend/badges/WorkoutSessionController.java
-backend/src/main/java/com/fitnessfranchise/backend/badges/WorkoutSessionService.java
-backend/src/main/java/com/fitnessfranchise/backend/health/HealthCoachController.java
-backend/src/main/java/com/fitnessfranchise/backend/health/HealthSharingController.java
-backend/src/main/java/com/fitnessfranchise/backend/health/HealthSharingService.java
-backend/src/main/java/com/fitnessfranchise/backend/health/MedicalRecordService.java
-backend/src/main/java/com/fitnessfranchise/backend/nutrition/MealService.java
-backend/src/main/java/com/fitnessfranchise/backend/nutrition/NutritionController.java
-backend/src/main/java/com/fitnessfranchise/backend/nutrition/NutritionService.java
-backend/src/main/java/com/fitnessfranchise/backend/nutrition/PersonalRecipeController.java
-backend/src/main/java/com/fitnessfranchise/backend/nutrition/PersonalRecipeService.java
-backend/src/main/java/com/fitnessfranchise/backend/training/TrainingService.java
-backend/src/test/java/com/fitnessfranchise/backend/badges/BadgePostgresTest.java
-backend/src/test/java/com/fitnessfranchise/backend/health/HealthSharingPostgresTest.java
-backend/src/test/java/com/fitnessfranchise/backend/nutrition/NutritionApiTest.java
-backend/src/test/java/com/fitnessfranchise/backend/nutrition/NutritionPostgresTest.java
-backend/src/test/java/com/fitnessfranchise/backend/nutrition/NutritionRolePostgresTest.java
-database/migrations/add_badge_sessions.sql
-database/migrations/add_health_sharing.sql
-database/migrations/add_nutrition_favorites.sql
-database/migrations/add_nutrition_goals.sql
-database/migrations/enable_health_assignment_revocation.sql
-database/migrations/extend_personal_recipe_metadata.sql
-database/migrations/seed_food_catalog_ciqual.sql
-database/migrations/seed_food_catalog_drinks_snacks.sql
-database/migrations/seed_food_catalog_recipes.sql
-database/tests/verify_ciqual_fromage.py
-database/tests/verify_usda_catalog.py
-docs/badges/README.md
-docs/badges/architecture.md
-docs/badges/fichiers-modifies.txt
-docs/badges/integration-seances.md
+backend/src/main/java/com/fitnessfranchise/backend/history/MemberHistoryController.java
+backend/src/test/java/com/fitnessfranchise/backend/history/MemberHistoryPostgresTest.java
+database/MIGRATION_SPRINT3.md
+database/migrations/add_health_history.sql
+database/migrations/sprint3_complete.sql
+docs/badges/demarrage-windows.md
 docs/badges/migrations-sprint3.md
-docs/badges/refonte-premium.md
-docs/badges/regles-metier.md
-docs/badges/securite.md
-docs/badges/validation.md
-docs/nutrition/README.md
-docs/nutrition/categories.md
-docs/nutrition/coherence-visuelle.md
-docs/nutrition/fichiers-categories.txt
-docs/nutrition/fichiers-coherence.txt
-docs/nutrition/fichiers-modifies.txt
-docs/nutrition/fichiers-refonte.txt
-docs/nutrition/inventaire-boissons-snacks.json
-docs/nutrition/inventaire-boissons-snacks.md
-docs/nutrition/inventaire-recettes.json
-docs/nutrition/inventaire-recettes.md
-docs/nutrition/photos-30.json
-docs/nutrition/photos-30.md
-docs/nutrition/refonte-premium.md
-docs/nutrition/sources-aliments.md
-docs/nutrition/sources-ciqual.md
-docs/nutrition/validation.md
+docs/nutrition/demarrage-windows.md
+docs/pr/integration-finale-20261208.md
+docs/pr/integration-finale-fichiers.txt
 docs/pr/livraison-sprint3-fichiers.txt
 docs/pr/livraison-sprint3.md
-docs/sante/README.md
-docs/sante/architecture-partage.md
-docs/sante/coordination-rattachement.md
-docs/sante/fichiers-modifies.txt
-docs/sante/refonte-premium.md
-docs/sante/securite.md
-docs/sante/validation.md
-docs/tests/badges-vitrine.md
-frontend/health-coach-preview.html
-frontend/public/images/recipes/barre-avoine.webp
-frontend/public/images/recipes/bol-avoine.webp
-frontend/public/images/recipes/cafe-glace.webp
-frontend/public/images/recipes/eau-citron-concombre.webp
-frontend/public/images/recipes/energy-balls.webp
-frontend/public/images/recipes/fromage-blanc-fruits.webp
-frontend/public/images/recipes/oeufs-avocat.webp
-frontend/public/images/recipes/omelette-tomate.webp
-frontend/public/images/recipes/omelette.webp
-frontend/public/images/recipes/pancakes-avoine.webp
-frontend/public/images/recipes/pates-courgette.webp
-frontend/public/images/recipes/pates-tomate.webp
-frontend/public/images/recipes/pois-chiches-courgette.webp
-frontend/public/images/recipes/porridge.webp
-frontend/public/images/recipes/poulet-pates.webp
-frontend/public/images/recipes/poulet-riz-courgette.webp
-frontend/public/images/recipes/poulet-tomate.webp
-frontend/public/images/recipes/riz-courgette.webp
-frontend/public/images/recipes/salade-quinoa.webp
-frontend/public/images/recipes/salade-riz.webp
-frontend/public/images/recipes/salade.webp
-frontend/public/images/recipes/saumon-legumes.webp
-frontend/public/images/recipes/smoothie-banane.webp
-frontend/public/images/recipes/smoothie-bowl.webp
-frontend/public/images/recipes/smoothie-fraise.webp
-frontend/public/images/recipes/soupe-lentilles.webp
-frontend/public/images/recipes/tartines-avocat.webp
-frontend/public/images/recipes/tartines-banane.webp
-frontend/public/images/recipes/wrap-poulet.webp
-frontend/public/images/recipes/yaourt-granola.webp
-frontend/src/components/BadgeCelebration.jsx
-frontend/src/components/BadgeSessionControls.jsx
+docs/sante/demarrage-windows.md
+docs/sante/historique-30-jours.md
+docs/tests/sante-sprint3.md
+docs/tests/sprint3-meriem-validation.md
+frontend/public/images/nutrition/breakfast-banner.webp
+frontend/public/images/nutrition/dinner-banner.webp
+frontend/public/images/nutrition/lunch-banner.webp
+frontend/public/images/nutrition/snack-banner.webp
+frontend/src/App.jsx
+frontend/src/components/ApplicationNavigation.css
+frontend/src/components/ApplicationNavigation.jsx
 frontend/src/components/BadgeShowcase.jsx
-frontend/src/components/BadgesPreview.dev.jsx
-frontend/src/components/CoachHealthView.jsx
-frontend/src/components/HealthItemForm.jsx
+frontend/src/components/HealthCompact.css
 frontend/src/components/HealthOverview.jsx
-frontend/src/components/HealthPremium.css
-frontend/src/components/HealthRecord.css
 frontend/src/components/HealthRecord.jsx
 frontend/src/components/HealthSharingPanel.jsx
-frontend/src/components/MealFoods.jsx
-frontend/src/components/NutritionInsights.css
+frontend/src/components/NavigationPreview.css
+frontend/src/components/NavigationPreview.dev.jsx
+frontend/src/components/NutritionEvolution.css
 frontend/src/components/NutritionInsights.jsx
-frontend/src/components/NutritionPremium.css
-frontend/src/components/NutritionVisuals.jsx
-frontend/src/components/PersonalRecipes.css
-frontend/src/components/PersonalRecipes.jsx
-frontend/src/components/RecipeDetails.jsx
-frontend/src/components/RecipeFilters.css
-frontend/src/components/RecipeFinder.jsx
-frontend/src/components/RecipeLibrary.css
-frontend/src/components/RecipePhoto.jsx
-frontend/src/components/RecipePhotoPicker.jsx
-frontend/src/components/SportBadges.css
+frontend/src/components/NutritionJournal.css
+frontend/src/components/NutritionTabs.css
 frontend/src/components/SportBadges.jsx
-frontend/src/components/TrophyMedal.jsx
-frontend/src/components/training/TrainingWorkspace.jsx
-frontend/src/dev/health-coach-preview.jsx
-frontend/src/dev/recipes.js
-frontend/src/dev/recipes.test.js
-frontend/src/hooks/useBadgeCelebration.js
-frontend/src/hooks/useNutritionFavorites.js
-frontend/src/hooks/useNutritionMotion.js
-frontend/src/hooks/useProfileMotion.js
-frontend/src/pages/ActivitiesPage.jsx
-frontend/src/pages/NutritionPage.css
+frontend/src/components/SportProfileProgress.css
+frontend/src/components/TopNavigation.jsx
+frontend/src/pages/MemberHistory.css
+frontend/src/pages/MemberHistory.jsx
+frontend/src/pages/MemberModulePage.css
+frontend/src/pages/MemberModulePage.jsx
 frontend/src/pages/NutritionPage.jsx
 frontend/src/pages/ProfilePage.jsx
 frontend/src/pages/ProfileRestoredTheme.css
-frontend/src/utils/badgeTrophies.test.js
-frontend/src/utils/drinksSnacks.test.js
-frontend/src/utils/mealCategories.test.js
-frontend/src/utils/mealNutrition.js
-frontend/src/utils/nutritionInsights.js
-frontend/src/utils/nutritionInsights.test.js
-frontend/src/utils/nutritionPresentation.js
-frontend/src/utils/nutritionPresentation.test.js
-frontend/src/utils/personalRecipes.js
-frontend/src/utils/personalRecipes.test.js
-frontend/src/utils/publicRecipes.js
-frontend/src/utils/publicRecipes.test.js
-
-# Hors selection :
-# docs/tests/sante-sprint3.md — Documentation locale avec identifiants de test a conserver hors selection
-# docs/tests/sprint3-meriem-validation.md — Documentation locale avec identifiants de test a conserver hors selection
-# docs/badges/demarrage-windows.md — Guide local contenant chemins et comptes de test
-# docs/badges/maquettes/01-mes-recompenses.png — Reference graphique facultative hors livraison applicative
-# docs/badges/maquettes/02-ma-collection.png — Reference graphique facultative hors livraison applicative
-# docs/badges/maquettes/03-deblocage-desktop.png — Reference graphique facultative hors livraison applicative
-# docs/badges/maquettes/04-deblocage-mobile.png — Reference graphique facultative hors livraison applicative
-# docs/nutrition/demarrage-windows.md — Guide local contenant chemins et comptes de test
-# docs/pr/integration-finale-20261208.md — Rapport local historique, remplace par la note de livraison
-# docs/pr/integration-finale-fichiers.txt — Rapport local historique, remplace par la note de livraison
-# docs/sante/demarrage-windows.md — Guide local contenant chemins et comptes de test
-# docs/sante/maquettes/01-espace-sante.png — Reference graphique facultative hors livraison applicative
-# docs/sante/maquettes/02-dossier-medical.png — Reference graphique facultative hors livraison applicative
-# docs/sante/maquettes/03-dossier-medical-detail.png — Reference graphique facultative hors livraison applicative
-# docs/sante/maquettes/04-confidentialite-partage.png — Reference graphique facultative hors livraison applicative
-# docs/sante/maquettes/05-mobile.png — Reference graphique facultative hors livraison applicative
-# maquettes/01-mon-journal.webp — Reference graphique facultative hors livraison applicative
-# maquettes/02-journal-vide.webp — Reference graphique facultative hors livraison applicative
-# maquettes/03-bibliotheque.png — Reference graphique facultative hors livraison applicative
-# maquettes/04-fiche-recette.png — Reference graphique facultative hors livraison applicative
-# maquettes/05-recettes-personnelles.png — Reference graphique facultative hors livraison applicative
-# maquettes/06-mon-evolution.png — Reference graphique facultative hors livraison applicative
-# maquettes/07-ajout-repas.png — Reference graphique facultative hors livraison applicative
-# maquettes/08-objectifs.png — Reference graphique facultative hors livraison applicative
-# maquettes/09-mobile.png — Reference graphique facultative hors livraison applicative
+frontend/src/utils/nutritionHistoryVisuals.js
+frontend/src/utils/nutritionHistoryVisuals.test.js
