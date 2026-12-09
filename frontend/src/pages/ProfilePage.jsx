@@ -2,10 +2,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../authContext.js'
 import BrandMark from '../components/BrandMark.jsx'
 import './ProfilePage.css'
-import HealthRecord from '../components/HealthRecord.jsx'
+import MemberHistory from './MemberHistory.jsx'
 import SportBadges from '../components/SportBadges.jsx'
 import useProfileMotion from '../hooks/useProfileMotion.js'
 import './ProfileRestoredTheme.css'
+import '../components/SportProfileProgress.css'
 
 const ProfilePreview = import.meta.env.DEV
   ? lazy(() => import('../components/ProfilePreview.dev.jsx'))
@@ -23,7 +24,7 @@ const NAV_ITEMS = [
   ['equipment', 'Catalogue', 'M4 7h16M4 12h16M4 17h16'],
   ['profile', 'Mon profil', 'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
   ['nutrition', 'Ma nutrition', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
-  ['wellness', 'Santé, nutrition et badges', 'M3 12h4l2-6 4 12 2-6h6'],
+  ['wellness', 'Historique santé, nutrition et badges', 'M3 12h4l2-6 4 12 2-6h6'],
   ['training', 'Programmes et coaching', 'M4 5h16v16H4zM8 3v4M16 3v4M4 11h16'],
 ]
 
@@ -132,7 +133,7 @@ function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, o
   )
 }
 
-function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageError }) {
+function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageError, children }) {
   const { updateProfile } = useAuth()
   const [values, setValues] = useState(() => profileValues(user))
   const [fieldErrors, setFieldErrors] = useState({})
@@ -363,6 +364,7 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
           </div>
         </div>
       </form>
+      {children}
     </div>
   )
 }
@@ -370,7 +372,6 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
 export default function ProfilePage({ onNavigate, user = null, loading = false, error = '', activePage = 'profile', children }) {
   const profileSurface = useRef(null)
   useProfileMotion(profileSurface)
-  const [profileSection, setProfileSection] = useState('health')
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 641px)').matches)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -429,6 +430,21 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
     }
   }
 
+  useEffect(()=>{
+    if(activePage!=='profile' || !user)return
+    const root=profileSurface.current
+    const observer=new MutationObserver(revealProgress)
+    function revealProgress(){
+      if(!['#badges','#profil-badges'].includes(window.location.hash)){observer.disconnect();return}
+      const target=root?.querySelector('#profil-badges')
+      if(target){observer.disconnect();target.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});target.focus({preventScroll:true})}
+      else if(root)observer.observe(root,{childList:true,subtree:true})
+    }
+    revealProgress()
+    window.addEventListener('hashchange',revealProgress)
+    return()=>{observer.disconnect();window.removeEventListener('hashchange',revealProgress)}
+  },[activePage,user])
+
   const signedOut = (
     <div className="profile-signed-out">
       <div className="profile-signed-out-mark" aria-hidden="true">FF</div>
@@ -476,7 +492,7 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
             }
             <div className="profile-page-heading">
               <p className="profile-eyebrow">Espace adhérent</p>
-              <h1 id="profile-title">{activePage === 'wellness' ? 'Ma santé, ma nutrition et mes badges' : activePage === 'nutrition' ? <>Ma <span>nutrition.</span></> : <>Mon <span>profil.</span></>}</h1>
+              <h1 id="profile-title">{activePage === 'wellness' ? 'Historique santé, nutrition et badges' : activePage === 'nutrition' ? <>Ma <span>nutrition.</span></> : activePage === 'health' ? 'Mon espace santé' : <>Mon <span>profil.</span></>}</h1>
               {activePage === 'profile' && <p>Gérez les informations associées à votre espace Fitness Franchise.</p>}
             </div>
           </header>
@@ -485,21 +501,12 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
           ) : error ? (
             <p className="profile-message profile-message-error" role="alert">{error}</p>
           ) : user && activePage === 'wellness' ? (
-            <div className="wellness-grid">
-              <div className="wellness-health"><HealthRecord key={user.id} /></div>
-              {children}
-              <div className="wellness-badges"><SportBadges key={user.id} /></div>
-            </div>
-          ) : user && activePage === 'nutrition' ? children : user ? (
+            <MemberHistory onNavigate={onNavigate} />
+          ) : user && ['nutrition','health'].includes(activePage) ? children : user ? (
             <>
               <ProfileForm user={user} photo={profilePhoto} onSavePhoto={saveProfilePhoto}
-                onDeletePhoto={deleteProfilePhoto} photoStorageError={storedPhoto.error} />
-              <nav className="profile-section-switch" aria-label="Rubriques du profil">
-                <button type="button" className="profile-cancel-button" aria-pressed={profileSection === 'health'} onClick={() => setProfileSection('health')}>Espace santé</button>
-                <button type="button" className="profile-cancel-button" aria-pressed={profileSection === 'badges'} onClick={() => setProfileSection('badges')}>Mes badges</button>
-              </nav>
-              <div hidden={profileSection !== 'health'}><HealthRecord key={user.id} /></div>
-              {profileSection === 'badges' && <SportBadges key={user.id} />}
+                onDeletePhoto={deleteProfilePhoto} photoStorageError={storedPhoto.error}><SportBadges progressCard key={user.id} /></ProfileForm>
+
             </>
           ) : import.meta.env.DEV && activePage === 'profile' ? (
             <Suspense fallback={signedOut}>

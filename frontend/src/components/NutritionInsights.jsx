@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { getApi, writeApi } from '../api.js'
 import { NUTRIENTS } from '../utils/mealNutrition.js'
 import { goalsPayload, historyGeometry, validateNutritionGoals } from '../utils/nutritionInsights.js'
 import './NutritionInsights.css'
+import './NutritionEvolution.css'
+import { sparklineSegments } from '../utils/nutritionHistoryVisuals.js'
 import { MacroDistribution, NutritionIcon } from './NutritionVisuals.jsx'
 
 const format = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
@@ -78,6 +80,8 @@ export function NutritionGoals({ totals, onValues }) {
 }
 
 export function NutritionHistory({ date, reload, goals }) {
+  const chartId = useId()
+  const [activeDay, setActiveDay] = useState(null)
   const [result, setResult] = useState({ data: null, error: '', key: null })
   const [nutrient, setNutrient] = useState('calories')
   const [retry, setRetry] = useState(0)
@@ -91,19 +95,41 @@ export function NutritionHistory({ date, reload, goals }) {
   const [, label, unit] = NUTRIENTS.find(([key]) => key === nutrient)
   const loading = result.key !== requestKey
   const data = loading ? null : result.data, days = data ? historyGeometry(data.days, nutrient) : []
-  return <section className="nutrition-history" aria-labelledby="nutrition-history-title" aria-busy={loading}>
-    <header className="nutrition-heading"><div><h3 id="nutrition-history-title">Mon évolution nutritionnelle</h3><p className="nutrition-empty">Les sept jours se terminant à la date sélectionnée.</p></div><label className="profile-field" htmlFor="history-nutrient">Indicateur<span className="profile-input-wrap"><select id="history-nutrient" value={nutrient} onChange={event => setNutrient(event.target.value)}>{NUTRIENTS.map(([key, title]) => <option key={key} value={key}>{title}</option>)}</select></span></label></header>
+  const selectedDay = data?.days.find(day => day.date === activeDay)
+  const dayValue = day => day.mealCount === 0 ? 'Aucun repas enregistré' : day.totals[nutrient].value == null ? 'Non renseigné' : `${format.format(day.totals[nutrient].value)} ${unit}${day.totals[nutrient].partial ? ' · Total partiel' : ''}`
+  const maximum = Math.max(1,...days.map(day => day.totals[nutrient].value ?? 0))
+  return <section className="nutrition-history nutrition-evolution" aria-labelledby="nutrition-history-title" aria-busy={loading}>
+    <header className="evolution-period"><div><p className="nutrition-kicker">VOTRE SUIVI SUR SEPT JOURS</p><h3 id="nutrition-history-title">Mon évolution nutritionnelle</h3><p className="nutrition-empty">{data ? <>Du <time dateTime={data.start}>{shortDate(data.start)}</time> au <time dateTime={data.end}>{shortDate(data.end)}</time> inclus</> : 'Les sept jours se terminant à la date sélectionnée.'}</p></div><span className="evolution-period-label">Apports consommés · Heure de Paris</span></header>
     {loading && <p className="nutrition-state" role="status">Chargement de votre évolution…</p>}
     {!loading && result.error && <div className="nutrition-state"><p className="profile-message profile-message-error" role="alert">{result.error}</p><button className="profile-cancel-button" type="button" onClick={() => setRetry(value => value + 1)}>Réessayer l’historique</button></div>}
     {data && <>
       {!data.daysWithMeals && <p className="nutrition-state">Aucun repas enregistré sur cette période.</p>}
-      <div className="nutrition-history-layout"><div className="nutrition-history-plot"><svg className="nutrition-history-chart" viewBox="0 0 480 190" role="img" aria-labelledby="nutrition-chart-title nutrition-chart-desc"><title id="nutrition-chart-title">{label} du {shortDate(data.start)} au {shortDate(data.end)}</title><desc id="nutrition-chart-desc">Valeurs consommées en {unit}. Le tableau suivant donne les valeurs exactes. Un tiret indique une valeur inconnue ou un jour sans repas.</desc><line x1="20" x2="465" y1="145" y2="145" />{days.map(day => <g key={day.date}>
-        {day.height == null ? <text x={day.x + 16} y="136" textAnchor="middle">—</text> : <rect x={day.x} y={145 - Math.max(day.height, 2)} width="30" height={Math.max(day.height, 2)} rx="4" data-partial={day.totals[nutrient].partial}><title>{shortDate(day.date)} : {format.format(day.totals[nutrient].value)} {unit}{day.totals[nutrient].partial ? ', total partiel' : ''}</title></rect>}
-        <text x={day.x + 15} y="170" textAnchor="middle">{shortDate(day.date)}</text></g>)}</svg>
-      <p className="nutrition-history-average">Moyenne des jours renseignés : <strong>{data.average[nutrient].value == null ? 'Non renseignée' : `${format.format(data.average[nutrient].value)} ${unit}`}</strong>{data.average[nutrient].partial && ' · Partielle'}</p>
-      <p className="nutrition-empty">Calculée sur {data.averageSampleDays[nutrient]} jour(s) avec une valeur connue ; les jours sans repas ne sont pas assimilés à zéro.</p>
-      </div><aside className="nutrition-history-summary"><h4>Moyennes renseignées</h4>{NUTRIENTS.map(([key, title, metricUnit]) => <div key={key} data-nutrient={key}><NutritionIcon name={key} /><span>{title}</span><strong>{data.average[key].value == null ? 'Non renseignée' : `${format.format(data.average[key].value)} ${metricUnit}`}</strong>{data.average[key].partial && <small>Moyenne partielle</small>}{goals?.[key] != null && <small>Repère choisi : {format.format(goals[key])} {metricUnit} / jour{data.average[key].value != null && <progress max={Number(goals[key])} value={Math.min(goals[key], data.average[key].value)} aria-label={`${title} : moyenne par rapport à votre repère`} />}</small>}</div>)}</aside></div><MacroDistribution values={Object.fromEntries(NUTRIENTS.map(([key]) => [key, data.average[key].partial ? null : data.average[key].value]))} title="Répartition énergétique des moyennes renseignées" />
-      <table className="nutrition-history-table"><caption>{label} consommés — détail des sept jours</caption><thead><tr><th scope="col">Date</th><th scope="col">Repas</th><th scope="col">{label}</th></tr></thead><tbody>{days.map(day => <tr key={day.date}><th scope="row">{shortDate(day.date)}</th><td>{day.mealCount}</td><td>{day.mealCount === 0 ? 'Aucun repas' : day.totals[nutrient].value == null ? 'Non renseigné' : `${format.format(day.totals[nutrient].value)} ${unit}${day.totals[nutrient].partial ? ' · Partiel' : ''}`}</td></tr>)}</tbody></table>
+      <div className="nutrition-history-summary evolution-summary" aria-label="Moyennes nutritionnelles des jours renseignés">{NUTRIENTS.map(([key,title,metricUnit]) => <article key={key} data-nutrient={key}>
+        <header><span className="evolution-metric-icon"><NutritionIcon name={key} /></span><span>{title}</span></header>
+        <div className="evolution-average"><strong>{data.average[key].value == null ? '—' : format.format(data.average[key].value)}</strong><span>{metricUnit} / jour renseigné</span></div>
+        {data.average[key].value == null && <small>Non renseignée</small>}
+        <svg className="evolution-sparkline" viewBox="0 0 180 44" aria-hidden="true">{sparklineSegments(data.days,key).map((segment,index)=><g key={index}>{segment.length > 1 && <polyline points={segment.map(p=>`${p.x},${p.y}`).join(' ')} />}{segment.map(point=><circle key={point.x} cx={point.x} cy={point.y} r="2.5" />)}</g>)}</svg>
+        <footer><span>{data.averageSampleDays[key]} jour(s) renseigné(s){data.average[key].partial ? ' · Partiel' : ''}</span><small>{goals?.[key] != null ? `Objectif : ${format.format(goals[key])} ${metricUnit} / jour` : 'Aucun objectif défini'}</small>{goals?.[key] != null && data.average[key].value != null && <progress max={Number(goals[key])} value={Math.min(goals[key],data.average[key].value)} aria-label={`${title} : moyenne par rapport à votre repère`} />}</footer>
+      </article>)}</div>
+      <div className="evolution-analysis">
+        <section className="nutrition-history-plot evolution-plot" data-nutrient={nutrient} aria-label="Graphique sur sept jours">
+          <header className="evolution-chart-heading"><div><h4>Évolution sur sept jours</h4><p className="nutrition-empty">{label} consommés · {unit}</p></div><label className="profile-field" htmlFor="history-nutrient">Indicateur<span className="profile-input-wrap"><select id="history-nutrient" value={nutrient} onChange={event => { setNutrient(event.target.value); setActiveDay(null) }}>{NUTRIENTS.map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></span></label></header>
+          <svg key={nutrient} className="nutrition-history-chart" viewBox="0 0 520 210" role="group" aria-labelledby={`${chartId}-title ${chartId}-desc`}>
+            <title id={`${chartId}-title`}>{label} du {shortDate(data.start)} au {shortDate(data.end)}</title><desc id={`${chartId}-desc`}>Valeurs consommées en {unit}. Survolez une barre ou utilisez Tabulation pour sa valeur exacte. Un tiret indique un jour sans données. Un petit repère représente un vrai zéro. Le tableau donne toutes les valeurs.</desc>
+            <defs><linearGradient id={`${chartId}-bar`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--evolution-color)" /><stop offset="100%" stopColor="var(--evolution-color)" stopOpacity=".42" /></linearGradient></defs>
+            {[0,.5,1].map(fraction=><g key={fraction} className="evolution-grid"><line x1="52" x2="510" y1={160-fraction*120} y2={160-fraction*120} /><text x="44" y={164-fraction*120} textAnchor="end">{format.format(maximum*fraction)}</text></g>)}
+            {days.map(day=><g key={day.date} className="evolution-chart-day" tabIndex={0} role="img" aria-label={`${shortDate(day.date)} : ${dayValue(day)}`} onFocus={()=>setActiveDay(day.date)} onMouseEnter={()=>setActiveDay(day.date)} onBlur={()=>setActiveDay(null)} onMouseLeave={()=>setActiveDay(null)}>
+              <title>{shortDate(day.date)} : {dayValue(day)}</title><rect className="evolution-bar-hit" x={day.x+12} y="24" width="44" height="142" />
+              {day.mealCount === 0 || day.height == null ? <text x={day.x+34} y="151" textAnchor="middle">—</text> : <rect className="evolution-bar" x={day.x+20} y={160-Math.max(day.height,2)} width="28" height={Math.max(day.height,2)} rx="5" style={{ '--evolution-bar-fill': `url(#${chartId}-bar)` }} data-zero={day.totals[nutrient].value === 0} data-partial={day.totals[nutrient].partial} />}
+              <text x={day.x+34} y="188" textAnchor="middle">{shortDate(day.date)}</text>
+            </g>)}
+          </svg>
+          <p className="evolution-chart-tooltip" role="status" aria-live="polite">{selectedDay ? <><strong>{shortDate(selectedDay.date)}</strong><span>{dayValue(selectedDay)}</span></> : 'Survolez une journée ou utilisez la touche Tabulation.'}</p>
+          <p className="nutrition-empty">Moyenne calculée sur {data.averageSampleDays[nutrient]} jour(s) renseigné(s). Les jours sans repas ne sont pas assimilés à zéro.</p>
+        </section>
+        <MacroDistribution values={Object.fromEntries(NUTRIENTS.map(([key]) => [key, data.average[key].partial ? null : data.average[key].value]))} title="Répartition énergétique des moyennes renseignées" />
+      </div>
+      <section className="evolution-detail"><h4>Détail des sept jours</h4><div className="evolution-table-wrap"><table className="nutrition-history-table"><caption>{label} consommés · valeurs réelles en {unit}</caption><thead><tr><th scope="col">Date</th><th scope="col">Repas</th><th scope="col">{label} ({unit})</th></tr></thead><tbody>{days.map(day=><tr key={day.date}><th scope="row"><time dateTime={day.date}>{shortDate(day.date)}</time></th><td>{day.mealCount}</td><td>{day.mealCount === 0 ? 'Aucun repas' : day.totals[nutrient].value == null ? 'Non renseigné' : `${format.format(day.totals[nutrient].value)} ${unit}${day.totals[nutrient].partial ? ' · Partiel' : ''}`}</td></tr>)}</tbody></table></div></section>
     </>}
   </section>
 }

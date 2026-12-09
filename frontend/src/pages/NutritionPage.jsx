@@ -7,12 +7,21 @@ import { useEffect, useRef, useState } from 'react'
 import { getApi, writeApi, apiResourceUrl } from '../api.js'
 import { MEAL_TYPES, parisToday, validMealDate, validateMeal, adjacentMealDate } from '../utils/nutrition.js'
 import './NutritionPage.css'
+import '../components/NutritionTabs.css'
 import RecipeFinder from '../components/RecipeFinder.jsx'
 import MealFoods, { NutritionValues } from '../components/MealFoods.jsx'
 import { NutritionGoals, NutritionHistory } from '../components/NutritionInsights.jsx'
 import { dayTotals, nutritionTotals, validateFoods, mealPayload, catalogFood, consumedTotals, mealsWithoutNutrition } from '../utils/mealNutrition.js'
 
 import '../components/NutritionPremium.css'
+import '../components/NutritionJournal.css'
+
+const MEAL_AMBIENCES = {
+  BREAKFAST: ['breakfast', 'M3 17h18M5 13a7 7 0 0 1 14 0M12 2v3M3 7l2 2m14 0 2-2M6 21h12'],
+  LUNCH: ['lunch', 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+  DINNER: ['dinner', 'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z'],
+  SNACK: ['snack', 'M13 2 4 14h7l-1 8 10-13h-7Z'],
+}
 
 const NUTRITION_INTROS = {
   journal: {
@@ -161,10 +170,10 @@ export default function NutritionPage({ syncLocation = true, dashboard = false }
     </div></header>
     {catalogError && <div><p className="profile-message profile-message-error" role="alert">Catalogue : {catalogError}</p><button type="button" className="profile-cancel-button" onClick={() => setCatalogRetry(value => value + 1)}>Recharger le catalogue</button></div>}
     {!dashboard && <nav className="nutrition-view-switch" aria-label="Vues nutrition">
-      <button type="button" className="profile-cancel-button" aria-pressed={view === 'journal'} disabled={saving} onClick={() => setView('journal')}><NutritionIcon name="journal" />Mon journal</button>
-      <button type="button" className="profile-cancel-button" aria-pressed={view === 'recipes'} disabled={saving} onClick={() => { setView('recipes'); setRecipesOpen(true) }}><NutritionIcon name="recipes" />Mes recettes</button>
-      <button type="button" className="profile-cancel-button" aria-pressed={view === 'personal'} disabled={saving} onClick={() => setView('personal')}><NutritionIcon name="personal" />Recettes personnelles</button>
-      <button type="button" className="profile-cancel-button" aria-pressed={view === 'history'} disabled={saving} onClick={() => setView('history')}><NutritionIcon name="history" />Mon évolution</button>
+      <button type="button" className="profile-cancel-button" aria-pressed={view === 'journal'} disabled={saving} onClick={() => setView('journal')}><NutritionIcon name="journal" />Journal</button>
+      <button type="button" className="profile-cancel-button" aria-pressed={view === 'recipes'} disabled={saving} onClick={() => { setView('recipes'); setRecipesOpen(true) }}><NutritionIcon name="recipes" />Recettes</button>
+      <button type="button" className="profile-cancel-button" aria-pressed={view === 'personal'} disabled={saving} onClick={() => setView('personal')}><NutritionIcon name="personal" />Mes créations</button>
+      <button type="button" className="profile-cancel-button" aria-pressed={view === 'history'} disabled={saving} onClick={() => setView('history')}><NutritionIcon name="history" />Évolution</button>
     </nav>}
     <div className="nutrition-date-navigation"><label className="profile-field nutrition-date" htmlFor="nutrition-date">Date à consulter
       <span className="profile-input-wrap"><input id="nutrition-date" type="date" value={date} disabled={saving}
@@ -187,16 +196,17 @@ export default function NutritionPage({ syncLocation = true, dashboard = false }
           <NutritionGoals totals={day} onValues={setGoals} />
         </div>
         <header className="nutrition-journal-heading"><h3>Mon journal alimentaire</h3><span className="nutrition-empty">Les quantités consommées comptent dans le bilan.</span></header>
-        {result.meals.length ? MEAL_TYPES.map(([type, label]) => {
+        <div className="nutrition-category-grid">{MEAL_TYPES.map(([type, label]) => {
           const meals = result.meals.filter(meal => meal.type === type)
-          return meals.length ? <section className="nutrition-group" key={type} aria-label={label}><h3>{label}</h3><ul className="nutrition-meals">{meals.map(meal => <li key={meal.id}>
+          const [photo, icon] = MEAL_AMBIENCES[type]
+          return <section className="nutrition-group" key={type} data-meal-type={type} aria-label={label}><header className="nutrition-category-banner"><img src={`/images/nutrition/${photo}-banner.webp`} alt="" loading="lazy" decoding="async" /><div><span className="nutrition-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg></span><div><h3>{type === 'SNACK' ? 'Collations' : label}</h3></div><span className="nutrition-category-count">{meals.length} repas</span></div></header>{!meals.length && <p className="nutrition-category-empty">Aucun repas enregistré dans cette catégorie pour cette date.</p>}<ul className="nutrition-meals">{meals.map(meal => <li key={meal.id}>
             <div className="nutrition-meal-content nutrition-meal-with-photo">
               <RecipePhoto recipeId={meal.recipeId} thumbnail src={meal.hasPhoto ? apiResourceUrl(`/me/meals/${meal.id}/photo`) : undefined} />
               <header className="nutrition-meal-heading">
                 <div className="nutrition-meal-title"><strong>{meal.name}</strong><p className="nutrition-empty">{meal.consumedPortions ?? meal.portions ?? 1} portion(s) consommée(s) sur {meal.portions ?? 1} préparée(s) · <time dateTime={meal.date}>{meal.date.split('-').reverse().join('/')}</time></p></div>
                 <div className="nutrition-actions">
-                  <button type="button" className="profile-cancel-button" disabled={saving || formOpen} onClick={() => openMeal(meal)}>Modifier</button>
-                  <button type="button" className="profile-cancel-button nutrition-delete-button" disabled={saving || formOpen} onClick={() => deleteMeal(meal)}>Supprimer</button>
+                  <button type="button" className="profile-cancel-button" disabled={saving || formOpen} aria-label={`Modifier le repas ${meal.name}`} title="Modifier" onClick={() => openMeal(meal)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14v6Z" /></svg></button>
+                  <button type="button" className="profile-cancel-button nutrition-delete-button" disabled={saving || formOpen} aria-label={`Supprimer le repas ${meal.name}`} title="Supprimer" onClick={() => deleteMeal(meal)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg></button>
                 </div>
               </header>
               <NutritionValues totals={meal.totals ?? consumedTotals(meal.foods ?? [],meal.portions ?? 1,meal.consumedPortions ?? meal.portions ?? 1)} title={`Valeurs consommées de ${meal.name}`} />
@@ -205,8 +215,8 @@ export default function NutritionPage({ syncLocation = true, dashboard = false }
                 <div className="nutrition-preview"><div><h4>Total du plat</h4><NutritionValues totals={meal.dishTotals ?? nutritionTotals(meal.foods ?? [])} title={`Plat entier de ${meal.name}`} /></div><div className="nutrition-consumed-preview"><h4>Total consommé</h4><NutritionValues totals={meal.totals ?? consumedTotals(meal.foods ?? [], meal.portions ?? 1, meal.consumedPortions ?? meal.portions ?? 1)} title={`Consommation de ${meal.name}`} /></div></div>
               </details></div>
             {mealError?.id === meal.id && <p className="profile-message profile-message-error nutrition-meal-error" role="alert">{mealError.text}</p>}
-          </li>)}</ul><footer className="nutrition-category-total"><h4>Sous-total · {label}</h4><NutritionValues totals={dayTotals(meals)} title={`Sous-total consommé · ${label}`} /></footer></section> : null
-        }) : <div className="nutrition-state nutrition-empty-journal"><img src="/images/recipes/salade-quinoa.webp" alt="" /><div><span className="nutrition-kicker">VOTRE PROCHAIN REPAS COMMENCE ICI</span><h4>{date === parisToday() ? 'Aucun repas enregistré aujourd’hui' : 'Aucun repas enregistré pour cette date'}</h4><p className="nutrition-empty">Composez votre repas ou choisissez une recette dans la bibliothèque.</p><div className="nutrition-actions"><button className="profile-save-button" type="button" disabled={formOpen} onClick={() => openMeal()}>Ajouter un repas</button><button className="profile-cancel-button" type="button" onClick={() => { setView('recipes'); setRecipesOpen(true) }}>Explorer les recettes</button></div></div></div>}
+          </li>)}</ul>{meals.length > 1 && <footer className="nutrition-category-total"><h4>Sous-total · {label}</h4><NutritionValues totals={dayTotals(meals)} title={`Sous-total consommé · ${label}`} /></footer>}</section>
+        })}</div>
       </>}
     </div>
     {message && <p className="profile-message profile-message-success" role="status">{message}</p>}

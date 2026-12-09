@@ -1,0 +1,192 @@
+/* Compact member health presentation. No coach workspace or business logic changes. */
+.app .member-profile .health-record.health-premium  { padding:clamp(12px,2vw,24px);border-color:#ffffff12;border-radius:12px; }
+.app .member-profile .health-record.health-premium .health-editorial-banner { min-height:180px;padding:20px 4px;border-radius:10px; }
+.app .member-profile .health-record.health-premium .health-editorial-banner h2 { font:750 clamp(28px,3.8vw,42px)/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:-1px; }
+.app .member-profile .health-record.health-premium .health-editorial-banner > div > p:last-child { margin:12px 0 0;font-size:12px;line-height:1.6; }
+.app .member-profile .health-record.health-premium .health-heading { margin:0 0 8px; }
+.app .member-profile .health-record.health-premium .health-tabs,.health-category-tabs { display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 24px;margin:12px 0 20px;padding:0;border:0;background:none; }
+.app .member-profile .health-record.health-premium :is(.health-tabs,.health-category-tabs) button { position:relative;display:inline-flex;align-items:center;flex:0 0 auto;min-width:0;width:auto;min-height:44px;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#aebdc4;font-size:13px;font-weight:600;transition:color 180ms; }
+.app .member-profile .health-record.health-premium :is(.health-tabs,.health-category-tabs) button::after { content:'';position:absolute;inset:auto 0 2px;height:1.5px;border-radius:2px;background:#ff6500;transform:scaleX(0);transform-origin:left;transition:transform 220ms; }
+.app .member-profile .health-record.health-premium :is(.health-tabs,.health-category-tabs) button[aria-pressed='true'] { color:#f4f5f5;background:none; }
+.app .member-profile .health-record.health-premium :is(.health-tabs,.health-category-tabs) button[aria-pressed='true']::after { transform:scaleX(1); }
+.app .member-profile .health-record.health-premium :is(.health-tabs,.health-category-tabs) button:hover:not(:disabled) { background:none;color:#ffad75; }
+.app .member-profile .health-record.health-premium .health-category-tabs { gap:4px 18px;margin:0 0 16px; }
+.app .member-profile .health-record.health-premium .health-category-tabs button { font-size:11px; }
+.app .member-profile .health-record.health-premium .health-overview { gap:14px; }
+.app .member-profile .health-record.health-premium .health-summary-measures { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:12px;width:100%;max-width:660px;margin:0 auto;padding:0;border:0;background:none;border-radius:0; }
+.app .member-profile .health-record.health-premium .health-overview-metric { display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-width:0;min-height:170px;padding:16px;border:1px solid #ffffff1b;border-radius:10px;background:radial-gradient(ellipse at 100% 0,#55d8cd08,transparent 70%),linear-gradient(145deg,#172023,#101517); }
+.app .member-profile .health-record.health-premium .health-overview-metric h3 { font-size:12px;color:#b9c9cf; }
+.app .member-profile .health-record.health-premium .health-overview-metric p { display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:5px;margin:0;max-width:100%;text-align:center; }
+.app .member-profile .health-record.health-premium .health-overview-metric strong { font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+.app .member-profile .health-record.health-premium .health-overview-metric p > span { color:#aabdc4;font-size:12px; }
+.app .member-profile .health-record.health-premium .health-metric-icon { display:grid;place-items:center;width:34px;height:34px;border:1px solid #ff65002a;border-radius:8px;color:#ff974b;background:#ff650008; }
+.app .member-profile .health-record.health-premium .health-metric-icon svg { width:21px;height:21px; }
+.app .member-profile .health-record.health-premium .health-overview-bmi { padding:10px; }
+.app .member-profile .health-record.health-premium .health-bmi { width:132px;margin:0;flex-shrink:0; }
+.app .member-profile .health-record.health-premium .health-bmi > div { inset:18%;gap:4px; }
+.app .member-profile .health-record.health-premium .health-bmi strong { font:750 27px/1.2 "Segoe UI",Arial,sans-serif; }
+.app .member-profile .health-record.health-premium .health-bmi :is(span,small) { font-size:10px; }
+.app .member-profile .health-record.health-premium .health-overview-measure-footer { display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 4px; }
+.app .member-profile .health-record.health-premium .health-overview-measure-footer .health-hint { max-width:750px;margin:0;font-size:11px; }
+.app .member-profile .health-record.health-premium .health-overview-measure-footer button { flex-shrink:0;font-size:11px;padding:8px 11px; }
+.app .member-profile .health-record.health-premium .health-overview-dossier { padding:0;border:0;border-radius:0;background:none; }
+.app .member-profile .health-record.health-premium .health-overview-heading { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px; }
+.app .member-profile .health-record.health-premium .health-overview-heading h3 { font-size:18px; }
+.app .member-profile .health-record.health-premium .health-overview-heading p { margin:0;font-size:11px; }
+.app .member-profile .health-record.health-premium .health-overview-shortcuts { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+.app .member-profile .health-record.health-premium .health-shortcut-card { position:relative;isolation:isolate;overflow:hidden;display:block;width:100%;min-width:0;min-height:156px;padding:0;border:1px solid #ffffff1b;border-radius:10px;background:#111516;color:#f4f5f5;text-align:left;transition:transform 180ms,border-color 180ms; }
+.app .member-profile .health-record.health-premium .health-shortcut-card > img { position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 40%;transition:transform 550ms ease; }
+.app .member-profile .health-record.health-premium .health-shortcut-card::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b0d0ef3 8%,#0b0d0eb8 60%,#0b0d0e60),linear-gradient(0deg,#0b0d0eaa,transparent); }
+.app .member-profile .health-record.health-premium .health-shortcut-content { display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:6px 12px;padding:20px; }
+.app .member-profile .health-record.health-premium .health-shortcut-icon { display:grid;place-items:center;grid-row:1 / span 2;width:32px;height:32px;border:1px solid #ff650035;border-radius:8px;color:#ff9b59;background:#ff650008; }
+.app .member-profile .health-record.health-premium .health-shortcut-icon svg { width:19px;height:19px; }
+.app .member-profile .health-record.health-premium .health-shortcut-content > strong { font-size:17px;line-height:1.4;overflow-wrap:anywhere; }
+.app .member-profile .health-record.health-premium .health-shortcut-count { font-size:11px;color:#c0cdd2;line-height:1.6; }
+.app .member-profile .health-record.health-premium .health-shortcut-action { display:flex;align-items:center;justify-content:space-between;grid-column:1 / -1;margin-top:12px;font-size:12px;color:#ffad75; }
+.app .member-profile .health-record.health-premium .health-shortcut-action svg { width:16px;height:16px; }
+.app .member-profile .health-record.health-premium .health-dashboard-cards { gap:16px; }
+.app .member-profile .health-record.health-premium .health-measures { padding:14px;border:1px solid #ffffff16;border-radius:10px;background:linear-gradient(135deg,#141c1f,#101517); }
+.app .member-profile .health-record.health-premium .health-section-heading { margin-bottom:12px;gap:10px; }
+.app .member-profile .health-record.health-premium .health-section-heading h3 { font-size:14px; }
+.app .member-profile .health-record.health-premium .health-section-heading > button { font-size:11px;padding:7px 10px; }
+.app .member-profile .health-record.health-premium .health-measure-cards { gap:10px; }
+.app .member-profile .health-record.health-premium .health-measure-card { padding:12px;border-color:#ffffff16;border-radius:8px;background:#ffffff02; }
+.app .member-profile .health-record.health-premium .health-measure-card dd { font-size:22px;margin-top:6px; }
+.app .member-profile .health-record.health-premium .health-category-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start; }
+.app .member-profile .health-record.health-premium .health-category { min-width:0;padding:14px;border:1px solid #ffffff18;border-radius:10px;background:linear-gradient(145deg,#151e21,#101517); }
+.app .member-profile .health-record.health-premium .health-add-button { font-size:11px;padding:7px 10px;min-height:38px;margin-bottom:12px; }
+.app .member-profile .health-record.health-premium .health-items { gap:10px; }
+.app .member-profile .health-record.health-premium .health-items > li { display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border:1px solid #ffffff12;border-radius:8px;background:#ffffff02; }
+.app .member-profile .health-record.health-premium .health-entry-name { font-size:14px;line-height:1.5; }
+.app .member-profile .health-record.health-premium .health-item-description { white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.65; }
+.app .member-profile .health-record.health-premium .health-entry-detail { font-size:11px;line-height:1.65; }
+.app .member-profile .health-record.health-premium .health-share-badge { font-size:10px;margin-top:7px;padding:2px 7px; }
+.app .member-profile .health-record.health-premium .health-entry-actions { display:flex;justify-content:flex-end;gap:4px;margin:0;width:100%; }
+.app .member-profile .health-record.health-premium .health-entry-actions button { display:grid;place-items:center;flex:0 0 auto;min-width:34px;width:34px;min-height:34px;padding:7px;border-radius:5px;background:transparent; }
+.app .member-profile .health-record.health-premium .health-entry-actions button svg { width:17px;height:17px; }
+.app .member-profile .health-record.health-premium .health-item-form,.health-measure-form { padding:16px;border-radius:8px;border-color:#ffffff20;background:#111719; }
+.app .member-profile .health-record.health-premium .health-item-fields { gap:12px; }
+.app .member-profile .health-record.health-premium .health-coach-summary { position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;margin-bottom:16px;border:1px solid #ffffff18;border-radius:10px;background:linear-gradient(90deg,#111516f7,#111516dd 70%,#111516ad),url("/images/fitness-premium/gym-interior.png") center/cover; }
+.app .member-profile .health-record.health-premium .health-coach-summary h3 { font-size:18px;line-height:1.4; }
+.app .member-profile .health-record.health-premium .health-coach-summary .health-eyebrow { margin:0 0 4px;font-size:9px; }
+.app .member-profile .health-record.health-premium .health-coach-summary p { font-size:11px;margin:6px 0 0;line-height:1.6; }
+.app .member-profile .health-record.health-premium .health-sharing-panel > .health-sharing-columns { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch; }
+.app .member-profile .health-record.health-premium .health-sharing-card { padding:16px;min-width:0;border-color:#ffffff18;border-radius:10px;background:linear-gradient(145deg,#151e21,#101517); }
+.app .member-profile .health-record.health-premium .health-sharing-card > h3 { margin-bottom:10px!important;font-size:16px; }
+.app .member-profile .health-record.health-premium .health-sharing-card .health-hint { font-size:11px;margin:8px 0;line-height:1.6; }
+.app .member-profile .health-record.health-premium .health-share-row { grid-template-columns:minmax(0,1fr) 44px auto;gap:6px 10px;padding:5px 0;font-size:12px;border-color:#ffffff12; }
+.app .member-profile .health-record.health-premium .health-share-row > small { grid-column:auto;margin:0;min-width:38px;font-size:10px; }
+.app .member-profile .health-record.health-premium .health-sharing-panel .health-privacy-note { display:grid;grid-template-columns:minmax(0,1fr) auto;grid-column:1 / -1;align-items:center;gap:6px 20px;padding:14px 16px;background:#ffffff02;border-color:#ffffff18; }
+.app .member-profile .health-record.health-premium .health-privacy-note h3 { font-size:13px;margin:0!important; }
+.app .member-profile .health-record.health-premium .health-privacy-note p { grid-column:1;font-size:11px;line-height:1.7;margin:0;color:#aebdc4; }
+.app .member-profile .health-record.health-premium .health-privacy-note button { grid-column:2;grid-row:1 / span 2;font-size:11px;max-width:100%; }
+@media(hover:hover) {
+.app .member-profile .health-record.health-premium .health-shortcut-card:hover { transform:translateY(-2px);border-color:#ffffff30; }
+.app .member-profile .health-record.health-premium .health-shortcut-card:hover > img { transform:scale(1.035); }
+.app .member-profile .health-record.health-premium .health-entry-actions button:hover:not(:disabled) { background:#ffffff06; }
+}
+@container health (max-width:1000px) {
+.app .member-profile .health-record.health-premium .health-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container health (max-width:640px) {
+.app .member-profile .health-record.health-premium .health-category-grid { grid-template-columns:1fr; }
+}
+@container health (max-width:700px) {
+.app .member-profile .health-record.health-premium .health-sharing-panel > .health-sharing-columns { grid-template-columns:1fr; }
+.app .member-profile .health-record.health-premium .health-summary-measures { gap:8px; }
+.app .member-profile .health-record.health-premium .health-overview-metric { min-height:145px;padding:10px; }
+.app .member-profile .health-record.health-premium .health-bmi { width:116px; }
+.app .member-profile .health-record.health-premium .health-overview-measure-footer { flex-wrap:wrap;gap:10px; }
+.app .member-profile .health-record.health-premium .health-overview-shortcuts { gap:10px; }
+.app .member-profile .health-record.health-premium .health-shortcut-card { min-height:150px; }
+.app .member-profile .health-record.health-premium .health-shortcut-content { padding:16px;gap:6px 8px; }
+.app .member-profile .health-record.health-premium .health-shortcut-content > strong { font-size:15px; }
+.app .member-profile .health-record.health-premium .health-coach-summary { padding:14px; }
+.app .member-profile .health-record.health-premium .health-sharing-panel .health-privacy-note { display:flex;flex-direction:column;align-items:flex-start;gap:8px; }
+.app .member-profile .health-record.health-premium .health-measure-card:last-child { grid-column:auto; }
+.app .member-profile .health-record.health-premium .health-measure-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@container health (max-width:450px) {
+.app .member-profile .health-record.health-premium .health-tabs { gap:4px 16px; }
+.app .member-profile .health-record.health-premium .health-tabs button { flex:0 0 auto;font-size:12px;padding:8px 0; }
+.app .member-profile .health-record.health-premium .health-category-tabs { gap:2px 13px; }
+.app .member-profile .health-record.health-premium .health-category-tabs button { font-size:10px; }
+.app .member-profile .health-record.health-premium .health-summary-measures { gap:6px; }
+.app .member-profile .health-record.health-premium .health-overview-metric { min-height:118px;padding:7px 4px;gap:6px; }
+.app .member-profile .health-record.health-premium .health-metric-icon { width:26px;height:26px; }
+.app .member-profile .health-record.health-premium .health-metric-icon svg { width:16px;height:16px; }
+.app .member-profile .health-record.health-premium .health-overview-metric h3 { font-size:11px; }
+.app .member-profile .health-record.health-premium .health-overview-metric strong { font-size:20px; }
+.app .member-profile .health-record.health-premium .health-overview-metric p > span { font-size:10px; }
+.app .member-profile .health-record.health-premium .health-bmi { width:80px;max-width:100%; }
+.app .member-profile .health-record.health-premium .health-bmi > div { inset:14%;gap:2px; }
+.app .member-profile .health-record.health-premium .health-bmi strong { font-size:19px; }
+.app .member-profile .health-record.health-premium .health-bmi :is(span,small) { font-size:8px; }
+.app .member-profile .health-record.health-premium .health-overview-shortcuts { grid-template-columns:1fr; }
+.app .member-profile .health-record.health-premium .health-shortcut-card { min-height:130px; }
+.app .member-profile .health-record.health-premium .health-shortcut-content { padding:16px; }
+.app .member-profile .health-record.health-premium .health-measures { padding:10px; }
+.app .member-profile .health-record.health-premium .health-measure-cards { gap:6px; }
+.app .member-profile .health-record.health-premium .health-measure-card { padding:10px 6px; }
+.app .member-profile .health-record.health-premium .health-measure-card dd { font-size:19px; }
+.app .member-profile .health-record.health-premium .health-measure-card .health-label { font-size:10px;gap:4px; }
+.app .member-profile .health-record.health-premium .health-private { font-size:10px; }
+.app .member-profile .health-record.health-premium .health-share-row { gap:6px;font-size:11px; }
+.app .member-profile .health-record.health-premium .health-entry-actions button { flex:0 0 auto; }
+}
+@media(pointer:coarse) {
+.app .member-profile .health-record.health-premium .health-entry-actions button { min-width:44px;width:44px;min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+.app .member-profile .health-record.health-premium *::after { transition:none!important;animation:none!important; }
+.app .member-profile .health-record.health-premium .health-shortcut-card:hover > img { transform:none; }
+}
+
+/* Editorial depth: photographs remain decorative; all clinical content stays readable. */
+.app .member-profile .health-record.health-premium .health-overview-metric,.health-measure-card { position:relative;isolation:isolate;overflow:hidden;background:#111719; }
+.app .member-profile .health-record.health-premium .health-overview-metric::before,.health-measure-card::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,#0d1416ed 15%,#0d1416b8 65%,#0d141675),var(--health-photo,url('/images/fitness-premium/functional.png')) center/cover;transition:transform 700ms ease; }
+.app .member-profile .health-record.health-premium [data-measure='heightCm'] { --health-photo:url('/images/fitness-premium/upper-body.png'); }
+.app .member-profile .health-record.health-premium [data-measure='weightKg'] { --health-photo:url('/images/fitness-premium/lower-body.png'); }
+.app .member-profile .health-record.health-premium .health-overview-bmi { --health-photo:url('/images/fitness-premium/cardio.png'); }
+.app .member-profile .health-record.health-premium .health-overview-metric strong { font-size:32px;letter-spacing:-.8px;text-shadow:0 2px 12px #0008; }
+.app .member-profile .health-record.health-premium .health-overview-bmi .health-bmi strong { font-size:27px; }
+.app .member-profile .health-record.health-premium .health-category { position:relative;isolation:isolate;overflow:hidden;padding:0 16px 14px;background:linear-gradient(140deg,#172124,#0c1214); }
+.app .member-profile .health-record.health-premium .health-category > .health-section-heading { position:relative;isolation:isolate;min-height:88px;margin:0 -16px 12px;padding:20px 16px 14px;overflow:hidden; }
+.app .member-profile .health-record.health-premium .health-category > .health-section-heading::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1114f2,#0b11148f),var(--category-photo,url('/images/fitness-premium/functional.png')) center/cover;transition:transform 700ms ease; }
+.app .member-profile .health-record.health-premium [data-health-category='INJURY'] { --category-photo:url('/images/fitness-premium/lower-body.png'); }
+.app .member-profile .health-record.health-premium [data-health-category='ALLERGY'] { --category-photo:url('/images/fitness-premium/gym-interior.png'); }
+.app .member-profile .health-record.health-premium [data-health-category='LIMITATION'] { --category-photo:url('/images/fitness-premium/functional.png'); }
+.app .member-profile .health-record.health-premium .health-category .health-section-heading h3 { font-size:16px;letter-spacing:-.2px; }
+.app .member-profile .health-record.health-premium .health-items > li { padding:12px 0;border:0;border-top:1px solid #ffffff13;border-radius:0;background:transparent; }
+.app .member-profile .health-record.health-premium .health-entry-name { font-size:16px;letter-spacing:-.2px; }
+.app .member-profile .health-record.health-premium .health-entry-detail { font-size:12px;color:#bfccd1; }
+.app .member-profile .health-record.health-premium .health-share-badge { background:#ffffff03;border-color:#ffffff12; }
+.app .member-profile .health-record.health-premium .health-share-badge.is-shared { color:#9fe0d4;background:#55d8cd0b;border-color:#55d8cd30; }
+.app .member-profile .health-record.health-premium .health-sharing-card[data-sharing-kind] { padding:0 16px 14px;overflow:hidden;background:linear-gradient(140deg,#151e21,#0c1214); }
+.app .member-profile .health-record.health-premium .health-permission-heading { position:relative;isolation:isolate;overflow:hidden;margin:0 -16px 14px;padding:20px 16px;min-height:95px; }
+.app .member-profile .health-record.health-premium .health-permission-heading::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1114ee,#0b111480),var(--permission-photo) center/cover;transition:transform 700ms ease; }
+.app .member-profile .health-record.health-premium [data-sharing-kind='health'] { --permission-photo:url('/images/fitness-premium/functional.png');--permission-accent:#55d8cd; }
+.app .member-profile .health-record.health-premium [data-sharing-kind='nutrition'] { --permission-photo:url('/images/recipes/poulet-riz-courgette.webp');--permission-accent:#ff9b59; }
+.app .member-profile .health-record.health-premium .health-permission-heading > span { display:block;margin-bottom:6px;color:var(--permission-accent);font-size:9px;letter-spacing:1.6px;font-weight:700; }
+.app .member-profile .health-record.health-premium .health-permission-heading h3 { font-size:21px;letter-spacing:-.4px; }
+.app .member-profile .health-record.health-premium .health-share-row { padding:5px 0;border-color:#ffffff0d;transition:background 180ms ease; }
+.app .member-profile .health-record.health-premium .health-share-row[data-shared='true'] > small { color:#a1e2d4;background:#55d8cd0b; }
+.app .member-profile .health-record.health-premium .health-share-row > small { padding:3px 6px;border-radius:20px;background:#ffffff03;color:#9eafb8;text-align:center;font-size:9px; }
+.app .member-profile .health-record.health-premium .health-share-row [role="switch"] { width:44px;min-width:44px;min-height:44px; }
+.app .member-profile .health-record.health-premium .health-share-row [role="switch"]::before { inset:11px 1px;border:1px solid #ffffff25;background:#29353a;box-shadow:inset 0 1px 3px #0006; }
+.app .member-profile .health-record.health-premium .health-share-row [role="switch"] > span { top:14px;left:4px;width:16px;height:16px;background:#c5d0d5;box-shadow:0 2px 4px #0005;transition:transform 220ms cubic-bezier(.2,.65,.3,1),background 180ms; }
+.app .member-profile .health-record.health-premium .health-share-row [role="switch"][aria-checked="true"]::before { background:#ff6500;border-color:#ff8e43; }
+.app .member-profile .health-record.health-premium .health-share-row [role="switch"][aria-checked="true"] > span { transform:translateX(20px);background:#fff; }
+.app .member-profile .health-record.health-premium .health-dashboard-cards,.health-sharing-panel,.health-overview { animation:health-section-enter 350ms ease both; }
+@media(hover:hover) {
+.app .member-profile .health-record.health-premium .health-shortcut-card:hover { transform:translateY(-3px); }
+.app .member-profile .health-record.health-premium .health-overview-metric:hover::before,.app .member-profile .health-record.health-premium .health-category:hover > .health-section-heading::before,.app .member-profile .health-record.health-premium .health-sharing-card:hover .health-permission-heading::before { transform:scale(1.035); }
+}
+@container health (max-width:450px) {
+.app .member-profile .health-record.health-premium .health-overview-metric strong { font-size:22px; }
+.app .member-profile .health-record.health-premium .health-overview-bmi .health-bmi strong { font-size:19px; }
+.app .member-profile .health-record.health-premium .health-permission-heading h3 { font-size:19px; }
+}
+@media(prefers-reduced-motion:reduce) {
+.app .member-profile .health-record.health-premium *::before,.app .member-profile .health-record.health-premium *::after { animation:none!important;transition:none!important;transform:none!important; }
+}

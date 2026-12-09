@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { getApi, writeApi } from '../api.js'
 import './HealthRecord.css'
 import './HealthPremium.css'
+import './HealthCompact.css'
 import { readHealthDescription } from '../utils/healthDescription.js'
 
 const HealthItemForm = lazy(() => import('./HealthItemForm.jsx'))
@@ -16,6 +17,8 @@ const categories = [
 const measurements = [['heightCm', 'Taille', 'cm', 300], ['weightKg', 'Poids', 'kg', 700]]
 const formatNumber = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 const iconPaths = {
+  EDIT: 'm15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14v6Z',
+  DELETE: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
   heightCm: 'M8 3h8v18H8zM8 7h4m-4 5h4m-4 5h4',
   weightKg: 'M5 7h14l2 14H3L5 7Zm3 0V5a4 4 0 0 1 8 0v2m-4 4v3',
   INJURY: 'M4 12h4l2-6 4 12 2-6h4',
@@ -77,7 +80,7 @@ function HealthCategory({ category, items, busy, feedback, mutate, setRecord, cl
     }, item ? 'Élément modifié.' : 'Élément ajouté.')
     if (saved) closeEditor(item?.id)
   }
-  return <section className="health-category" aria-labelledby={id}>
+  return <section className="health-category" data-health-category={category.key} aria-labelledby={id}>
     <header className="health-section-heading">
       <h3 id={id}><span className="health-label"><HealthIcon name={category.key} />{category.title}</span> <span className="health-count" aria-label={`${items.length} élément${items.length !== 1 ? 's' : ''}`}>{items.length}</span></h3>
     </header>
@@ -88,7 +91,7 @@ function HealthCategory({ category, items, busy, feedback, mutate, setRecord, cl
       <div className="health-entry-main"><HealthEntryContent item={item} /><span className={`health-share-badge${sharing?.items.includes(item.id) ? ' is-shared' : ''}`}>{sharing ? sharing.items.includes(item.id) ? 'Partagé' : 'Privé' : 'État non vérifié'}</span></div>
           <div className="health-entry-actions">
             <button ref={node => { editButtons.current[item.id] = node }} type="button" className="profile-cancel-button" disabled={busy}
-              aria-label={`Modifier : ${item.description}`} onClick={() => { clearFeedback(); setEditor(item.id) }}>Modifier</button>
+              aria-label={`Modifier : ${item.description}`} onClick={() => { clearFeedback(); setEditor(item.id) }} title="Modifier"><HealthIcon name="EDIT" /></button>
             <button type="button" className="profile-cancel-button health-delete-button" disabled={busy}
               aria-label={`Supprimer : ${item.description}`} onClick={async () => {
                 if (!window.confirm('Supprimer cet élément du dossier ?')) return
@@ -97,7 +100,7 @@ function HealthCategory({ category, items, busy, feedback, mutate, setRecord, cl
                   setRecord(previous => ({ ...previous, items: previous.items.filter(entry => entry.id !== item.id) }))
                 }, 'Élément supprimé.', category.key)
                 if (deleted) setFocusRequest({ target: 'add' })
-              }}>Supprimer</button>
+              }} title="Supprimer"><HealthIcon name="DELETE" /></button>
           </div>{editor !== item.id && <Feedback feedback={feedback} scope={`${category.key}:${item.id}`} />}
     </li>)}</ul>}
     <div id={`${id}-add`}>
@@ -193,7 +196,7 @@ export default function HealthRecord() {
                   setFeedback(null); setEditingMeasures(true)
                 }}>Modifier les mesures</button>}
             </header>
-            <dl className="health-measure-cards">{measurements.map(([key, label, unit]) => <div className="health-measure-card" key={key}>
+            <dl className="health-measure-cards">{measurements.map(([key, label, unit]) => <div className="health-measure-card" data-measure={key} key={key}>
               <dt className="health-label"><HealthIcon name={key} />{label}</dt>
               <dd>{record[key] == null ? <span className="health-unset">Non renseigné{key === 'heightCm' ? 'e' : ''}</span>
                 : <>{formatNumber.format(record[key])} <span className="health-unit">{unit}</span></>}<small className="health-measure-sharing">{sharing ? sharing.measurements.includes(key) ? 'Partagé' : 'Privé' : 'État non vérifié'}</small></dd>
