@@ -8,6 +8,8 @@ import { validateRecipe, recipePayload, personalRecipeMeal, recipePerPortion, va
 
 import useNutritionFavorites from '../hooks/useNutritionFavorites.js'
 import './PersonalRecipes.css'
+import './RecipeExperience.css'
+import { RecipeSearch, RecipeUiIcon, RecipeWorkspaceDialog } from './NutritionRecipeUi.jsx'
 
 export default function PersonalRecipes({ catalog, onAdd, disabled }) {
   const [result, setResult] = useState({ loading: true, recipes: [], error: '' })
@@ -18,6 +20,7 @@ export default function PersonalRecipes({ catalog, onAdd, disabled }) {
   const [actionError, setActionError] = useState(null)
   const [saving, setSaving] = useState(false)
   const [query, setQuery] = useState('')
+  const [category,setCategory]=useState('')
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const favorites = useNutritionFavorites()
   const [photoFile, setPhotoFile] = useState(null)
@@ -88,22 +91,19 @@ export default function PersonalRecipes({ catalog, onAdd, disabled }) {
     finally { lock.current = false; setSaving(false) }
   }
   const filtered = result.recipes.filter(recipe => recipe.name.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .includes(query.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()) && (!onlyFavorites || favorites.favorites.includes(`personal-${recipe.id}`)))
+    .includes(query.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()) && (!onlyFavorites || favorites.favorites.includes(`personal-${recipe.id}`)) && (!category || recipe.category===category))
   return <section className="personal-recipes" aria-labelledby="personal-recipes-title">
-    <header className="nutrition-heading"><div><h3 id="personal-recipes-title">Mes recettes personnelles</h3><p className="nutrition-empty">Vos recettes sont privées. Enregistrez-les ici, puis choisissez la part consommée dans le journal.</p></div>
-      <button ref={createButton} className="profile-save-button" type="button" disabled={disabled || saving || Boolean(form) || !catalog.length} onClick={() => edit()}>Créer une recette</button></header>
-    <label className="personal-favorites-filter"><input type="checkbox" checked={onlyFavorites} onChange={event => setOnlyFavorites(event.target.checked)} />Mes recettes favorites uniquement</label>
+    <header className="personal-book-heading"><div><p className="nutrition-kicker">VOTRE CARNET PRIVÉ</p><h3 id="personal-recipes-title">Mon livre de recettes</h3><p>Vos idées, vos ingrédients, vos créations. Une cuisine qui vous ressemble.</p><span className="personal-book-count">{result.loading ? 'Chargement…' : `${result.recipes.length} recette${result.recipes.length>1?'s':''} personnelle${result.recipes.length>1?'s':''}`}</span></div><button ref={createButton} className="profile-save-button" type="button" disabled={disabled || saving || Boolean(form) || !catalog.length} onClick={()=>edit()}>Créer ma recette<RecipeUiIcon name="recipes" /></button></header>
+    <div className="personal-book-controls"><RecipeSearch id="personal-recipe-search" label="Rechercher dans mon livre" value={query} onChange={setQuery} placeholder="Retrouver une de vos recettes…" /><button type="button" className="recipe-filter-toggle" aria-pressed={onlyFavorites} onClick={()=>setOnlyFavorites(value=>!value)}><RecipeUiIcon name="favorite" />Mes favoris</button><label className="personal-category-filter">Catégorie<select value={category} onChange={event=>setCategory(event.target.value)}><option value="">Toutes les catégories</option>{RECIPE_CATEGORIES.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
     {favorites.error && <div className="personal-favorites-error"><p className="profile-message profile-message-error" role="alert">{favorites.error}</p><button className="profile-cancel-button" type="button" onClick={favorites.reload}>Réessayer les favoris</button></div>}
     {message && <p className="profile-message profile-message-success" role="status">{message}</p>}
     {result.loading ? <p role="status">Chargement des recettes…</p> : result.error ? <div><p className="profile-message profile-message-error" role="alert">{result.error}</p>
       <button className="profile-cancel-button" type="button" onClick={() => { setResult(previous => ({ ...previous, loading: true })); setReload(value => value + 1) }}>Réessayer</button></div>
       : <>
-        {!!result.recipes.length && <label className="profile-field meal-search-label" htmlFor="personal-recipe-search">Rechercher dans mes recettes
-          <span className="profile-input-wrap"><input id="personal-recipe-search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></span></label>}
-        {!result.recipes.length && <div className="nutrition-personal-empty"><span className="nutrition-kicker">VOTRE CARNET PRIVÉ</span><h4>Faites une place à vos propres recettes.</h4><p className="nutrition-empty">Vous n’avez pas encore de recette personnelle. Créez votre première recette avec vos ingrédients, vos portions et votre photo.</p></div>}
+        {!result.recipes.length && <div className="nutrition-personal-empty personal-book-empty"><span className="personal-empty-icon"><RecipeUiIcon name="recipes" /></span><div><span className="nutrition-kicker">UNE PAGE À ÉCRIRE</span><h4>Votre prochaine recette commence ici.</h4><p className="nutrition-empty">Ajoutez vos ingrédients, vos portions et, si vous le souhaitez, une photo. Vos recettes restent privées.</p><button className="profile-save-button" type="button" disabled={disabled || saving || Boolean(form) || !catalog.length} onClick={()=>edit()}>Créer ma première recette</button></div></div>}
         {!!result.recipes.length && !filtered.length && <p className="nutrition-empty">{onlyFavorites ? 'Aucune recette personnelle favorite ne correspond. Ajoutez une recette aux favoris avec le bouton cœur.' : 'Aucune recette ne correspond à cette recherche.'}</p>}
         <div className="recipe-grid personal-recipe-grid">{filtered.map(recipe => <article className="recipe-card personal-recipe-card" key={recipe.id} aria-labelledby={`personal-recipe-${recipe.id}`}>
-          <div className="recipe-card-body"><div className="personal-recipe-heading"><RecipePhoto recipeId={`personal-${recipe.id}`} src={recipe.photoVersion > 0 ? apiResourceUrl(`/me/recipes/${recipe.id}/photo?v=${recipe.photoVersion}`) : undefined} /><header><h4 id={`personal-recipe-${recipe.id}`}>{recipe.name}</h4><span>{recipe.portions} portion(s) préparée(s)</span></header><button className="profile-cancel-button personal-favorite-button" type="button" aria-pressed={favorites.favorites.includes(`personal-${recipe.id}`)} aria-label={`${favorites.favorites.includes(`personal-${recipe.id}`) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${recipe.name}`} disabled={disabled || favorites.loading || Boolean(favorites.busy)} onClick={() => favorites.toggle(`personal-${recipe.id}`)}><svg viewBox="0 0 24 24" fill={favorites.favorites.includes(`personal-${recipe.id}`) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button></div>
+          <RecipePhoto recipeId={`personal-${recipe.id}`} src={recipe.photoVersion > 0 ? apiResourceUrl(`/me/recipes/${recipe.id}/photo?v=${recipe.photoVersion}`) : undefined} /><div className="recipe-card-body"><span className="recipe-universe-icon" aria-hidden="true"><RecipeUiIcon name="recipes" /></span><div className="personal-recipe-heading"><header><h4 id={`personal-recipe-${recipe.id}`}>{recipe.name}</h4><span>{recipe.portions} portion(s) préparée(s)</span></header><button className="profile-cancel-button personal-favorite-button" type="button" aria-pressed={favorites.favorites.includes(`personal-${recipe.id}`)} aria-label={`${favorites.favorites.includes(`personal-${recipe.id}`) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${recipe.name}`} disabled={disabled || favorites.loading || Boolean(favorites.busy)} onClick={() => favorites.toggle(`personal-${recipe.id}`)}><svg viewBox="0 0 24 24" fill={favorites.favorites.includes(`personal-${recipe.id}`) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button></div>
           {(recipe.category || recipe.minutes) && <p className="personal-recipe-meta">{RECIPE_CATEGORIES.find(([key]) => key === recipe.category)?.[1]}{recipe.category && recipe.minutes ? ' · ' : ''}{recipe.minutes ? `${recipe.minutes} min` : ''}</p>}
           {recipe.description && <p className="nutrition-empty">{recipe.description}</p>}
           <p className="nutrition-empty">Valeurs par portion</p><NutritionValues totals={recipe.perPortion} title={`Par portion de ${recipe.name}`} />
@@ -115,8 +115,8 @@ export default function PersonalRecipes({ catalog, onAdd, disabled }) {
           </div>{actionError?.id === recipe.id && <p className="profile-message profile-message-error" role="alert">{actionError.text}</p>}</div>
         </article>)}</div>
       </>}
-    {form && <form className="nutrition-form personal-recipe-form" noValidate onSubmit={save} aria-busy={saving}>
-      <h3>{form.id ? 'Modifier ma recette' : 'Créer ma recette'}</h3>
+    {form && <RecipeWorkspaceDialog title={form.id ? 'Modifier ma recette' : 'Créer ma recette'} onClose={close} busy={saving} className="personal-book-editor"><form className="nutrition-form personal-recipe-form" noValidate onSubmit={save} aria-busy={saving}>
+      <p className="nutrition-empty">Les quantités décrivent le plat entier ; les valeurs par portion se mettent à jour automatiquement. Votre recette et sa photo restent privées.</p>
       <RecipePhotoPicker file={photoFile} currentSrc={form.photoVersion > 0 ? apiResourceUrl(`/me/recipes/${form.id}/photo?v=${form.photoVersion}`) : null}
         disabled={saving} error={errors.photo} onChange={file => { setPhotoFile(file); setErrors(previous => ({ ...previous, photo: validateRecipePhoto(file) })); setActionError(null) }} />
       <div className="profile-fields"><div className="profile-field"><label htmlFor="personal-recipe-name">Nom de la recette (obligatoire)</label>
@@ -138,6 +138,6 @@ export default function PersonalRecipes({ catalog, onAdd, disabled }) {
       {actionError?.id === 'form' && <p className="profile-message profile-message-error" role="alert">{actionError.text}</p>}
       <div className="nutrition-actions"><button className="profile-save-button" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer la recette'}</button>
         <button className="profile-cancel-button" type="button" disabled={saving} onClick={close}>Annuler</button></div>
-    </form>}
+    </form></RecipeWorkspaceDialog>}
   </section>
 }
