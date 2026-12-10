@@ -157,3 +157,227 @@
 @media(max-width:1000px) { .coaching-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .coaching-insights { grid-template-columns:minmax(0,1fr); } .coaching-account > span:last-child { display:none; } }
 @media(max-width:750px) { .coaching-workspace { display:block; } .coaching-sidebar { display:none; } .coaching-sidebar[data-open="true"] { display:flex; position:fixed; top:66px; left:0; width:235px; height:calc(100dvh - 66px); z-index:30; overflow-y:auto; box-shadow:20px 0 40px #0009; } .coaching-mobile-menu { display:flex; } .coaching-topbar { padding:10px 14px; min-height:66px; gap:10px; } .coaching-search { width:100%; } .coaching-page { padding:18px 12px; } .coaching-content-grid,.coaching-content-focused,.coaching-member-grid { grid-template-columns:minmax(0,1fr); } .coaching-insights { grid-column:auto; } .coaching-member-list { grid-row:auto; min-height:0; max-height:270px; overflow:auto; } .coaching-heading h1 { font-size:23px; } .coaching-heading p { font-size:12px; } .coaching-heading { align-items:flex-start; } .coaching-heading > button { flex-shrink:0; } .coaching-card { padding:14px; } .coaching-role { margin-bottom:12px; } .coaching-calendar-layout { grid-template-columns:minmax(0,1fr) minmax(100px,.7fr); } }
 @media(max-width:420px) { .coaching-calendar-layout { grid-template-columns:minmax(0,1fr); } .coaching-metric { padding:12px 10px; } .coaching-metric-icon { display:none; } .coaching-member-heading { gap:8px; } .coaching-member-heading .large { width:40px; height:40px; } .coaching-tabs button { font-size:10px; } }
+/* Mockup-inspired Coaching only. The shared header remains unchanged. */
+.coaching-editorial .coaching-page{max-width:1480px;padding:24px clamp(16px,3vw,44px) 48px}
+.coaching-editorial .coaching-heading{position:relative;isolation:isolate;overflow:hidden;min-height:180px;padding:28px 30px;border-radius:16px;background:#111516;margin-bottom:24px}
+.coaching-editorial .coaching-heading:before{content:'';position:absolute;inset:0;z-index:-2;background:var(--coaching-photo) right center/auto 100% no-repeat;transition:transform .65s}
+.coaching-editorial .coaching-heading:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b0d0e 15%,#0b0d0ee8 43%,#0b0d0e18 85%)}
+.coaching-editorial .coaching-heading:hover:before{transform:scale(1.025)}
+.coaching-editorial .coaching-heading h1{font-size:clamp(26px,3vw,40px);letter-spacing:-1px;margin:12px 0}
+.coaching-eyebrow{color:#ff873c;font-size:11px;font-weight:700;letter-spacing:2px}
+.coaching-editorial .coaching-heading p{max-width:570px;line-height:1.6}
+.coaching-editorial .coaching-card,.coaching-editorial .coaching-metric{background:linear-gradient(130deg,#1c2223aa,#111516 70%);border:1px solid #ffffff20;border-radius:14px;box-shadow:0 12px 35px #0002}
+.coaching-editorial .coaching-content-grid,.coaching-editorial .coaching-member-grid,.coaching-editorial .coaching-content-focused,.coaching-editorial .coaching-insights{display:block}
+.coaching-editorial .coaching-insights:empty{display:none}
+.coaching-editorial .coaching-member-list{min-height:0;max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:0;background:none;border:0;box-shadow:none;margin-bottom:24px}
+.coaching-editorial .coaching-member-list>.coaching-section-heading{grid-column:1/-1;margin:0}
+.coaching-editorial .coaching-member-button{padding:24px;min-height:160px;background:linear-gradient(125deg,#202728,#111516);border:1px solid #ffffff24;border-radius:16px;gap:20px;transition:transform .25s,border-color .25s}
+.coaching-editorial .coaching-member-button:hover{transform:translateY(-3px);border-color:#ff650080}
+.coaching-editorial .coaching-member-button strong{font-size:20px}
+.coaching-editorial .coaching-member-button small{font-size:12px;margin-top:8px}
+.coaching-editorial .coaching-member-button>span:last-child{flex:1}
+.coaching-editorial progress{accent-color:#ff6500;width:100%;height:7px;margin-top:12px}
+.coaching-editorial .coaching-avatar{width:64px;height:64px;border:1px solid #ff650059;background:linear-gradient(140deg,#614225,#191c1d)}
+.coaching-editorial .coaching-program-panel,.coaching-editorial .coaching-performance{padding:24px}
+.coaching-editorial .coaching-calendar-layout{grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr);gap:30px}
+.coaching-editorial .coaching-day{min-height:56px;background:#ffffff03;border:1px solid #ffffff0b}
+.coaching-editorial .coaching-agenda{max-height:430px}
+.coaching-editorial .coaching-agenda-event{padding:16px;background:linear-gradient(110deg,#252c2d,#141a1b);border:1px solid #ffffff14;transition:border-color .25s,transform .25s}
+.coaching-editorial .coaching-agenda-event:hover{border-color:#ff650070;transform:translateY(-2px)}
+.coaching-editorial .coaching-agenda-event strong{font-size:14px}
+.coaching-editorial .coaching-agenda-event span span{font-size:12px}
+.coaching-upcoming{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.coaching-editorial .coaching-dashboard{margin-bottom:22px}
+.coaching-editorial .coaching-chart{max-height:350px}
+.coaching-editorial .coaching-comparison{padding:18px 0;font-size:13px}
+.coaching-editorial .coaching-comparison strong{font-size:22px}
+.coaching-editorial .coaching-topbar{background:transparent;border:0;padding:16px clamp(16px,3vw,44px) 0;min-height:0}
+.coaching-editorial .coaching-search{width:min(520px,100%)}
+.coaching-editorial .coaching-card{animation:coaching-enter .4s ease both}
+@keyframes coaching-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:750px){.coaching-editorial .coaching-heading{min-height:170px;padding:22px 18px;gap:12px;flex-wrap:wrap}.coaching-editorial .coaching-heading:after{background:linear-gradient(90deg,#0b0d0ef5,#0b0d0e90)}.coaching-editorial .coaching-member-list,.coaching-upcoming,.coaching-editorial .coaching-calendar-layout{grid-template-columns:minmax(0,1fr)}.coaching-editorial .coaching-member-button{padding:18px;min-height:130px}.coaching-editorial .coaching-program-panel,.coaching-editorial .coaching-performance{padding:16px}.coaching-editorial .coaching-day{min-height:40px}.coaching-editorial .coaching-comparison strong{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.coaching-editorial *,.coaching-editorial *:before{animation:none!important;transition:none!important}}
+.coaching-editorial .coaching-member-button progress{appearance:none;display:block;border:0;border-radius:20px;overflow:hidden;background:#343a3b}
+.coaching-editorial .coaching-member-button progress::-webkit-progress-bar{background:#343a3b}
+.coaching-editorial .coaching-member-button progress::-webkit-progress-value{background:linear-gradient(90deg,#ff6500,#e39559);border-radius:20px}
+.coaching-editorial .coaching-member-button progress::-moz-progress-bar{background:#ff6500}
+/* Compact member sports experience. */
+.coaching-editorial[data-role="member"] .coaching-heading{min-height:145px;padding:20px 24px}
+.coaching-editorial[data-role="member"] .coaching-heading:after{background:linear-gradient(90deg,#0b0d0e 8%,#0b0d0eac 45%,#0b0d0e05)}
+.coaching-editorial .coaching-heading h1:focus:not(:focus-visible){outline:none}
+.coaching-editorial .coaching-heading h1:focus-visible{outline:2px solid #ff873c;outline-offset:5px}
+.sport-program-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.sport-program-card{position:relative;display:flex;align-items:stretch;overflow:hidden;text-align:left;border:1px solid #ffffff25;border-radius:12px;background:#1a2021;color:#f6f7f7;padding:0;min-height:155px;transition:transform .25s,border-color .25s}
+.sport-program-card:hover{transform:translateY(-3px);border-color:#ff650080}
+.sport-program-card[aria-pressed="true"]{border-color:#ff6500}
+.sport-program-card>img{width:32%;object-fit:cover;object-position:40% center;transition:transform .5s}
+.sport-program-card:hover>img{transform:scale(1.04)}
+.sport-program-copy{display:grid;align-content:center;gap:7px;padding:14px;min-width:0;flex:1;background:linear-gradient(130deg,#252b2c,#151a1b)}
+.sport-program-copy strong{font-size:16px;overflow-wrap:anywhere}
+.sport-program-copy small{color:#ffb17d;font-size:11px}
+.sport-program-copy time,.sport-program-copy>span{font-size:11px;color:#d4dadb}
+.coaching-editorial[data-role="member"] .coaching-metric{min-height:85px;padding:13px}
+.coaching-editorial[data-role="member"] .coaching-metric strong{font-size:24px}
+.coaching-editorial[data-role="member"] .coaching-member-heading,.coaching-editorial[data-role="member"] .coaching-tabs,.coaching-editorial[data-role="member"] .coaching-program-select{display:none}
+.coaching-editorial[data-role="member"] .coaching-program-panel{padding:18px}
+.coaching-editorial[data-role="member"] .coaching-program-table th,.coaching-editorial[data-role="member"] .coaching-program-table td{padding:10px 8px}
+.sport-exercise-image{width:62px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.coaching-editorial[data-role="member"] .coaching-exercise-symbol{display:none}
+.coaching-editorial[data-role="member"] .coaching-program-empty{min-height:150px}
+.coaching-editorial[data-role="member"] .coaching-chart{max-height:250px}
+.coaching-editorial[data-role="member"] .coaching-performance{max-width:1000px;margin:auto;padding:20px}
+.sport-agenda-image{width:65px;height:60px;object-fit:cover;border-radius:7px}
+.sport-calendar-legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;margin:12px 0;color:#ffb17d}
+.sport-calendar-legend span:last-child{color:#82d8a8}
+.coaching-editorial .coaching-day[data-done="true"]{background:#1b55352e;border-color:#539b6755;color:#a6eec1}
+.coaching-editorial .coaching-day[data-done="true"]:after{background:#82d8a8}
+@media(max-width:1000px){.sport-program-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sport-program-grid{grid-template-columns:1fr}.sport-program-card{min-height:125px}.coaching-editorial[data-role="member"] .coaching-heading{padding:18px;min-height:140px}.sport-exercise-image{width:42px;height:44px}.coaching-editorial[data-role="member"] .coaching-program-panel{padding:12px}.coaching-editorial[data-role="member"] .coaching-heading h1{font-size:25px}}
+.sport-volume{border-top:1px solid #ffffff15;padding-top:12px;margin:12px 0}.sport-volume h3{font-size:15px;margin:0}.sport-volume-bars{display:grid;gap:8px;max-height:180px;overflow:auto}.sport-volume-bars>div{display:grid;grid-template-columns:85px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:12px}.sport-volume-bars meter{width:100%;height:13px}.sport-volume-bars meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#ff6500,#efa35e)}.sport-volume-bars strong{text-align:right;font-size:12px}.sport-program-copy progress{appearance:none;display:block;border:0;border-radius:20px;overflow:hidden;background:#343a3b}.sport-program-copy progress::-webkit-progress-bar{background:#343a3b}.sport-program-copy progress::-webkit-progress-value{background:#ff6500}.sport-program-copy progress::-moz-progress-bar{background:#ff6500}
+@media(max-width:600px){.horizontal-layout .coaching-editorial[data-role="member"] .coaching-sidebar>nav{flex-wrap:wrap;gap:4px;overflow:visible}.horizontal-layout .coaching-editorial[data-role="member"] .coaching-sidebar>nav>button{flex:1 1 43%;white-space:normal;padding:8px;font-size:12px;gap:6px;min-width:0}.coaching-editorial[data-role="member"] .coaching-metrics{gap:8px}.coaching-editorial[data-role="member"] .coaching-metric small{line-height:1.4}}
+/* Member dashboard: composition of the approved December mockup. */
+.coaching-editorial[data-role="member"][data-view="dashboard"] .coaching-heading{border-radius:0;min-height:160px;margin-bottom:12px;padding:24px 32px}
+.coaching-editorial[data-role="member"][data-view="dashboard"] .coaching-heading h1{font-size:clamp(28px,2.7vw,42px);font-style:italic}
+.coaching-editorial[data-role="member"][data-view="dashboard"] .coaching-heading h1:first-letter{color:#ff923f}
+.coaching-editorial[data-role="member"][data-view="dashboard"] .coaching-page{max-width:1800px;padding-top:12px}
+.member-sport-dashboard .coaching-metrics{gap:12px;margin:12px 0 18px;max-width:1150px}
+.member-sport-dashboard .coaching-metric{min-height:72px!important;padding:10px 14px!important}
+.member-sport-dashboard .coaching-metric-icon{width:42px;height:42px}
+.member-sport-dashboard .coaching-metric strong{font-size:25px;margin:0 0 4px}
+.member-sport-dashboard .coaching-metric small{font-size:9px}
+.member-sport-columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.95fr);gap:16px;align-items:start}
+.member-sport-training,.member-sport-calendar{display:grid;gap:16px;min-width:0}
+.member-sport-dashboard .coaching-card{padding:16px}
+.member-sport-dashboard .coaching-section-heading{margin-bottom:12px}
+.member-sport-dashboard .coaching-card h2{font-size:18px}
+.member-sport-dashboard .sport-program-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.member-sport-dashboard .sport-program-card{min-height:138px;isolation:isolate}
+.member-sport-dashboard .sport-program-card>img{position:absolute;inset:0;width:100%;height:100%;object-position:center;z-index:-1}
+.member-sport-dashboard .sport-program-copy{padding:12px;background:linear-gradient(90deg,#0b0d0e35,#0b0d0eea);padding-left:22%;gap:6px}
+.member-sport-dashboard .sport-program-copy strong{font-size:14px}
+.member-sport-dashboard .sport-program-copy small{justify-self:end;border-radius:20px;padding:3px 8px;background:#1a4933;color:#b9f4d0}
+.member-sport-dashboard .coaching-program-title h3{font-size:15px}
+.member-sport-dashboard .coaching-program-title time{font-size:10px}
+.member-sport-dashboard .coaching-program-table{font-size:11px}
+.member-sport-dashboard .coaching-program-table caption{padding:8px 0}
+.member-sport-dashboard .coaching-exercise-name{gap:8px;min-width:125px}
+.member-sport-dashboard .coaching-exercise-name small{font-size:10px}
+.member-sport-dashboard .sport-exercise-image{width:64px;height:45px}
+.member-sport-dashboard .coaching-program-table td,.member-sport-dashboard .coaching-program-table th{padding:9px 5px!important}
+.member-sport-dashboard .coaching-notes{display:none}
+.member-sport-dashboard .badge-session-panel{margin-top:12px;padding:12px;background:transparent;border:0;border-top:1px solid #ffffff20;border-radius:0}
+.member-sport-dashboard .badge-session-panel h3{font-size:14px;margin:0 0 6px}
+.member-sport-dashboard .badge-session-panel p{font-size:11px;margin:6px 0;line-height:1.5}
+.member-sport-dashboard .badge-session-panel button{font-size:12px;min-height:34px;padding:7px 10px}
+.member-sport-dashboard .sport-compact-performance{padding:16px!important;background:linear-gradient(140deg,#1d2425,#0e1415)}
+.member-sport-dashboard .sport-compact-performance .coaching-section-heading{align-items:flex-start;flex-wrap:wrap}
+.member-sport-dashboard .sport-compact-performance .coaching-section-heading label{max-width:100%;width:100%}
+.member-sport-dashboard .sport-compact-performance .coaching-section-heading select{font-size:12px;padding:8px}
+.member-sport-dashboard .coaching-chart{max-height:210px;margin:8px 0}
+.member-sport-dashboard .coaching-muted{font-size:10px;line-height:1.5}
+.member-sport-dashboard .coaching-comparison{font-size:10px;gap:6px;padding:10px 0}
+.member-sport-dashboard .coaching-comparison strong{font-size:15px}
+.member-sport-dashboard .sport-volume h3{font-size:15px}
+.member-sport-dashboard .sport-volume-bars>div{grid-template-columns:65px minmax(0,1fr) 60px;font-size:10px;gap:5px}
+.member-sport-dashboard .sport-volume-bars strong{font-size:10px}
+.member-sport-dashboard .coaching-calendar-layout{grid-template-columns:1fr;gap:8px;margin-top:8px}
+.member-sport-dashboard .coaching-day{min-height:31px;padding:4px 0;font-size:11px}
+.member-sport-dashboard .coaching-calendar{gap:2px}
+.member-sport-dashboard .sport-calendar-legend{font-size:9px;gap:8px;margin:8px 0}
+.member-sport-dashboard .coaching-agenda{max-height:170px}
+.member-sport-dashboard .coaching-agenda-event{padding:9px;gap:8px}
+.member-sport-dashboard .coaching-agenda-event strong{font-size:12px}
+.member-sport-dashboard .coaching-agenda-event span span{font-size:10px}
+.member-sport-dashboard .sport-agenda-image{width:43px;height:43px}
+.member-next-session h2{color:#ff9b43;margin-bottom:12px}
+.member-next-session time{display:block;color:#d0d6d7;font-size:11px;margin-top:6px}
+.member-coach-note{border-color:#ff650060!important;background:linear-gradient(130deg,#2c2118,#111516)!important}
+.member-coach-note h2{display:flex;align-items:center;gap:8px}
+.member-coach-note p{font-size:12px;color:#ddd;line-height:1.6;white-space:pre-wrap;margin:12px 0 0}
+@media(max-width:1150px){.member-sport-columns{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.member-sport-calendar{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.member-sport-calendar>.coaching-calendar-card{grid-row:span 2}}
+@media(max-width:700px){.member-sport-columns{grid-template-columns:1fr}.member-sport-calendar{grid-column:auto;grid-template-columns:1fr}.member-sport-dashboard .sport-program-grid{grid-template-columns:1fr}.member-sport-dashboard .sport-program-card{min-height:115px}.member-sport-dashboard .coaching-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.member-sport-dashboard .coaching-card{padding:12px}.member-sport-dashboard .coaching-metric-icon{display:none}.coaching-editorial[data-role="member"][data-view="dashboard"] .coaching-heading{padding:20px;min-height:155px}.member-sport-dashboard .coaching-metric small{display:none}}
+.coaching-editorial[data-role="member"][data-view="dashboard"] .coaching-topbar{display:none}
+.member-sport-dashboard .sport-compact-performance .coaching-chart text{font-size:19px}
+.member-sport-dashboard .coaching-comparison small{display:block;color:#9be0b8;margin-top:5px}
+.member-sport-dashboard .sport-volume-bars meter{appearance:none;display:block;border:0;border-radius:20px;overflow:hidden;background:#323b3c}
+.member-sport-dashboard .sport-volume-bars meter::-webkit-meter-bar{background:#323b3c;border:0}
+.member-sport-dashboard .sport-volume-bars meter::-moz-meter-bar{background:#ff6500}
+.member-sport-dashboard .sport-compact-calendar .coaching-calendar-layout{margin-top:0}
+.member-sport-dashboard .sport-compact-calendar>.coaching-muted{margin-bottom:5px}
+@media(min-width:1151px){.member-sport-dashboard .coaching-program-table th:first-child{width:44%}.member-sport-dashboard .member-day-session .coaching-exercise-name{font-size:12px}.member-sport-dashboard .coaching-card h2{font-size:17px}}
+.coaching-workspace svg.sport-volume-chart{display:block;width:100%;height:auto;max-height:160px;color:#c5cccd}.sport-volume-chart text{fill:#c5cccd;font-size:12px}.sport-volume-chart rect{transition:opacity .2s}.sport-volume-chart rect:hover{opacity:.75}
+@media(max-width:600px){.coaching-editorial[data-role="member"] .coaching-program-table,.coaching-editorial[data-role="member"] .coaching-program-table tbody{display:block}.coaching-editorial[data-role="member"] .coaching-program-table thead{display:none}.coaching-editorial[data-role="member"] .coaching-program-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;border-bottom:1px solid #ffffff20}.coaching-editorial[data-role="member"] .coaching-program-table th{grid-column:1/-1}.coaching-editorial[data-role="member"] .coaching-program-table td,.coaching-editorial[data-role="member"] .coaching-program-table th{border:0;padding:5px!important}.coaching-editorial[data-role="member"] .coaching-program-table td:before{content:attr(data-label);display:block;font-size:10px;color:#b9c3c4;margin-bottom:4px}.coaching-editorial[data-role="member"] .coaching-program-table td:last-child{grid-column:2/-1;align-self:center;text-align:right}.coaching-editorial[data-role="member"] .coaching-table-wrap{overflow:visible}.coaching-editorial[data-role="member"] .sport-exercise-image{width:60px;height:45px}}
+/* Coach-only composition from the approved dashboard mockup. */
+.coaching-editorial[data-role="coach"] .coaching-page{max-width:1800px}
+.coaching-editorial[data-role="coach"][data-view="dashboard"] .coaching-topbar{display:none}
+.coaching-editorial[data-role="coach"][data-view="dashboard"] .coaching-heading{min-height:160px;padding:24px 32px;margin-bottom:16px}
+.coaching-editorial[data-role="coach"][data-view="dashboard"] .coaching-heading h1{font-style:italic}
+.coaching-editorial[data-role="coach"] .coaching-sidebar>nav{gap:6px;flex-wrap:wrap}
+.coaching-editorial[data-role="coach"] .coaching-nav-link{font-size:13px}
+.coach-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px;max-width:1300px}
+.coach-dashboard-stats .coaching-metric{min-height:82px;padding:12px 18px}
+.coach-dashboard-stats .coaching-metric strong{font-size:27px}
+.coach-dashboard-stats .coaching-metric-icon{width:48px;height:48px}
+.coach-dashboard-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.coach-dashboard-center,.coach-dashboard-right{display:grid;gap:16px;min-width:0}
+.coach-dashboard-premium .coaching-card{padding:18px}
+.coach-dashboard-premium .coaching-card h2{font-size:19px}
+.coach-dashboard-premium .coaching-section-heading{gap:8px;margin-bottom:18px;align-items:center;flex-wrap:wrap}
+.coach-dashboard-premium .coaching-text-button{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.coach-dashboard-member{display:flex;align-items:center;gap:14px;width:100%;padding:16px 12px;border:1px solid #ffffff1a;border-radius:12px;background:linear-gradient(130deg,#232a2b,#101516);color:#f4f6f6;text-align:left;margin-bottom:12px;transition:transform .25s,border-color .25s}
+.coach-dashboard-member:hover{transform:translateY(-2px);border-color:#ff650080}
+.coach-dashboard-member>span:nth-child(2){min-width:0;flex:1}
+.coach-dashboard-member strong{display:block;font-size:16px;overflow-wrap:anywhere}
+.coach-dashboard-member small{display:block;color:#cad2d3;font-size:11px;margin:6px 0}
+.coach-dashboard-member>.coaching-avatar{width:48px;height:48px;font-size:15px}
+.coach-dashboard-member>svg,.coach-program-tile>svg{width:18px;color:#ff933b}
+.coach-dashboard-premium progress,.coach-program-tile progress{appearance:none;display:block;width:100%;height:7px;overflow:hidden;border:0;border-radius:20px;background:#353c3d}
+.coach-dashboard-premium progress::-webkit-progress-bar,.coach-program-tile progress::-webkit-progress-bar{background:#353c3d}
+.coach-dashboard-premium progress::-webkit-progress-value,.coach-program-tile progress::-webkit-progress-value{background:linear-gradient(90deg,#ff6500,#eeaa62);border-radius:20px}
+.coach-dashboard-premium progress::-moz-progress-bar{background:#ff6500}
+.coach-program-tile{width:100%;display:flex;align-items:center;gap:14px;padding:0 12px 0 0;margin-bottom:12px;overflow:hidden;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(125deg,#222829,#0f1516);color:#f2f5f5;text-align:left;transition:transform .25s,border-color .25s}
+.coach-program-tile:hover{transform:translateY(-2px);border-color:#ff650080}
+.coach-program-tile[aria-pressed="true"]{border-color:#ff6500}
+.coach-program-tile>img{width:105px;height:88px;object-fit:cover;flex-shrink:0;transition:transform .5s}
+.coach-program-tile:hover>img{transform:scale(1.035)}
+.coach-program-tile>span{min-width:0;flex:1;padding:10px 0}
+.coach-program-tile strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.coach-program-tile small{display:block;color:#c3cccd;font-size:11px;line-height:1.5;margin-top:5px}
+.coach-dashboard-right .coaching-agenda-event{margin-top:9px;padding:12px;gap:10px}
+.coach-dashboard-right .coaching-agenda-event>svg{width:22px;color:#ff8c35}
+.coach-dashboard-right .coaching-agenda-event>span{flex:1;min-width:0}
+.coach-dashboard-right .coaching-agenda-event strong{font-size:13px;overflow-wrap:anywhere}
+.coach-dashboard-right .coaching-agenda-event span span{font-size:11px}
+.coach-quick-actions h2{margin-bottom:16px}
+.coach-analysis-selector,.coach-member-filter{display:flex;align-items:center;gap:12px;font-size:12px;color:#c6cdce;margin-bottom:12px;flex-wrap:wrap}
+.coach-analysis-selector select{flex:1;min-width:0}
+.coach-dashboard-analysis .coaching-performance{padding:18px!important;max-width:none}
+.coach-dashboard-analysis .coaching-section-heading{flex-wrap:wrap}
+.coach-dashboard-analysis .coaching-section-heading label{max-width:100%;width:100%}
+.coach-dashboard-analysis .coaching-chart{max-height:210px}
+.coach-dashboard-analysis .coaching-chart text{font-size:16px}
+.coach-dashboard-analysis .coaching-muted{font-size:11px}
+.coach-dashboard-analysis .coaching-comparison{font-size:11px;padding:10px 0}
+.coach-dashboard-analysis .coaching-comparison strong{font-size:18px}
+.coach-dashboard-analysis .coaching-comparison small{display:block;color:#a6e2b9;margin-top:5px}
+.coach-program-catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;margin-bottom:20px}
+.coach-program-catalogue>.button-primary{align-self:center;justify-self:start}
+.coach-form-step{font-size:12px;font-weight:700;color:#ffad75;border-bottom:1px solid #ffffff15;padding:12px 0 8px}
+.coach-form-recap{font-size:13px;padding:12px;border-radius:8px;background:#ff650010;color:#e9dfd6}
+.coaching-editorial[data-role="coach"] .coach-program-form{margin:0 0 22px;padding:22px}
+.coaching-editorial[data-role="coach"] .coach-program-form .coaching-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+.coaching-editorial[data-role="coach"] .coach-program-form>.coaching-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.coaching-editorial[data-role="coach"] .health-coach-embedded{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff18}
+.coaching-editorial[data-role="coach"] .health-coach-embedded .health-sharing-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.coaching-editorial[data-role="coach"] .health-coach-embedded .health-sharing-card{padding:18px;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(140deg,#12312f50,#121819)}
+.coaching-editorial[data-role="coach"] .health-coach-embedded .health-sharing-card:last-child{background:linear-gradient(140deg,#4f2c1450,#121819)}
+.coaching-editorial[data-role="coach"][data-view="calendar"] .coaching-calendar-card{max-width:1100px;margin:auto}
+@media(max-width:1150px){.coach-dashboard-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.coach-dashboard-right{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.coach-program-catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}.coach-dashboard-stats{gap:10px}}
+@media(max-width:700px){.coach-dashboard-columns,.coach-dashboard-right,.coach-program-catalogue{grid-template-columns:1fr}.coach-dashboard-right{grid-column:auto}.coach-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.coach-dashboard-stats .coaching-metric-icon{display:none}.coach-dashboard-stats .coaching-metric{padding:12px}.coach-dashboard-stats .coaching-metric strong{font-size:24px}.coach-dashboard-premium .coaching-card{padding:14px}.coaching-editorial[data-role="coach"] .health-coach-embedded .health-sharing-columns{grid-template-columns:1fr}.coaching-editorial[data-role="coach"] .coach-program-form .coaching-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.horizontal-layout .coaching-editorial[data-role="coach"] .coaching-sidebar>nav{flex-wrap:wrap;overflow:visible}.horizontal-layout .coaching-editorial[data-role="coach"] .coaching-sidebar>nav>button{flex:1 1 43%;white-space:normal;min-width:0;font-size:12px;padding:8px}.coach-program-tile>img{width:85px;height:86px}}
+/* The dashboard stays a summary; full analysis remains in Performances. */
+.coach-dashboard-analysis .sport-volume{display:none}
+.coach-dashboard-analysis .coaching-chart{max-height:160px!important;margin:6px 0}
+.coach-dashboard-analysis .coaching-performance>.coaching-muted{font-size:10px;line-height:1.45}
+.coach-dashboard-analysis .coaching-comparison{padding:10px 0}
+.coach-dashboard-analysis .coaching-results-table{padding-top:8px}
+.coach-dashboard-analysis .coaching-performance{min-height:0}
