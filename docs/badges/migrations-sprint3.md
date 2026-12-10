@@ -1,3 +1,5 @@
+> Livraison actuelle : utiliser [le guide commun Sprint 3](../../database/MIGRATION_SPRINT3.md) et son SQL complet. Les constats datés ci-dessous décrivent les étapes historiques de validation.
+
 # Préparation des migrations Sprint 3 — aucune exécution sur la base habituelle
 
 Document préparé le 8 décembre 2026. **Ne pas exécuter automatiquement cette liste.** Vérifier les migrations réellement manquantes sur `fitness_franchise` avec l’équipe et obtenir l’autorisation. Aucun dump réel ni migration habituelle n’a été exécuté pendant cette mission.

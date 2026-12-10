@@ -39,7 +39,7 @@ export function resolveSessionPage(page, user, role, loading, search) {
 }
 
 export function resolveRolePage(page, user, role, loading, sessionChanged = false) {
-  const requiredRole = { activities: 'MEMBER', statistics: 'MEMBER', nutrition: 'MEMBER', wellness: 'MEMBER', coach: 'COACH', admin: 'ADMIN',
+  const requiredRole = { activities: 'MEMBER', statistics: 'MEMBER', health: 'MEMBER', nutrition: 'MEMBER', wellness: 'MEMBER', coach: 'COACH', admin: 'ADMIN',
     'admin-members': 'ADMIN', 'admin-coaches': 'ADMIN', 'admin-assignments': 'ADMIN',
     'admin-equipment': 'ADMIN' }[page]
   const allowedRoles = page === 'training' ? ['MEMBER', 'COACH']

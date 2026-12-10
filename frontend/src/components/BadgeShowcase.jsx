@@ -4,7 +4,7 @@ import BadgeCelebration from './BadgeCelebration.jsx'
 import { trophyDate, trophyProgress } from '../utils/badgeTrophies.js'
 import './SportBadges.css'
 
-export default function BadgeShowcase({ data, celebration, onDismiss = () => {}, children, initialCollection = false, compactProfile = false, deduplicated = false }) {
+export default function BadgeShowcase({ data, celebration, onDismiss = () => {}, children, initialCollection = false, compactProfile = false, deduplicated = false, progressCard = false }) {
   const id = useId()
   const [collection, setCollection] = useState(initialCollection)
   const [filter, setFilter] = useState('ALL')
@@ -28,13 +28,25 @@ export default function BadgeShowcase({ data, celebration, onDismiss = () => {},
   function card(badge) {
     const date = badge.unlocked ? trophyDate(badge.acquiredAt) : null
     const position = trophyProgress(data, badge)
+    const displayDate=progressCard && date ? new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeZone:'Europe/Paris'}).format(new Date(badge.acquiredAt)) : date
     return <article className="sport-badge-card" key={badge.code} data-unlocked={badge.unlocked} aria-labelledby={`${id}-${badge.code}`}>
       <TrophyMedal code={badge.code} muted={!badge.unlocked} /><h4 id={`${id}-${badge.code}`}>{badge.name}</h4>
       <p className="trophy-criterion">{badge.threshold} séance{badge.threshold > 1 ? 's' : ''} terminée{badge.threshold > 1 ? 's' : ''}</p>
       <span className="badge-state"><TrophyStateIcon unlocked={badge.unlocked} />{badge.unlocked ? 'Obtenu' : known ? 'Verrouillé' : 'État non vérifié'}</span>
-      {badge.unlocked ? date && <p className="trophy-earned-date">Obtenu le <time dateTime={badge.acquiredAt}>{date}</time></p> : compactProfile ? null : position ? <div className="trophy-card-progress"><progress className="trophy-progress" max={badge.threshold} value={position.completed} aria-label={`Progression ${badge.name}`} /><p>{position.completed} sur {badge.threshold} séances terminées</p></div> : <p className="trophy-pending">Progression indisponible</p>}
+      {badge.unlocked ? date && <p className="trophy-earned-date">Obtenu le <time dateTime={badge.acquiredAt}>{displayDate}</time></p> : compactProfile ? null : position ? <div className="trophy-card-progress"><progress className="trophy-progress" max={badge.threshold} value={position.completed} aria-label={`Progression ${badge.name}`} /><p>{position.completed} sur {badge.threshold} séances terminées</p></div> : <p className="trophy-pending">Progression indisponible</p>}
     </article>
   }
+  const celebrationDialog = celebration && <BadgeCelebration key={celebration.id} celebration={celebration} onClose={onDismiss} onCollection={openCollection} />
+  if(progressCard) return <section id="profil-badges" tabIndex={-1} className="profile-form sport-badges sport-progress-card" aria-labelledby={`${id}-title`}>
+    <header className="sport-progress-heading"><p className="badge-kicker">VOTRE PARCOURS</p><h2 id={`${id}-title`}>Ma progression sportive</h2></header>
+    <div className="sport-progress-numbers"><div><strong>{data.completionAvailable ? data.completedSessions : '—'}</strong><span>Séances terminées</span></div><p>{known ? `${earned} / ${badges.length}` : '—'} <span>trophées obtenus</span></p></div>
+    <div className="sport-badge-grid" id={`${id}-collection`}>{badges.map(card)}</div>
+    <section className="sport-progress-next" aria-label={complete?'Collection complète':'Prochain trophée'}><p className="badge-kicker">{complete?'Collection complète':'Prochain trophée'}</p><h3>{complete?'Tous vos trophées sont acquis':target.name}</h3>{!complete && <p className="sport-progress-threshold">Palier : {target.threshold} séance{target.threshold>1?'s':''} terminée{target.threshold>1?'s':''}</p>}{progress && !complete && <><progress className="trophy-progress" max={target.threshold} value={progress.completed} aria-label={`Progression vers ${target.name}`} /><p><strong>{progress.completed} sur {target.threshold}</strong> · Encore {progress.remaining} séance{progress.remaining>1?'s':''}</p></>}</section>
+    {!data.completionAvailable && <p className="badge-dependency" role="status">Le suivi des trophées sera disponible après l’intégration des séances terminées. Aucune progression estimée n’est affichée.</p>}
+    {children}
+    <p className="sport-progress-note">Seules les séances réellement terminées comptent. Les trophées obtenus et leurs dates restent conservés après une correction.</p>
+    {celebrationDialog}
+  </section>
   return <section className={`profile-form sport-badges${compactProfile ? ' sport-badges-compact' : ''}`} aria-labelledby={`${id}-title`}>
     {compactProfile ? <header className="badge-compact-heading"><h2 id={`${id}-title`}>Mes badges</h2><p>Chaque séance terminée vous rapproche du prochain trophée.</p></header> : <>
     <header className="badge-editorial-banner"><img src="/images/home-premium/hero.png" alt="" /><div><p className="badge-kicker">FITNESS FRANCHISE · MES BADGES</p><h2 id={`${id}-title`}>{collection ? <>Ma collection de <span>badges</span></> : <>Mes récompenses <span>sportives</span></>}</h2><p>{collection ? 'Votre parcours, un trophée après l’autre.' : 'Progressez, relevez des défis et célébrez vos séances terminées.'}</p></div></header>
@@ -50,6 +62,6 @@ export default function BadgeShowcase({ data, celebration, onDismiss = () => {},
 
     {!compactProfile && collection && <><div className="badge-collection-toolbar"><div className="badge-filters" aria-label="Filtrer les badges">{[['ALL', 'Tous', badges.length], ['EARNED', 'Obtenus', known ? earned : '—'], ['LOCKED', 'À débloquer', known ? badges.length - earned : '—']].map(([key, label, count]) => <button className="profile-cancel-button" type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} ({count})</button>)}</div><label>Ordre de progression<select value={descending ? 'DESC' : 'ASC'} onChange={event => setDescending(event.target.value === 'DESC')}><option value="ASC">Du premier au dernier palier</option><option value="DESC">Du dernier au premier palier</option></select></label></div><div className="sport-badge-grid">{visible.map(card)}</div>{!visible.length && <p className="badge-empty">{known ? filter === 'EARNED' ? 'Votre premier trophée vous attend. Chaque séance terminée vous rapproche du prochain palier.' : 'Votre collection est complète : tous les trophées sont obtenus.' : 'Les récompenses ne peuvent pas encore être vérifiées.'}</p>}</>}
     <p className="trophy-footer-note">Seules les séances réellement terminées comptent. La progression actuelle peut évoluer après une correction ; les trophées déjà obtenus et leurs dates restent conservés.</p>
-    {celebration && <BadgeCelebration key={celebration.id} celebration={celebration} onClose={onDismiss} onCollection={openCollection} />}
+    {celebrationDialog}
   </section>
 }

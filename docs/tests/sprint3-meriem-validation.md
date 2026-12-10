@@ -1,3 +1,5 @@
+> Livraison actuelle : utiliser [le guide commun Sprint 3](../../database/MIGRATION_SPRINT3.md) et son SQL complet. Les constats datés ci-dessous décrivent les étapes historiques de validation.
+
 # Sprint 3 — bilan local de Meriem
 
 Audit du 9 novembre 2026. Dépôt local Fitness_Franchise-, branche **main**.
@@ -17,7 +19,7 @@ présumer des numéros des tickets distants non consultés.
 | 2 | Plusieurs blessures | Ajout, modification et suppression indépendants, anciens textes, F5 vérifiés. |
 | 3 | Plusieurs allergies | Suggestions et texte libre, précision/catégorie, CRUD et F5 vérifiés. |
 | 4 | Limitations physiques | Mouvement et adaptation, CRUD indépendant, F5 vérifiés. |
-| 5 | Partage coach | **Bloqué par intégration équipe**. Aucun partage activé. |
+| 5 | Partage coach | **Implémenté et testé sur base isolée** ; navigation coach et installation équipe à coordonner. Voir `docs/sante/validation.md`. |
 | 6 | Journal des repas | Dates, CRUD, bilan consommé, F5 et confidentialité vérifiés. |
 | 7 | Catalogue et calculs | Source USDA, cru/cuit, grammes, quatre valeurs, null/zéro/partiel, références historiques vérifiés. Catalogue habituel encore à 13 : script +30 à appliquer. |
 | 8 | Recettes et photos | GET authentifié 200 avec état vide sur backend à jour isolé ; CRUD privé, ajout au journal, photos, F5 et mobile vérifiés. Migrations photo manquantes sur base habituelle. |
@@ -159,21 +161,9 @@ depuis la racine, dans un terminal distinct.
 
 ### Coach — Wissame et Lamia
 
-Le schéma local ne fournit pas de table de rattachement. `AccountService` crée
-les autorités Spring avec `.roles("MEMBER")`, même si la table adherents possède
-une colonne role. Aucun principal coach authentifié utilisable n’a donc été trouvé.
-À intégrer par l’équipe :
+L’intégration actuelle fournit les rôles MEMBER/COACH et la table `coach_members`. Le module Santé vérifie ce rattachement à chaque lecture coach et lie chaque consentement à un couple précis. Les partages médicaux et nutritionnels, la révocation, le changement A → B → A et les refus croisés sont implémentés et testés sur la base isolée.
 
-- Identifiant stable du coach et autorité vérifiée côté serveur, sans attribuer
-  un rôle à partir d’un champ envoyé par le navigateur.
-- Relation coach–adhérent active avec dates/état et procédure de fin de rattachement.
-- Point d’accès serveur permettant de vérifier cette relation à chaque lecture.
-
-Après intégration, les consentements devront distinguer taille, poids et chaque
-`health_items.id`, rester privés par défaut, être révocables et vérifier le rôle,
-la relation active et les autorisations à chaque requête. Les tests coach rattaché,
-autre coach, révocation et rupture **restent à écrire/exécuter** lors de cette
-intégration. Aucune fausse autorisation n’a été introduite pour simuler leur réussite.
+Voir [le rapport Santé actuel](../sante/validation.md) et [la coordination du trigger](../sante/coordination-rattachement.md). Restent à coordonner avec Lamia : le montage de `CoachHealthView` dans ses pages et une autorisation séparée avant installation sur la base d’équipe. Les autres sections de ce rapport décrivent leur validation historique.
 
 ### Fin de séance — équipe en charge de Mes séances
 
@@ -223,7 +213,7 @@ stables ; les badges acquis ne sont pas révoqués si l’historique est retiré
 - À faire sur l’installation habituelle après SQL : redémarrage, reconnexion et
   vérification de Mes recettes dans son navigateur. Le 404 historique n’a pas été
   reproduit avec le code à jour isolé ; la base habituelle n’a pas été migrée.
-- À faire avec l’équipe : vraies fins de séance et vrais coachs/rattachements.
+- À coordonner : vraies fins de séance ; pour Santé, montage du composant coach et installation équipe des migrations déjà testées en isolé.
 
 Commandes frontend depuis `frontend/` :
 
@@ -266,7 +256,7 @@ pas les grammes du plat.
 
 - **0:00–0:50** — Mon profil, Espace santé. Enregistrer 172 cm/66 kg, ajouter une
   blessure fictive et une allergie Latex fictive, montrer la modification séparée.
-  Montrer « Privé » et le partage indisponible, sans annoncer un accès coach actif.
+  Pour la version actuelle Santé, utiliser le scénario réel de `docs/sante/demarrage-windows.md` ; sans coach/protection active, le partage reste indisponible.
 - **0:50–2:10** — Ma nutrition, Mes recettes. Montrer la recette à 579 kcal pour
   le plat ; ajouter au journal une portion, 289,5 kcal. Modifier à 1,5 portion,
   enregistrer, F5 : 434,25 kcal. La recette seule n’augmentait pas le bilan.
@@ -327,5 +317,5 @@ sont fictifs ; vérifier encore l’index avant commit. Aucun secret n’a été
 aux nouveaux fichiers de cette étape.
 
 Titre de PR proposé : **feat(sprint3): dossier santé, nutrition et socle des badges sportifs**.
-Le texte doit conserver les deux dépendances ouvertes (coach et fin de séance),
+Le texte doit distinguer la coordination du montage coach (partage testé en isolé) et la dépendance de fin de séance,
 afin que Wissame et Lamia puissent évaluer ce qui est prêt et ce qui reste à intégrer.

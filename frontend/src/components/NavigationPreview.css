@@ -1,0 +1,85 @@
+/* Opt-in development preview. Default navigation is not affected. */
+.navigation-preview { --horizontal-height:76px; }
+.horizontal-preview { position:fixed;inset:0 0 auto;z-index:2000;display:flex;align-items:center;gap:18px;height:76px;padding:12px clamp(16px,2vw,32px);border-bottom:1px solid #ffffff18;background:#080a0bf5;backdrop-filter:blur(14px);color:#f4f5f5;font:12px 'Segoe UI',Arial,sans-serif;box-sizing:border-box; }
+.horizontal-preview * { box-sizing:border-box; }
+.horizontal-preview button { font:inherit;cursor:pointer; }
+.horizontal-preview button:focus-visible { outline:2px solid #ffad75;outline-offset:3px; }
+.horizontal-brand { flex-shrink:0;display:flex;align-items:center;max-width:160px;padding:0;border:0;background:transparent;color:#fff; }
+.horizontal-brand .brand-mark-emblem { width:48px;height:44px; }
+.horizontal-brand .brand-mark-emblem img { width:80px; }
+.horizontal-brand .brand-mark-name { font-size:15px; }
+.app .horizontal-preview .brand-mark-name,.app .horizontal-preview .brand-mark-name > span { color:#f4f5f5; }
+.app .horizontal-preview .brand-mark-dot { color:#ff6500; }
+.horizontal-brand .brand-mark-name > span { font-size:9px; }
+.horizontal-links { display:flex;align-items:stretch;gap:clamp(8px,1vw,18px);flex:1;min-width:0;overflow:auto;scrollbar-width:thin; }
+.horizontal-links > button { position:relative;min-height:44px;flex-shrink:0;padding:12px 0;border:0;background:transparent;color:#b9c1c5;font-size:12px;font-weight:600;white-space:nowrap;transition:color 180ms; }
+.horizontal-links > button::after { content:'';position:absolute;bottom:2px;inset-inline:0;height:2px;border-radius:2px;background:#ff6500;transform:scaleX(0);transform-origin:left;transition:transform 180ms; }
+.horizontal-links > button[aria-current='page'] { color:#ff8738; }
+.horizontal-links > button[aria-current='page']::after,.horizontal-links > button:hover::after { transform:scaleX(1); }
+.horizontal-links > button:hover { color:#f4f5f5; }
+.horizontal-account { display:flex;align-items:center;gap:12px;flex-shrink:0; }
+.horizontal-exit { min-height:32px;padding:6px 8px;border:1px solid #ffffff25;border-radius:4px;background:transparent;color:#adb8bf;font-size:10px!important; }
+.horizontal-notification { display:grid;place-items:center;width:22px; }
+.horizontal-notification svg { width:22px;height:22px; }
+.horizontal-account-toggle { display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:#e0e5e7; }
+.horizontal-account-toggle > svg { width:16px;height:16px; }
+.horizontal-account-name { display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
+.horizontal-avatar { display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border:1px solid #ff650080;border-radius:50%;background:#14191b;color:#f4f5f5;font-size:14px; }
+.horizontal-avatar img { width:100%;height:100%;object-fit:cover; }
+.horizontal-account-menu { position:absolute;right:24px;top:66px;display:grid;min-width:220px;max-width:calc(100vw - 32px);padding:10px;border:1px solid #ffffff25;border-radius:6px;background:#111719;box-shadow:0 10px 24px #0005; }
+.horizontal-account-menu[hidden] { display:none; }
+.horizontal-account-menu p { margin:4px 8px 10px;color:#e2e7e9; }
+.horizontal-account-menu small { display:block;margin-top:5px;color:#9daab2;font-size:10px; }
+.horizontal-account-menu button { min-height:40px;padding:10px 8px;border:0;border-top:1px solid #ffffff10;background:transparent;text-align:left;color:#c7d0d5; }
+.horizontal-account-menu button:hover { color:#ff9b59;background:#ffffff03; }
+.horizontal-hamburger { display:none; }
+/* Reclaim the sidebar's space; content and its interactions are unchanged. */
+.app.navigation-preview .member-profile { inset:76px 0 0;height:calc(100dvh - 76px);display:block;grid-template-columns:none; }
+.navigation-preview .member-profile > .profile-sidebar,
+.navigation-preview .member-profile > .profile-menu-backdrop,
+.navigation-preview .profile-topbar,
+.navigation-preview .statistics-sidebar,
+.navigation-preview .statistics-topbar,
+.navigation-preview .statistics-menu-backdrop,
+.navigation-preview .member-toolbar { display:none!important; }
+.navigation-preview .profile-content-column { min-height:100%; }
+.navigation-preview .profile-main { width:100%;max-width:1440px;margin:0 auto;padding-inline:clamp(16px,3vw,44px); }
+.app.navigation-preview .statistics-experience { inset:76px 0 0;height:calc(100dvh - 76px);display:block;grid-template-columns:none; }
+.navigation-preview .statistics-page-column { min-width:0;height:100%; }
+.navigation-preview .statistics-main { width:100%;max-width:1440px;margin-inline:auto; }
+.app.app-shell.navigation-preview .content-layout,.app.app-shell.app-coaching.navigation-preview .content-layout { padding-top:76px; }
+.navigation-preview .content-layout .top-navigation { display:none; }
+.navigation-preview > .top-navigation,.navigation-preview > .topbar { display:none; }
+.navigation-preview .franchise-home > .fh-header,
+.navigation-preview > .fh-header { display:none; }
+.navigation-preview .coaching-workspace { display:block;min-height:calc(100dvh - 76px); }
+.navigation-preview .coaching-sidebar { position:static;display:block!important;width:100%!important;height:auto!important;padding:8px 24px!important;border-right:0;border-bottom:1px solid #ffffff15;box-shadow:none!important; }
+.navigation-preview .coaching-sidebar :is(.coaching-brand,.coaching-role,.coaching-sidebar-links,.coaching-sidebar-bottom) { display:none; }
+.navigation-preview .coaching-sidebar > nav { display:flex;gap:12px;overflow:auto; }
+.navigation-preview .coaching-sidebar > nav > button { width:auto;flex-shrink:0;min-height:40px;margin:0;white-space:nowrap; }
+.navigation-preview .coaching-topbar :is(.coaching-mobile-menu,.coaching-account) { display:none; }
+@media(max-width:1250px) { .horizontal-account-name { display:none; }.horizontal-preview{gap:14px}.horizontal-notification{display:none} }
+@media(max-width:900px) {
+ .horizontal-preview { padding:10px 16px;gap:12px;height:66px; }
+ .horizontal-brand { margin-right:auto; }
+ .horizontal-hamburger { display:grid;place-items:center;order:3;min-height:44px;min-width:40px;padding:8px;border:1px solid #ffffff20;border-radius:4px;background:transparent;color:#e0e5e7; }
+ .horizontal-hamburger svg { width:22px;height:22px; }
+ .horizontal-links { display:none;position:absolute;top:66px;left:0;right:0;max-height:calc(100dvh - 66px);overflow:auto;padding:12px 16px;border-bottom:1px solid #ffffff20;background:#0b0f10; }
+ .horizontal-links[data-open='true'] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px; }
+ .horizontal-links > button { text-align:left;padding:14px 4px; }
+ .horizontal-account { gap:6px; }
+ .horizontal-notification { display:grid;width:20px; }
+ .horizontal-notification svg { width:20px;height:20px; }
+ .horizontal-brand .brand-mark-emblem { width:34px;height:34px; }
+ .horizontal-brand .brand-mark-emblem img { width:62px; }
+ .horizontal-brand .brand-mark-name { font-size:12px; }
+ .horizontal-brand .brand-mark-name > span { font-size:7px; }
+ .horizontal-account-toggle > svg { display:none; }
+ .horizontal-account-menu { top:58px;right:16px; }
+ .horizontal-exit { padding:6px;font-size:9px!important; }
+ .app.navigation-preview :is(.member-profile,.statistics-experience) { inset:66px 0 0;height:calc(100dvh - 66px); }
+ .app.app-shell.navigation-preview .content-layout,.app.app-shell.app-coaching.navigation-preview .content-layout { padding-top:66px; }
+ .navigation-preview .coaching-workspace { min-height:calc(100dvh - 66px); }
+ .navigation-preview .coaching-sidebar { padding-inline:12px!important; }
+}
+@media(prefers-reduced-motion:reduce) { .horizontal-preview * { transition:none!important;animation:none!important; } }

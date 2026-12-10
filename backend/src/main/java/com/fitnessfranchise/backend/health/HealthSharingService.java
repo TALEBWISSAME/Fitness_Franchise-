@@ -45,7 +45,7 @@ public class HealthSharingService {
     }
     private Coach assigned(long member,boolean write) {
         if(!table("coach_assignments"))return null;
-        var list=db.query("SELECT c.id,c.display_name FROM public.coach_assignments cm JOIN public.adherents c ON c.id=cm.coach_id WHERE cm.member_id=? AND c.role='COACH' FOR "+(write?"UPDATE":"SHARE")+" OF cm",
+        var list=db.query("SELECT c.id,c.display_name FROM public.coach_assignments cm JOIN public.adherents c ON c.id=cm.coach_id JOIN public.adherents m ON m.id=cm.member_id WHERE cm.member_id=? AND c.role='COACH' AND NOT c.blocked AND m.role='MEMBER' AND NOT m.blocked FOR "+(write?"UPDATE":"SHARE")+" OF cm",
             (r,n)->new Coach(r.getLong(1),r.getString(2)),member);
         return list.isEmpty()?null:list.getFirst();
     }
@@ -90,14 +90,14 @@ public class HealthSharingService {
     public List<Coach> members(String email) {
         var a=account(email,Role.COACH);
         if(!table("coach_assignments"))return List.of();
-        return db.query("SELECT m.id,m.display_name FROM public.coach_assignments cm JOIN public.adherents m ON m.id=cm.member_id WHERE cm.coach_id=? AND m.role='MEMBER' ORDER BY m.id",(r,n)->new Coach(r.getLong(1),r.getString(2)),a.id());
+        return db.query("SELECT m.id,m.display_name FROM public.coach_assignments cm JOIN public.adherents m ON m.id=cm.member_id WHERE cm.coach_id=? AND m.role='MEMBER' AND NOT m.blocked ORDER BY m.id",(r,n)->new Coach(r.getLong(1),r.getString(2)),a.id());
     }
     public SharedRecord read(String email,long memberId) {
         var a=account(email,Role.COACH);
         if(!available())throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Partage indisponible");
         var coach=assigned(memberId,false);
         if(coach==null||coach.id()!=a.id())throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        var owner=db.query("SELECT email FROM public.adherents WHERE id=? AND role='MEMBER'",(r,n)->r.getString(1),memberId);
+        var owner=db.query("SELECT email FROM public.adherents WHERE id=? AND role='MEMBER' AND NOT blocked",(r,n)->r.getString(1),memberId);
         if(owner.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         var consent=state(memberId,coach);
         var measurements=new LinkedHashMap<String,BigDecimal>();

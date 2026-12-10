@@ -60,6 +60,16 @@ test('the training workspace is available only to authenticated members and coac
   assert.equal(resolveRolePage(page, user, 'UNKNOWN', false), 'login')
 })
 
+test('the health workspace is reserved to authenticated members', () => {
+  const page = pageFromPath('/health')
+  assert.equal(page, 'health')
+  assert.equal(resolveRolePage(page, null, null, true), 'session-loading')
+  assert.equal(resolveRolePage(page, null, null, false), 'login')
+  assert.equal(resolveRolePage(page, user, 'MEMBER', false), page)
+  assert.equal(resolveRolePage(page, user, 'COACH', false), 'coach')
+  assert.equal(resolveRolePage(page, user, 'ADMIN', false), 'admin')
+})
+
 test('confirmation resend resumes on the MEMBER profile after authentication', () => {
   const search = '?email-confirmation=resend'
   assert.equal(resolveSessionPage('profile', null, null, false, search), 'login')

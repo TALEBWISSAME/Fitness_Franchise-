@@ -70,6 +70,13 @@ class HealthSharingPostgresTest {
         expectStatus(()->sharing.choose(ae,"item",Long.toString(foreign.id()),yes()),404);
         expectStatus(()->sharing.choose(ae,"measurement","heightCm",new HealthSharingController.Choice(d,true)),409);
     }
+    @Test void blockedMemberIsHiddenFromCoachAndHealthReadsAreRejected(){
+        sharing.choose(ae,"measurement","heightCm",yes());
+        db.update("UPDATE public.adherents SET blocked=TRUE WHERE id=?",a);
+        assertThat(sharing.members(ce)).noneMatch(member->member.id()==a);
+        expectStatus(()->sharing.read(ce,a),404);
+    }
+
     @Test void changesClearOnlyAffectedMedicalConsentsAndDeletionCascades(){
         var injury=medical.add(ae,new ItemRequest(Category.INJURY,"Fictif"));
         sharing.choose(ae,"measurement","heightCm",yes());sharing.choose(ae,"measurement","weightKg",yes());sharing.choose(ae,"item",Long.toString(injury.id()),yes());

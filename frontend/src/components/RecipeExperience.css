@@ -1,0 +1,163 @@
+/* Recipe discovery and private cookbook only. Other Nutrition views are untouched. */
+.recipe-ui-icon { width:20px;height:20px;flex-shrink:0; }
+.recipe-editorial-search { display:flex;flex-direction:column;gap:8px;min-width:0;width:min(100%,520px);font-size:11px;color:#b9c6cc; }
+.recipe-search-control { display:flex;align-items:center;gap:12px;min-width:0;min-height:50px;padding:0 14px;border:1px solid #ffffff24;border-radius:7px;background:#111719;transition:border-color 180ms,box-shadow 180ms; }
+.recipe-search-control:focus-within { border-color:#ff8c43;box-shadow:0 0 0 3px #ff650014; }
+.recipe-search-control > svg { width:19px;color:#9eb0b9; }
+.app .member-profile .nutrition-surface .recipe-search-control input { min-width:0;width:100%;height:48px;min-height:48px;padding:8px 0;border:0;border-radius:0;background:transparent;color:#edf2f4;font-size:14px;box-shadow:none;outline-offset:0; }
+.recipe-search-control input:focus-visible { outline:1px solid #ff944d;outline-offset:2px; }
+.recipe-search-control input::-webkit-search-cancel-button { display:none; }
+.recipe-search-control > button { display:grid;place-items:center;flex-shrink:0;min-width:36px;min-height:36px;border:0;border-radius:4px;padding:8px;background:transparent;color:#bac7ce;cursor:pointer; }
+.recipe-search-control > button svg { width:16px;height:16px; }
+.recipe-text-action { display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 0;border:0;background:transparent;color:#b9c7ce;cursor:pointer;font:600 11px 'Segoe UI',Arial,sans-serif;transition:color 180ms; }
+.recipe-text-action:hover { color:#ffad75; }
+.recipe-text-action:disabled { opacity:.5;cursor:default; }
+.recipe-discovery-toolbar { display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:20px 0; }
+.recipe-discovery-access { display:flex;gap:18px; }
+.recipe-discovery-access svg { width:16px;height:16px; }
+.app .member-profile .nutrition-surface .recipe-discovery-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:26px auto;max-width:1300px; }
+.recipe-discovery-card { min-width:0;display:flex;flex-direction:column;border:1px solid #ffffff25;border-radius:6px;overflow:hidden;background:linear-gradient(145deg,#14191b,#0a0e0f);transition:transform 200ms,border-color 200ms,box-shadow 200ms,opacity 450ms;transition-delay:0s,0s,0s,var(--recipe-delay,0s); }
+.recipe-discovery-card[data-recipe-reveal='pending'] { opacity:0;transform:translateY(12px); }
+.recipe-discovery-photo { position:relative;height:210px;overflow:hidden;background:#15191b; }
+.recipe-discovery-photo::after { content:'';position:absolute;inset:0;background:linear-gradient(0deg,#111617,transparent 65%);pointer-events:none; }
+.recipe-discovery-photo img { width:100%;height:100%;object-fit:cover;transition:transform 350ms; }
+.recipe-discovery-photo > span { position:absolute;top:15px;right:15px;padding:6px 8px;background:#080a0bbd;color:#e5e8e9;font-size:10px; }
+.recipe-discovery-content { display:flex;flex-direction:column;align-items:flex-start;flex:1;position:relative;padding:0 22px 22px; }
+.recipe-discovery-icon { display:grid;place-items:center;flex-shrink:0;width:56px;height:56px;padding:14px;margin-top:-29px;margin-bottom:17px;border:1px solid #ff650038;border-radius:50%;background:#090d0e;color:#ff6500; }
+.recipe-discovery-icon svg { width:28px;height:28px; }
+.app .member-profile .nutrition-surface .recipe-discovery-content h3 { margin:0 0 13px;font-size:19px;line-height:1.25;font-weight:750;letter-spacing:-.5px;overflow-wrap:anywhere; }
+.recipe-discovery-content p { margin:0 0 23px;font-size:12px;line-height:1.8;color:#adb4b7; }
+.recipe-discovery-content button { display:flex;align-items:center;justify-content:space-between;width:100%;gap:14px;min-height:44px;padding:12px 0 0;margin-top:auto;border:0;border-top:1px solid #ffffff12;background:transparent;color:#ff8738;font-size:12px;font-weight:650;cursor:pointer; }
+.recipe-discovery-content button svg { width:18px;height:18px;transition:transform 200ms; }
+.recipe-results-heading { display:grid;gap:12px;margin:22px 0 12px; }
+.recipe-results-heading > div { display:flex;align-items:baseline;gap:12px;flex-wrap:wrap; }
+.app .member-profile .nutrition-surface .recipe-results-heading h3 { font-size:24px;letter-spacing:-.6px; }
+.recipe-results-heading > div > span { font-size:11px;color:#9fb0b9; }
+.recipe-internal-categories,.recipe-food-families { display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px; }
+.recipe-internal-categories button,.recipe-food-families button { min-height:38px;padding:8px 11px;border:1px solid #ffffff18;border-radius:20px;background:#ffffff02;color:#aebdc4;cursor:pointer;font:500 11px 'Segoe UI',Arial,sans-serif;transition:color 180ms,border-color 180ms; }
+.recipe-internal-categories button[aria-pressed='true'],.recipe-food-families button[aria-pressed='true'] { border-color:#ff650055;background:#ff65000b;color:#ffad75; }
+.recipe-compose-invitation { position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;margin:20px 0;padding:24px;border:1px solid #ffffff20;border-radius:8px;background:linear-gradient(90deg,#0d1416f7,#0d1416ca 65%,#0d141688),url('/images/recipes/salade-quinoa.webp') center/cover; }
+.app .member-profile .nutrition-surface .recipe-compose-invitation h3 { margin:7px 0;font-size:24px;letter-spacing:-.6px; }
+.recipe-compose-invitation p { margin:0;max-width:490px;font-size:12px;line-height:1.7;color:#b6c6ce; }
+.recipe-compose-invitation button { display:inline-flex;align-items:center;gap:10px;flex-shrink:0; }
+.recipe-selected-summary { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:11px;color:#a9c1cb; }
+.app .member-profile .nutrition-surface .recipe-library .recipe-card-body { gap:10px;padding:0 16px 14px; }
+.app .member-profile .nutrition-surface .recipe-library .recipe-card > .recipe-photo { height:160px; }
+.app .member-profile .nutrition-surface .recipe-library .recipe-card-footer { display:block;padding-top:0; }
+.app .member-profile .nutrition-surface .recipe-library .recipe-card-footer > button { width:100%;font-size:11px; }
+.recipe-workspace-dialog { color-scheme:dark;box-sizing:border-box;width:min(1100px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 40px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff2a;border-radius:12px;background:#0d1315;color:#edf2f4;box-shadow:0 28px 90px #0009;animation:recipe-workspace-enter 200ms ease both; }
+.recipe-workspace-dialog::backdrop { background:#030708c9;backdrop-filter:blur(5px); }
+.recipe-workspace-heading { position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid #ffffff18;background:#101719f7;backdrop-filter:blur(12px); }
+.app .member-profile .nutrition-surface .recipe-workspace-heading h2 { font-size:25px;line-height:1.3;letter-spacing:-.7px;margin:5px 0 0; }
+.recipe-workspace-heading .nutrition-kicker { margin:0;font-size:9px; }
+.recipe-workspace-heading > button { display:grid;place-items:center;width:40px;min-width:40px;min-height:40px;padding:8px; }
+.recipe-workspace-body { padding:24px; }
+.recipe-workspace-body > .recipe-editorial-search { width:100%; }
+.recipe-chosen-foods { margin:16px 0;padding:14px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff02; }
+.recipe-chosen-foods > header { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.app .member-profile .nutrition-surface .recipe-chosen-foods h3 { font-size:14px; }
+.recipe-chosen-foods > div { display:flex;flex-wrap:wrap;gap:6px; }
+.recipe-chosen-foods > div > button { display:flex;align-items:center;gap:7px;padding:7px 9px;min-height:36px;border:1px solid #ff650040;border-radius:20px;background:#ff65000b;color:#dfc5b4;font-size:11px;cursor:pointer; }
+.recipe-chosen-foods > div svg { width:13px;height:13px; }
+.recipe-catalog-options { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:300px;overflow:auto;padding:3px; }
+.recipe-catalog-options button { display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:48px;padding:10px 12px;border:1px solid #ffffff20;border-radius:7px;background:#141e22;color:#c7d4da;font-size:12px;text-align:left;cursor:pointer; }
+.recipe-catalog-options button > span:first-child { flex:1;min-width:100px;overflow-wrap:anywhere; }
+.recipe-catalog-options button small { padding:2px 6px;border-radius:3px;background:#ffffff07;color:#9fb0b9;font-size:9px; }
+.recipe-catalog-options button[aria-pressed='true'] { border-color:#ff650070;background:#ff65000b; }
+.recipe-catalog-options button > span:last-child { color:#ff9b59;font-size:18px; }
+.recipe-workspace-actions { position:sticky;bottom:-24px;z-index:2;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:18px -24px -24px;padding:16px 24px;border-top:1px solid #ffffff18;background:#0d1315f7; }
+.recipe-kitchen-options { margin-top:16px; }
+.personal-book-heading { display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:164px;padding:24px;border:1px solid #ffffff20;border-radius:8px;background:linear-gradient(90deg,#0d1416f5,#0d1416db 60%,#0d14166b),url('/images/recipes/pates-tomate.webp') center/cover; }
+.app .member-profile .nutrition-surface .personal-book-heading h3 { margin:7px 0;font-size:28px;letter-spacing:-.7px; }
+.personal-book-heading p:not(.nutrition-kicker) { margin:8px 0;color:#b6c6ce;font-size:12px;line-height:1.7; }
+.personal-book-count { display:inline-block;padding:4px 8px;margin-top:3px;border:1px solid #ffffff20;border-radius:20px;color:#b8cad2;font-size:10px; }
+.personal-book-heading > button { display:flex;align-items:center;gap:10px;flex-shrink:0; }
+.personal-book-controls { display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:22px 0; }
+.personal-book-controls .recipe-editorial-search { flex:1 1 320px;max-width:520px; }
+.personal-book-controls .recipe-filter-toggle { display:flex;align-items:center;gap:7px;min-height:48px;padding:8px 12px;border:1px solid #ffffff20;border-radius:6px;background:#111719;color:#b9c7ce;cursor:pointer;font-size:12px; }
+.personal-book-controls .recipe-filter-toggle[aria-pressed='true'] { color:#ffad75;border-color:#ff650060; }
+.personal-category-filter { display:flex;flex-direction:column;gap:8px;color:#b9c6cc;font-size:11px; }
+.personal-category-filter select { min-height:48px;max-width:100%;padding:8px 12px;border:1px solid #ffffff24;border-radius:6px;background:#111719;color:#e0e8ec;font-size:12px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid { grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:16px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .recipe-card > .recipe-photo { height:150px;aspect-ratio:auto;border-radius:0; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .recipe-card-body { gap:10px;padding:0 14px 14px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .recipe-universe-icon { width:40px;height:40px;margin-top:-22px;margin-bottom:0;padding:9px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .personal-recipe-heading { display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:7px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .personal-favorite-button { min-width:36px;width:36px;min-height:36px;padding:7px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .personal-recipe-heading h4 { margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere; }
+.personal-recipe-heading header > span { font-size:10px;color:#aebdc4; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .recipe-photo-placeholder { background:radial-gradient(ellipse at 70% 20%,#ff650016,transparent 70%),repeating-linear-gradient(130deg,transparent 0 30px,#ffffff03 30px 31px),#141e22; }
+.personal-recipe-grid .recipe-photo-placeholder svg { width:42px;height:42px;color:#bda487; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .nutrition-values { gap:10px; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .nutrition-values strong { font-size:13px; }
+.personal-recipe-grid .nutrition-values > div:nth-child(2) strong { color:#b58bff; }
+.personal-recipe-grid .nutrition-values > div:nth-child(3) strong { color:#ff9b42; }
+.personal-recipe-grid .nutrition-values > div:nth-child(4) strong { color:#55d8cd; }
+.personal-recipe-grid details { font-size:11px;line-height:1.7;color:#c0cdd3; }
+.personal-recipe-grid details summary { min-height:36px;cursor:pointer; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .recipe-card-footer { gap:8px;margin-top:auto; }
+.app .member-profile .nutrition-surface .personal-recipe-grid .recipe-card-footer button { font-size:11px;padding:8px 10px; }
+.personal-book-empty { display:flex;align-items:center;gap:24px;padding:30px;background:linear-gradient(110deg,#142024f5,#0d1416cd),url('/images/recipes/salade-quinoa.webp') center/cover; }
+.personal-empty-icon { display:grid;place-items:center;flex-shrink:0;width:92px;height:110px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff03;transform:rotate(-5deg);color:#e6ab74; }
+.personal-empty-icon svg { width:44px;height:44px; }
+.app .member-profile .nutrition-surface .personal-book-editor .personal-recipe-form { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0;padding:0;border:0;background:none; }
+.personal-book-editor .personal-recipe-form > * { min-width:0; }
+.personal-book-editor .personal-recipe-form > :is(p,label,.recipe-photo-picker,.meal-food-editor,.personal-form-section-title,.nutrition-preview,.nutrition-actions) { grid-column:1 / -1; }
+.personal-book-editor .personal-recipe-form > .profile-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+.personal-book-editor .recipe-photo-picker { padding:18px;border:1px dashed #ff650040;border-radius:10px;background:linear-gradient(130deg,#ff650007,#ffffff02); }
+.personal-book-editor .recipe-upload-placeholder { width:95px;height:95px;background:#ffffff03;border:1px solid #ffffff12;border-radius:10px;color:#c29e7b; }
+.personal-book-editor .recipe-upload-preview { width:95px;height:95px;object-fit:cover;border-radius:10px; }
+.personal-book-editor .recipe-upload-placeholder svg { width:36px;height:36px; }
+.app .member-profile .nutrition-surface .personal-form-section-title { padding-top:14px;border-top:1px solid #ffffff18;font-size:18px;letter-spacing:-.3px; }
+.app .member-profile .nutrition-surface .personal-book-editor .profile-input-wrap :is(input,select) { min-height:46px;padding:10px 12px;font-size:14px; }
+.personal-book-editor .nutrition-preview { padding:18px;gap:20px;border:1px solid #ffffff18;border-radius:8px;background:linear-gradient(130deg,#192326,#101719); }
+.personal-book-editor .nutrition-values > div:nth-child(2) strong { color:#b58bff; }
+.personal-book-editor .nutrition-values > div:nth-child(3) strong { color:#ff9b42; }
+.personal-book-editor .nutrition-values > div:nth-child(4) strong { color:#55d8cd; }
+.personal-book-editor .personal-recipe-form > .nutrition-actions { justify-content:flex-end;margin:0;padding-top:12px;border-top:1px solid #ffffff18; }
+@keyframes recipe-workspace-enter { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none} }
+@media(hover:hover) {
+ .recipe-discovery-card:hover { transform:translateY(-4px);border-color:#ff650090;box-shadow:0 12px 30px #0004; }
+ .recipe-discovery-card:hover img { transform:scale(1.035); }
+ .recipe-discovery-content button:hover svg { transform:translateX(4px); }
+}
+@media(max-width:1100px) {
+ .app .member-profile .nutrition-surface .recipe-discovery-grid { grid-template-columns:repeat(2,minmax(0,1fr));max-width:850px; }
+ .app .member-profile .nutrition-surface .personal-recipe-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .recipe-catalog-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+ .recipe-compose-invitation,.personal-book-heading { flex-direction:column;align-items:flex-start;padding:20px; }
+ .recipe-discovery-toolbar { gap:10px; }
+ .app .member-profile .nutrition-surface .personal-recipe-grid { grid-template-columns:1fr; }
+ .recipe-workspace-dialog { width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:8px; }
+ .recipe-workspace-heading { padding:16px; }
+ .app .member-profile .nutrition-surface .recipe-workspace-heading h2 { font-size:21px; }
+ .recipe-workspace-body { padding:16px; }
+ .recipe-workspace-actions { margin:16px -16px -16px;padding:14px 16px;bottom:-16px; }
+ .recipe-workspace-actions button { width:100%; }
+ .recipe-catalog-options { grid-template-columns:1fr;max-height:260px; }
+ .recipe-chosen-foods > header { flex-wrap:wrap; }
+ .app .member-profile .nutrition-surface .personal-book-editor .personal-recipe-form { grid-template-columns:1fr;gap:16px; }
+ .personal-book-editor .personal-recipe-form > .profile-fields { grid-template-columns:1fr; }
+ .personal-book-editor .nutrition-preview { padding:12px; }
+ .personal-book-empty { flex-direction:column;align-items:flex-start;padding:20px; }
+ .personal-book-controls .recipe-editorial-search { flex-basis:100%; }
+ .personal-book-controls .personal-category-filter { flex:1;min-width:0; }
+ .personal-book-controls { gap:12px; }
+ .personal-category-filter select { width:100%;min-width:0; }
+}
+@media(max-width:450px) {
+ .app .member-profile .nutrition-surface .recipe-discovery-grid { grid-template-columns:1fr;max-width:380px; }
+ .recipe-discovery-photo { height:190px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .recipe-discovery-card,.recipe-discovery-card *,.recipe-workspace-dialog,.recipe-workspace-dialog *,.recipe-compose-invitation *,.personal-book-heading * { transition:none!important;animation:none!important; }
+ .recipe-discovery-card[data-recipe-reveal='pending'] { opacity:1;transform:none; }
+ .recipe-discovery-card:hover,.recipe-discovery-card:hover img { transform:none; }
+}
+
+/* The cookbook supplies its own compact hero; keep the existing controls and landmark. */
+.app .member-profile .nutrition-surface[data-view='personal'] > .nutrition-editorial-banner { display:none; }
+.app .member-profile .nutrition-surface[data-view='personal'] .nutrition-top-actions .nutrition-section-intro { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+.app .member-profile .nutrition-surface[data-view='personal'] .nutrition-top-actions { justify-content:flex-end;margin-bottom:16px; }

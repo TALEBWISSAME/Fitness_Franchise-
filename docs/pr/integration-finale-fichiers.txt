@@ -1,0 +1,23 @@
+Fichiers modifies pendant la finalisation (comparaison avec la sauvegarde initiale)
+
+backend/src/main/java/com/fitnessfranchise/backend/nutrition/MealService.java
+backend/src/main/java/com/fitnessfranchise/backend/nutrition/NutritionService.java
+backend/src/main/java/com/fitnessfranchise/backend/nutrition/PersonalRecipeService.java
+docs/badges/README.md
+docs/badges/migrations-sprint3.md
+docs/nutrition/README.md
+docs/sante/README.md
+docs/sante/architecture-partage.md
+frontend/src/components/BadgeCelebration.jsx
+frontend/src/components/BadgeSessionControls.jsx
+frontend/src/components/CoachHealthView.jsx
+frontend/src/components/HealthPremium.css
+frontend/src/components/training/TrainingWorkspace.jsx
+
+Nouveaux fichiers de livraison
+
+backend/src/test/java/com/fitnessfranchise/backend/nutrition/NutritionRolePostgresTest.java
+docs/pr/integration-finale-20261208.md
+docs/pr/integration-finale-fichiers.txt
+
+Les autres modifications Git existaient avant cette finalisation et sont preservees. Les artefacts .tmp, dumps et identifiants restent hors Git.
