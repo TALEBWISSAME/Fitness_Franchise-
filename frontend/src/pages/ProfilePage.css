@@ -933,6 +933,29 @@
   gap: 10px;
 }
 
+.profile-health-preview {
+  display: block;
+  margin-top: 16px;
+}
+
+.profile-health-preview > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.profile-health-notice {
+  margin: 14px 0;
+  color: var(--profile-muted);
+  font-size: 13px;
+}
+
+.profile-health-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+
 .profile-cancel-button,
 .profile-save-button {
   min-height: 44px;
@@ -1408,4 +1431,46 @@
   .profile-photo-delete {
     transition: none;
   }
+}
+.wellness-heading {
+  border-left: 4px solid var(--profile-orange);
+  padding: .25rem 0 .25rem .8rem;
+  margin: 1rem 0;
+}
+.member-profile .wellness-heading .profile-page-heading { max-width: none; }
+.app:not(.app-home) .member-profile .profile-page-heading h1 {
+  color: var(--profile-text);
+}
+.app:not(.app-home) .member-profile .wellness-heading h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.wellness-grid {
+  display: grid;
+  gap: .85rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  container-type: inline-size;
+}
+.wellness-health { grid-column: 1 / -1; }
+.wellness-grid > * { min-width: 0; }
+.wellness-grid .profile-form { padding: clamp(.85rem, 1.4vw, 1.2rem); }
+.wellness-grid .nutrition-heading { flex-wrap: wrap; gap: .65rem; }
+.wellness-grid .nutrition-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wellness-grid .nutrition-date { flex: 1 1 9rem; margin-block: .5rem; max-width: 12rem; }
+.wellness-grid .nutrition-date-navigation { gap: .5rem; }
+.wellness-grid .nutrition-actions { gap: .4rem; }
+.wellness-grid .nutrition-card h2,
+.wellness-grid .wellness-recipes h3,
+.wellness-grid .sport-badges h2 { font-size: 1.1rem; }
+.wellness-recipes .personal-recipes { margin: 0; }
+.wellness-recipes .recipe-grid { grid-template-columns: minmax(0, 1fr); }
+.wellness-recipes > .recipe-trigger { margin-top: .75rem; }
+@media (min-width: 1280px) {
+  .wellness-grid { grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .wellness-grid { grid-template-columns: minmax(0, 1fr); }
 }

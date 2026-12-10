@@ -1,6 +1,7 @@
 package com.fitnessfranchise.backend.training;
 
 import com.fitnessfranchise.backend.auth.AccountStore;
+import com.fitnessfranchise.backend.badges.WorkoutSessionService;
 import com.fitnessfranchise.backend.auth.RegistrationRequest;
 import com.fitnessfranchise.backend.auth.Role;
 import org.springframework.http.HttpStatus;
@@ -17,7 +18,10 @@ import static com.fitnessfranchise.backend.training.TrainingModels.*;
 public class TrainingService {
     private final AccountStore accounts;
     private final TrainingRepository training;
-    public TrainingService(AccountStore accounts,TrainingRepository training) { this.accounts=accounts; this.training=training; }
+    private final WorkoutSessionService sessions;
+    @org.springframework.beans.factory.annotation.Autowired
+    public TrainingService(AccountStore accounts,TrainingRepository training,WorkoutSessionService sessions) { this.accounts=accounts; this.training=training; this.sessions=sessions; }
+    public TrainingService(AccountStore accounts,TrainingRepository training) { this(accounts,training,null); }
     private AccountStore.Account account(String email) {
         return accounts.findByEmail(RegistrationRequest.normalizeEmail(email))
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
@@ -45,6 +49,8 @@ public class TrainingService {
         var a=account(email); requireRole(a,Role.MEMBER);
         if (!training.ownsExercise(a.id(),exercise)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if (request.performedDate().isAfter(LocalDate.now(ZoneId.of("Europe/Paris")))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        var before=sessions==null?null:sessions.beforeResultChange(a.id(),exercise);
         training.saveResult(exercise,request);
+        if(sessions!=null)sessions.afterResultChange(exercise,before);
     }
 }

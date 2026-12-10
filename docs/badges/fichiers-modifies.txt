@@ -1,0 +1,48 @@
+MISSION BADGES — différence avec la sauvegarde SHA256 de494fichiers
+Branche integration/meriem-sprint3-20261205
+Aucun ajout à l’index, commit, push ni merge.
+
+FICHIERS EXISTANTS MODIFIÉS
+backend/src/main/java/com/fitnessfranchise/backend/badges/BadgeController.java
+backend/src/main/java/com/fitnessfranchise/backend/badges/BadgeService.java
+backend/src/main/java/com/fitnessfranchise/backend/badges/CompletedSessionCounter.java
+backend/src/main/java/com/fitnessfranchise/backend/training/TrainingService.java
+backend/src/test/java/com/fitnessfranchise/backend/badges/BadgePostgresTest.java
+docs/tests/badges-vitrine.md
+frontend/src/components/BadgeShowcase.jsx
+frontend/src/components/BadgesPreview.dev.jsx
+frontend/src/components/SportBadges.css
+frontend/src/components/SportBadges.jsx
+frontend/src/components/TrophyMedal.jsx
+frontend/src/components/training/TrainingWorkspace.jsx
+frontend/src/hooks/useBadgeCelebration.js
+frontend/src/pages/ActivitiesPage.jsx
+frontend/src/utils/badgeTrophies.test.js
+
+NOUVEAUX FICHIERS
+backend/src/main/java/com/fitnessfranchise/backend/badges/WorkoutSessionController.java
+backend/src/main/java/com/fitnessfranchise/backend/badges/WorkoutSessionService.java
+database/migrations/add_badge_sessions.sql
+docs/badges/README.md
+docs/badges/architecture.md
+docs/badges/demarrage-windows.md
+docs/badges/fichiers-modifies.txt
+docs/badges/integration-seances.md
+docs/badges/migrations-sprint3.md
+docs/badges/refonte-premium.md
+docs/badges/regles-metier.md
+docs/badges/securite.md
+docs/badges/validation.md
+frontend/src/components/BadgeCelebration.jsx
+frontend/src/components/BadgeSessionControls.jsx
+
+POINTS PARTAGÉS EXPLICITEMENT AUTORISÉS
+TrainingService.java : coordination transactionnelle et invalidation après correction réelle.
+ActivitiesPage.jsx : panneau autonome de validation, absent de l’aperçu fictif.
+TrainingWorkspace.jsx : panneau autonome réservé à l’adhérent, sans changement de navigation/design.
+
+PREUVES LOCALES HORS GIT
+.tmp/badges-finalisation/ : sauvegarde, manifestes, scripts, logs, résultats, comptes fictifs, captures, galerie.
+
+PRÉSERVÉS
+Tous les fichiers Nutrition, Santé, Administration, App.jsx, ProfilePage.jsx, navigation, authentification globale, application.properties, photos et maquettes. Les modifications préexistantes restent dans le dossier, sans être attribuées à cette mission.

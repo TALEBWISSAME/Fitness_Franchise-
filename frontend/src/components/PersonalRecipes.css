@@ -1,0 +1,8 @@
+.nutrition-surface .personal-favorites-filter { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 12px 0; color: var(--profile-text); font-size: 13px; }
+.nutrition-surface .personal-favorites-filter input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--profile-orange); }
+.nutrition-surface .personal-favorite-button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; padding: 8px; margin-left: auto; }
+.nutrition-surface .personal-favorite-button svg { width: 20px; height: 20px; }
+.nutrition-surface .personal-favorite-button[aria-pressed="true"] { color: #ffb47d; border-color: #ff650066; }
+.nutrition-surface .personal-recipe-heading { flex-wrap: wrap; }
+.nutrition-surface .personal-recipe-heading header { flex: 1 1 120px; }
+.nutrition-surface .personal-recipe-meta { color: var(--profile-muted); font-size: 12px; }

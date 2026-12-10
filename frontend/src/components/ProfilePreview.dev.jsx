@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import HealthProfilePreview from './HealthProfilePreview.dev.jsx'
 
 // Présentation uniquement : aucune donnée ne sort de ce composant de développement.
 export default function ProfilePreview({ children }) {
@@ -20,6 +21,7 @@ export default function ProfilePreview({ children }) {
             <div><dt>Sexe / genre</dt><dd>Non renseigné</dd></div>
             <div><dt>Identifiant du compte</dt><dd>1</dd></div>
           </dl>
+          <HealthProfilePreview />
         </div>
       )}
       <button

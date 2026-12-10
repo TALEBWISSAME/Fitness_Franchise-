@@ -29,6 +29,11 @@ public class WebConfig implements WebMvcConfigurer {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT"));
         configuration.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN"));
         configuration.setAllowCredentials(true);
+        var healthCors = new CorsConfiguration(configuration);
+        healthCors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        cors.registerCorsConfiguration("/api/me/health/**", healthCors);
+        cors.registerCorsConfiguration("/api/me/meals/**", healthCors);
+        cors.registerCorsConfiguration("/api/me/recipes/**", healthCors);
         cors.registerCorsConfiguration("/api/**", configuration);
         http.cors(c -> c.configurationSource(cors))
             .authorizeHttpRequests(a -> a
@@ -60,6 +65,9 @@ public class WebConfig implements WebMvcConfigurer {
         return http.build();
     }
     @Override public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/me/recipes/**").allowedOrigins("http://localhost:5173").allowedMethods("GET", "POST", "PUT", "DELETE").allowCredentials(true);
+        registry.addMapping("/api/me/meals/**").allowedOrigins("http://localhost:5173").allowedMethods("GET", "POST", "PUT", "DELETE").allowCredentials(true);
+        registry.addMapping("/api/me/health/**").allowedOrigins("http://localhost:5173").allowedMethods("GET", "POST", "PUT", "DELETE").allowCredentials(true);
         registry.addMapping("/api/activities").allowedOrigins("http://localhost:5173").allowedMethods("GET", "POST", "PUT").allowCredentials(true);
         registry.addMapping("/api/**").allowedOrigins("http://localhost:5173").allowedMethods("GET", "POST", "PUT").allowCredentials(true);
     }

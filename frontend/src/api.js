@@ -1,4 +1,5 @@
 const API_URL = 'http://localhost:8080/api'
+export function apiResourceUrl(path) { return `${API_URL}${path}` }
 
 export async function requestApi(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, { ...options, credentials: 'include' })
@@ -9,6 +10,7 @@ export async function requestApi(path, options = {}) {
       : response.status === 409 ? 'Cette adresse email est déjà utilisée.'
         : response.status === 403 ? 'Votre demande n’a pas pu être validée. Actualisez la page et réessayez.'
           : response.status === 400 ? 'Vérifiez les informations saisies et les dates sélectionnées.'
+            : response.status === 413 ? 'Le fichier est trop volumineux. Choisissez une photo de 5 Mo maximum.'
             : response.status >= 500 ? 'Le service est momentanément indisponible. Réessayez dans un instant.'
         : `La demande a échoué (HTTP ${response.status}).`)
     error.status = response.status
@@ -26,4 +28,10 @@ export async function writeApi(path, body, method = 'POST', form = false) {
     'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json',
     [csrf.headerName]: csrf.token,
   }, body: form ? new URLSearchParams(body).toString() : JSON.stringify(body) })
+}
+export async function uploadPhoto(path, file) {
+  const csrf = await getApi('/auth/csrf')
+  const body = new FormData()
+  body.append('photo', file)
+  return requestApi(path, { method: 'POST', headers: { [csrf.headerName]: csrf.token }, body })
 }

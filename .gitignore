@@ -1,2 +1,12 @@
 
 .tmp/
+# Local credentials, runtime logs and database backups (keep SQL migrations tracked).
+.env
+.env.*
+!.env.example
+*.log
+*.dump
+*.backup
+*.bak
+*.sql.gz
+/backups/

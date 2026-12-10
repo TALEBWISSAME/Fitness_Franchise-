@@ -1,7 +1,24 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getApi, writeApi } from './api.js'
+import { getApi, writeApi, uploadPhoto } from './api.js'
 import { requestApi } from './api.js'
+
+test('photo upload includes session and fresh CSRF without overriding multipart boundary', async () => {
+  const original = globalThis.fetch
+  const calls = []
+  try {
+    globalThis.fetch = async (url, options) => {
+      calls.push({ url, options })
+      return { ok: true, status: 200, json: async () => url.endsWith('/auth/csrf') ? { headerName: 'X-CSRF-TOKEN', token: 'photo-test' } : { photoVersion: 1 } }
+    }
+    await uploadPhoto('/me/recipes/1/photo', new Blob(['fictif'], { type: 'image/png' }))
+    assert.equal(calls[1].options.credentials, 'include')
+    assert.equal(calls[1].options.headers['X-CSRF-TOKEN'], 'photo-test')
+    assert.equal(calls[1].options.headers['Content-Type'], undefined)
+    assert.ok(calls[1].options.body instanceof FormData)
+    assert.equal(calls[1].options.body.get('photo').type, 'image/png')
+  } finally { globalThis.fetch = original }
+})
 
 test('login and service failures return understandable messages without server details', async () => {
   const original = globalThis.fetch

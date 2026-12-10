@@ -1,0 +1,101 @@
+/* Shared horizontal navigation; page functionality stays in its existing components. */
+.horizontal-layout { --horizontal-height:76px; }
+/* The legacy shell is beige. Paint the navigation's full viewport dark,
+   including overscroll, instead of exposing that shell during translation. */
+html:has(.horizontal-layout),body:has(.horizontal-layout),#root:has(.horizontal-layout),
+.app.app-shell.horizontal-layout:not(.app-home),.app.app-shell.horizontal-layout.app-home { background:#0b0d0e; }
+body:has(.horizontal-layout .member-profile),body:has(.horizontal-layout .statistics-experience) { overflow:hidden; }
+.horizontal-navigation { position:fixed;inset:0 0 auto;z-index:2000;display:flex;align-items:center;gap:18px;height:76px;padding:12px clamp(16px,2vw,32px);border-bottom:1px solid #ffffff18;background:#080a0be8;backdrop-filter:blur(14px);color:#f4f5f5;font:12px 'Segoe UI',Arial,sans-serif;box-sizing:border-box;transform:translateY(0);transition:transform 260ms cubic-bezier(.2,.65,.3,1);will-change:transform; }
+.horizontal-navigation * { box-sizing:border-box; }
+.horizontal-navigation button { font:inherit;cursor:pointer; }
+.horizontal-navigation button:focus-visible { outline:2px solid #ffad75;outline-offset:3px; }
+.horizontal-brand { flex-shrink:0;display:flex;align-items:center;max-width:160px;padding:0;border:0;background:transparent;color:#fff; }
+.horizontal-brand .brand-mark-emblem { width:48px;height:44px; }
+.horizontal-brand .brand-mark-emblem img { width:80px; }
+.horizontal-brand .brand-mark-name { font-size:15px; }
+.app .horizontal-navigation .brand-mark-name,.app .horizontal-navigation .brand-mark-name > span { color:#f4f5f5; }
+.app .horizontal-navigation .brand-mark-dot { color:#ff6500; }
+.horizontal-brand .brand-mark-name > span { font-size:9px; }
+ .horizontal-home { margin-left:auto; }
+.horizontal-home button { position:relative;min-height:44px;padding:10px 6px;border:0;background:transparent;color:#c4cccf;transition:color 180ms; }
+.horizontal-home button:hover,.horizontal-home button[aria-current='page'] { color:#ff8738; }
+.horizontal-home button[aria-current='page']::after { content:'';position:absolute;bottom:2px;left:6px;right:6px;height:2px;background:#ff6500;border-radius:4px; }
+.horizontal-account { display:flex;align-items:center;gap:12px;flex-shrink:0; }
+.horizontal-notification { display:grid;place-items:center;width:22px; }
+.horizontal-notification svg { width:22px;height:22px; }
+.horizontal-account-toggle { display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:#e0e5e7; }
+.horizontal-account-toggle > svg { width:16px;height:16px; }
+.horizontal-account-name { display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
+.horizontal-avatar { display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border:1px solid #ff650080;border-radius:50%;background:#14191b;color:#f4f5f5;font-size:14px; }
+.horizontal-avatar img { width:100%;height:100%;object-fit:cover; }
+.horizontal-account-menu { position:absolute;right:24px;top:66px;display:grid;min-width:220px;max-width:calc(100vw - 32px);padding:10px;border:1px solid #ffffff25;border-radius:6px;background:#111719;box-shadow:0 10px 24px #0005; }
+.horizontal-account-menu[hidden] { display:none; }
+.horizontal-account-menu p { margin:4px 8px 10px;color:#e2e7e9; }
+.horizontal-account-menu small { display:block;margin-top:5px;color:#9daab2;font-size:10px; }
+.horizontal-account-menu button { min-height:40px;padding:10px 8px;border:0;border-top:1px solid #ffffff10;background:transparent;text-align:left;color:#c7d0d5; }
+.horizontal-account-menu button:hover { color:#ff9b59;background:#ffffff03; }
+ .horizontal-navigation[data-hidden='true']:not(:focus-within) { transform:translateY(-100%);pointer-events:none; }
+.horizontal-reveal { position:fixed;inset:0 0 auto;z-index:2001;height:10px;padding:0;border:0;background:transparent;pointer-events:none; }
+.horizontal-reveal[data-hidden='true'] { pointer-events:auto; }
+.horizontal-avatar > svg { width:20px;height:20px; }
+.horizontal-account-menu { width:280px;max-height:calc(100dvh - 90px);overflow-y:auto;border-radius:12px;padding:12px;box-shadow:0 16px 48px #0008;animation:account-enter 180ms ease both; }
+.horizontal-account-menu nav { display:grid;gap:2px; }
+.horizontal-account-menu button { width:100%;border:0;border-radius:6px;min-height:44px;padding:10px 12px;transition:color 180ms,background 180ms; }
+.horizontal-account-menu button[aria-current='page'] { color:#ff944d;background:#ff650012; }
+.horizontal-account-menu .horizontal-logout { color:#d5a39a;border-top:1px solid #ffffff15;margin-top:8px;border-radius:0 0 6px 6px; }
+@keyframes account-enter { from { opacity:0;transform:translateY(-6px); } to { opacity:1;transform:none; } }
+
+/* Reclaim the sidebar's space; content and its interactions are unchanged. */
+.app.horizontal-layout .member-profile { inset:0;height:100dvh;display:block;grid-template-columns:none; }
+.horizontal-layout .member-profile > .profile-sidebar,
+.horizontal-layout .member-profile > .profile-menu-backdrop,
+.horizontal-layout .profile-topbar,
+.horizontal-layout .statistics-sidebar,
+.horizontal-layout .statistics-topbar,
+.horizontal-layout .statistics-menu-backdrop,
+.horizontal-layout .member-toolbar { display:none!important; }
+/* Initial clearance belongs to scrolling content, never a fixed empty strip. */
+.horizontal-layout .profile-content-column { min-height:100%;padding-top:var(--horizontal-height); }
+.horizontal-layout .profile-main { width:100%;max-width:1440px;margin:0 auto;padding-inline:clamp(16px,3vw,44px); }
+.app.horizontal-layout .statistics-experience { inset:0;height:100dvh;display:block;grid-template-columns:none; }
+.horizontal-layout .statistics-page-column { min-width:0;height:100%; }
+.horizontal-layout .statistics-main { width:100%;max-width:1440px;margin-inline:auto;padding-top:calc(var(--horizontal-height) + clamp(14px,2vw,24px)); }
+.app.app-shell.horizontal-layout .content-layout,.app.app-shell.app-coaching.horizontal-layout .content-layout { padding-top:var(--horizontal-height); }
+.app.app-shell.horizontal-layout:has(.member-profile,.statistics-experience) .content-layout { padding-top:0; }
+.horizontal-layout .content-layout .top-navigation { display:none; }
+.horizontal-layout > .top-navigation,.horizontal-layout > .topbar { display:none; }
+.horizontal-layout .franchise-home > .fh-header,
+.horizontal-layout > .fh-header { display:none; }
+.horizontal-layout .coaching-workspace { display:block;min-height:calc(100dvh - 76px); }
+.horizontal-layout .coaching-sidebar { position:static;display:block!important;width:100%!important;height:auto!important;padding:8px 24px!important;border-right:0;border-bottom:1px solid #ffffff15;box-shadow:none!important; }
+.horizontal-layout .coaching-sidebar :is(.coaching-brand,.coaching-role,.coaching-sidebar-links,.coaching-sidebar-bottom) { display:none; }
+.horizontal-layout .coaching-sidebar > nav { display:flex;gap:12px;overflow:auto; }
+.horizontal-layout .coaching-sidebar > nav > button { width:auto;flex-shrink:0;min-height:40px;margin:0;white-space:nowrap; }
+.horizontal-layout .coaching-topbar :is(.coaching-mobile-menu,.coaching-account) { display:none; }
+@media(max-width:1250px) { .horizontal-account-name { display:none; }.horizontal-navigation{gap:14px} }
+@media(max-width:900px) {
+ .horizontal-layout { --horizontal-height:66px; }
+ .horizontal-navigation { padding:10px 16px;gap:12px;height:66px; }
+ .horizontal-brand { margin-right:0; }
+ .horizontal-account { gap:6px; }
+ .horizontal-notification { display:grid;width:20px; }
+ .horizontal-notification svg { width:20px;height:20px; }
+ .horizontal-brand .brand-mark-emblem { width:34px;height:34px; }
+ .horizontal-brand .brand-mark-emblem img { width:62px; }
+ .horizontal-brand .brand-mark-name { font-size:12px; }
+ .horizontal-brand .brand-mark-name > span { font-size:7px; }
+ .horizontal-account-toggle > svg { display:none; }
+ .horizontal-account-menu { top:58px;right:16px; }
+ .horizontal-layout .coaching-workspace { min-height:calc(100dvh - 66px); }
+ .horizontal-layout .coaching-sidebar { padding-inline:12px!important; }
+}
+@media(prefers-reduced-motion:reduce) { .horizontal-navigation,.horizontal-navigation * { transition:none!important;animation:none!important; } }
+@media(pointer:coarse) {
+ .horizontal-reveal[data-hidden='true'] { height:18px;background:linear-gradient(#0b0d0eaa,transparent); }
+ .horizontal-reveal[data-hidden='true']::after { content:'';position:absolute;top:3px;left:calc(50% - 18px);width:36px;height:3px;border-radius:3px;background:#aeb8bf99; }
+}
+
+/* Icons belong to the profile disclosure; keep the header itself minimal. */
+.horizontal-account-menu nav > button,.horizontal-account-menu .horizontal-logout { display:flex;align-items:center;gap:12px; }
+.horizontal-account-menu .horizontal-menu-icon { width:18px;height:18px;flex-shrink:0;color:#9eafb7; }
+.horizontal-account-menu button[aria-current='page'] .horizontal-menu-icon,.horizontal-account-menu button:hover .horizontal-menu-icon { color:#ff944d; }

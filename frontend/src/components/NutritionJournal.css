@@ -1,0 +1,120 @@
+/* Journal-only presentation. Evolution and calculations are unchanged. */
+.app .member-profile .nutrition-surface[data-view='journal']  { --journal-protein:#B58BFF;--journal-carbs:#FF9B42;--journal-fat:#55D8CD; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;margin:24px 0 30px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview > section { position:relative;isolation:isolate;min-width:0;padding:24px;border:1px solid #ffffff24;border-radius:12px;background:#111516;box-shadow:0 12px 30px #0002; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview > section::before { content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,#111516fb 10%,#111516e8 55%,#111516b0),url('/images/nutrition/lunch-banner.webp') center/cover; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview > .nutrition-goals::before { background-image:linear-gradient(100deg,#111516fa 10%,#111516e5 60%,#111516b0),url('/images/nutrition/dinner-banner.webp'); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview h3 { margin:0;color:#f5f6f6;font-size:20px;letter-spacing:-.4px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-heading { align-items:center;gap:12px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-day-count { font-size:11px;background:#ffffff0b;border:1px solid #ffffff18;color:#c5cccf;border-radius:20px;padding:5px 9px;white-space:nowrap; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-daily-visual { display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:center;margin-top:25px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-ring { width:170px;filter:drop-shadow(0 6px 16px #ff650012); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-ring strong { font-size:30px;font-variant-numeric:tabular-nums; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-ring-fill { stroke:#ff6500;stroke-linecap:round;transition:stroke-dasharray 650ms ease; }
+.app .member-profile .nutrition-surface[data-view='journal'] [data-nutrient='protein'] { --nutrient-color:var(--journal-protein); }
+.app .member-profile .nutrition-surface[data-view='journal'] [data-nutrient='carbs'] { --nutrient-color:var(--journal-carbs); }
+.app .member-profile .nutrition-surface[data-view='journal'] [data-nutrient='fat'] { --nutrient-color:var(--journal-fat); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-macro-bars > div { margin-block:14px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-macro-bars header { gap:8px;flex-wrap:wrap;font-size:12px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-macro-bars strong { color:var(--nutrient-color);font-variant-numeric:tabular-nums; }
+.app .member-profile .nutrition-surface[data-view='journal'] progress { height:6px;border:0;border-radius:20px;accent-color:var(--nutrient-color,#ff6500);background:#ffffff12; }
+.app .member-profile .nutrition-surface[data-view='journal'] progress::-webkit-progress-bar { background:#ffffff12;border-radius:20px; }
+.app .member-profile .nutrition-surface[data-view='journal'] progress::-webkit-progress-value { background:var(--nutrient-color,#ff6500);border-radius:20px;transition:width 550ms ease; }
+.app .member-profile .nutrition-surface[data-view='journal'] progress::-moz-progress-bar { background:var(--nutrient-color,#ff6500);border-radius:20px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-goal-list > div:has(progress[aria-label^='Protéines']) { --nutrient-color:var(--journal-protein); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-goal-list > div:has(progress[aria-label^='Glucides']) { --nutrient-color:var(--journal-carbs); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-goal-list > div:has(progress[aria-label^='Lipides']) { --nutrient-color:var(--journal-fat); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-goal-list { margin-top:20px;gap:16px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-journal-heading { display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-journal-heading h3 { margin:0;font-size:22px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-group { margin:0;padding:0;min-width:0;align-self:start;border:1px solid #ffffff1b;border-radius:12px;overflow:hidden;background:linear-gradient(140deg,#141a1c,#0d1112); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner { position:relative;isolation:isolate;overflow:hidden;min-height:64px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner > img { position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 55%;transition:transform 700ms ease; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090d0fee 8%,#090d0f9c 50%,#090d0f25),linear-gradient(0deg,#11151688,transparent); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner > div { display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:64px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner h3 { margin:0;color:#fff;font-size:17px;letter-spacing:-.3px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-icon { display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border:1px solid #ff65004a;border-radius:8px;background:#ff650012;color:#ff8a3c; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-icon svg { width:18px;height:18px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-count { margin-left:auto;white-space:nowrap;color:#e3e7e8;font-size:11px;background:#0b0d0e9c;border:1px solid #ffffff26;border-radius:20px;padding:5px 9px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-empty { margin:0;padding:16px 14px;color:#aab6bd;font-size:12px;line-height:1.6; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals { margin:0;padding:10px;gap:8px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals:empty { display:none; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals > li { padding:12px;border:1px solid #ffffff16;border-radius:9px;background:linear-gradient(120deg,#1b2325,#111718);transition:border-color 180ms,transform 180ms,box-shadow 180ms; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo { display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo > .recipe-photo { width:64px;height:64px;grid-column:1;grid-row:1 / span 2;border-radius:7px;overflow:hidden; }
+.app .member-profile .nutrition-surface[data-view='journal'] .recipe-photo img { transition:transform 600ms ease; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:8px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-title > strong { display:block;font-size:15px;line-height:1.4;color:#f3f5f5;letter-spacing:-.2px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-title .nutrition-empty { font-size:10px;line-height:1.6;margin:4px 0 0;color:#aebbc0; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-actions { gap:8px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading button { display:grid;place-items:center;flex:0 0 auto;min-width:32px;width:32px;min-height:32px;height:32px;padding:7px;font-size:12px;border-radius:5px;background:transparent; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-delete-button { color:#efaba0;border-color:#e5817138;background:#d8685909; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo > .nutrition-values { margin:0;align-self:start; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals .nutrition-values > div { background:none;padding:0 6px;border:0;border-left:1px solid #ffffff16;border-radius:0; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals .nutrition-values > div:first-child { padding-left:0;border:0; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-values > div:nth-child(2) strong { color:var(--journal-protein); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-values > div:nth-child(3) strong { color:var(--journal-carbs); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-values > div:nth-child(4) strong { color:var(--journal-fat); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals .nutrition-values > div:first-child strong { font-size:16px;color:#ffb57d; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-composition { grid-column:1 / -1;border-top:1px solid #ffffff14;padding-top:7px;margin:0;font-size:11px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-composition summary { min-height:28px;cursor:pointer;color:#aebcc2;transition:color 180ms; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-composition summary:hover { color:#ff9b59; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-composition[open] summary { color:#ffad75; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total { display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:10px 14px;border-top:1px solid #ffffff15;background:#ffffff03; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total h4 { flex-shrink:0;margin:0;font-size:12px;color:#b1bec3; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total .nutrition-values { margin:0;gap:10px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total .nutrition-values > div { padding:0;border:0;gap:3px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total .nutrition-values span { font-size:10px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading button svg { width:17px;height:17px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading .nutrition-actions { flex-wrap:nowrap;gap:3px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo > .nutrition-values { grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals .nutrition-values span { font-size:10px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals .nutrition-values strong { font-size:13px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading button:focus-visible { outline:2px solid #ffad75;outline-offset:2px; }
+@media(hover:hover) {
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner:hover > img { transform:scale(1.035); }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals > li:hover { border-color:#ffffff30;transform:translateY(-2px);box-shadow:0 8px 20px #0002; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals > li:hover .recipe-photo img { transform:scale(1.045); }
+}
+@media(max-width:1100px) {
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview { grid-template-columns:1fr; }
+}
+@media(max-width:700px) {
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-overview > section { padding:18px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-daily-visual { grid-template-columns:140px minmax(0,1fr);gap:16px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-ring { width:140px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner > div { padding:12px;gap:8px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner h3 { font-size:17px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-count { display:none; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals { padding:10px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals > li { padding:10px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo { grid-template-columns:56px minmax(0,1fr);gap:8px 10px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo > .recipe-photo { width:56px;height:56px;grid-row:1; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading { display:flex;flex-wrap:wrap; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-title { grid-column:2; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading .nutrition-actions { gap:4px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo > :is(.nutrition-values,.nutrition-composition) { grid-column:1 / -1; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total { flex-direction:column;align-items:stretch;gap:10px;padding:14px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total .nutrition-values { grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-total .nutrition-values strong { font-size:12px; }
+}
+@media(max-width:420px) {
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-daily-visual { grid-template-columns:1fr;gap:10px;margin-top:16px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-heading { flex-wrap:wrap; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-banner > div { padding:10px 12px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-icon { width:28px;height:28px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-title > strong { font-size:14px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-with-photo > .nutrition-values { grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meals .nutrition-values > div { padding:0;border:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+.app .member-profile .nutrition-surface[data-view='journal'] :is(.nutrition-ring-fill,progress,.recipe-photo img,.nutrition-meals > li,.nutrition-category-banner > img) { transition:none;animation:none;transform:none; }
+}
+
+@media(max-width:850px) {
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-category-grid { grid-template-columns:1fr;gap:14px; }
+}
+@media(pointer:coarse) {
+.app .member-profile .nutrition-surface[data-view='journal'] .nutrition-meal-heading button { min-width:44px;width:44px;min-height:44px;height:44px; }
+}

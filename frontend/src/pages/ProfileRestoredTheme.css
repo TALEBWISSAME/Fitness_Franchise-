@@ -1,0 +1,165 @@
+/* Visual layer for the restored member pages; navigation/layout stay intact.
+   Values follow FitnessPremiumHome/Equipment, without changing either file. */
+.app .profile-restored-theme {
+  --profile-bg: #0b0d0e; --profile-panel: #111516; --profile-text: #f4f5f5;
+  --profile-muted: #acb0b1; --profile-border: #ffffff20;
+  --text-primary: #f4f5f5; --text-secondary: #acb0b1;
+  background: #0b0d0e; color: #f4f5f5; font-family: 'Segoe UI', Arial, sans-serif;
+}
+.app .member-profile.profile-restored-theme :is(h1,h2,h3,h4),
+.app .member-profile.profile-restored-theme .profile-content-column .nutrition-premium :is(h2,h3,h4) {
+  font-family: 'Segoe UI', Arial, sans-serif; color: #f4f5f5; font-weight: 700;
+}
+.app .profile-restored-theme .profile-page-heading h1 { font-size: clamp(32px,3.7vw,50px); font-weight: 800; line-height: 1.12; letter-spacing: -1.6px; }
+.profile-restored-theme .profile-hero { border-color: #ffffff15; border-radius: 0 0 8px 8px; }
+.profile-restored-theme :is(.profile-summary,.profile-form) { border-color: #ffffff25; border-radius: 8px; background: linear-gradient(145deg,#14191b,#0a0e0f); }
+.profile-restored-theme .profile-summary-promo { border-radius: 6px; }
+.profile-restored-theme .profile-summary-promo::after { background: linear-gradient(0deg,#0b0d0ef5,#0b0d0e80 55%,transparent); }
+.profile-restored-theme .profile-summary-promo h3 { color: #f4f5f5; }
+/* One title per Nutrition page; its photographic banner supplies the heading. */
+.profile-restored-theme[data-profile-page='nutrition'] > .profile-content-column > .profile-main > .wellness-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.profile-restored-theme .health-heading .health-title-row > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.profile-restored-theme .health-heading .profile-settings-icon { display: none; }
+.profile-restored-theme .health-heading { margin-top: 0; margin-bottom: 12px; }
+.app .profile-restored-theme :is(.profile-save-button,.profile-cancel-button) {
+  min-height: 44px; border-radius: 4px; font-family: inherit; font-size: 12px; font-weight: 650;
+  transition: background 180ms,color 180ms,border-color 180ms,transform 180ms,box-shadow 180ms;
+}
+.app .profile-restored-theme .profile-save-button { border: 1px solid #ff6500; background: #ff6500; color: #080a0b; }
+.app .profile-restored-theme .profile-cancel-button { border: 1px solid #b7babc66; background: #0b0d0e66; color: #f4f5f5; }
+.app .profile-restored-theme .profile-cancel-button[aria-pressed='true'] { background: #ffffff06; border-color: #ff650080; color: #f4f5f5; }
+.profile-restored-theme :is(.profile-input-wrap,.health-item-form,.health-measure-form) { border-radius: 6px; }
+.profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) { border-radius: 8px; }
+.app .profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) h2 { font-size: clamp(28px,3.3vw,44px); font-weight: 800; line-height: 1.12; letter-spacing: -1px; }
+.profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner)::after { background: linear-gradient(90deg,#0b0d0ef0,#0b0d0ed4 25%,#0b0d0e80 48%,transparent 80%),linear-gradient(0deg,#0b0d0e,transparent 65%); }
+.profile-restored-theme :is(.health-premium,.sport-badges) { background: #0b0d0e; }
+.profile-restored-theme .health-premium :is(.health-category,.health-sharing-card,.health-coach-summary,.health-measure-card,.health-summary-measures) { background: linear-gradient(145deg,#14191b,#0a0e0f); border-color: #ffffff20; border-radius: 8px; }
+.profile-restored-theme .health-overview-dossier { background: transparent; padding: 18px 0; border: 0; border-top: 1px solid #ffffff20; border-radius: 0; }
+.profile-restored-theme .health-premium .health-items > li { background: transparent; border-radius: 0; padding: 14px 0; }
+.profile-restored-theme .health-premium :is(.health-tabs,.health-category-tabs) button { border-radius: 4px; }
+.profile-restored-theme .nutrition-premium :is(.nutrition-day,.nutrition-goals,.nutrition-history) { background: #111516; border-color: #ffffff20; border-radius: 8px; box-shadow: none; }
+.app .profile-restored-theme .nutrition-premium .nutrition-ring strong { font-family: 'Segoe UI',Arial,sans-serif; }
+.profile-restored-theme .nutrition-premium .nutrition-group { padding: 20px 0; border: 0; border-top: 1px solid #ffffff20; background: transparent; border-radius: 0; }
+.profile-restored-theme .nutrition-premium .nutrition-meals > li { padding: 16px 0; border: 0; border-bottom: 1px solid #ffffff15; background: transparent; border-radius: 0; box-shadow: none; }
+.profile-restored-theme .nutrition-premium .nutrition-view-switch button { border-radius: 4px; }
+.profile-restored-theme .sport-badges .trophy-spotlight { grid-template-columns: minmax(0,1fr); background: linear-gradient(135deg,#192123,#101517); border-color: #ffffff20; border-radius: 8px; }
+.profile-restored-theme .sport-badges :is(.badge-statistics > div,.sport-badge-card) { border-color: #ffffff25; border-radius: 8px; background: #111516; }
+.profile-restored-theme .sport-badges .sport-badge-card[data-unlocked='true'] { border-color: #b57b3866; background: radial-gradient(ellipse at 50% 100%,#edc5750a,transparent 70%),#111516; }
+/* Recipe cards mirror the four training universes: photo fade, overlapping
+   icon, exact panel gradient, fine border, radius, heading and text action. */
+.profile-restored-theme .nutrition-premium .recipe-library-search { grid-template-columns: minmax(0,1fr); }
+.profile-restored-theme .nutrition-premium .recipe-grid { gap: 15px; grid-template-columns: repeat(auto-fill,minmax(min(100%,230px),1fr)); }
+.profile-restored-theme .nutrition-premium .recipe-card {
+  min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid #ffffff25; border-radius: 6px; background: linear-gradient(145deg,#14191b,#0a0e0f);
+  box-shadow: none; transition: transform 200ms ease,border-color 200ms ease,box-shadow 200ms ease;
+}
+.profile-restored-theme .nutrition-premium .recipe-card > .recipe-photo { position: relative; height: 175px; aspect-ratio: auto; overflow: hidden; border-radius: 0; background: #15191b; flex-shrink: 0; }
+.profile-restored-theme .nutrition-premium .recipe-card > .recipe-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg,#111617,transparent 65%); pointer-events: none; }
+.profile-restored-theme .nutrition-premium .recipe-card > .recipe-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 350ms ease; }
+.profile-restored-theme .nutrition-premium .recipe-card-body { display: flex; flex-direction: column; align-items: stretch; position: relative; flex: 1; padding: 0 19px 13px; gap: 12px; }
+.recipe-universe-icon { display: none; }
+.profile-restored-theme .recipe-universe-icon { display: grid; place-items: center; align-self: flex-start; position: relative; z-index: 1; flex-shrink: 0; box-sizing: border-box; width: 47px; height: 47px; padding: 10px; margin-top: -24px; margin-bottom: -1px; color: #ff6500; background: #090d0e; border: 1px solid #ff650038; border-radius: 50%; }
+.profile-restored-theme .recipe-universe-icon svg { width: 25px; height: 25px; stroke-width: 1.6; }
+.app .member-profile.profile-restored-theme .nutrition-premium .recipe-card h4 { font-family: 'Segoe UI',Arial,sans-serif; margin: 0 0 10px; font-size: 16px; font-weight: 750; line-height: 1.3; letter-spacing: -.5px; }
+.profile-restored-theme .nutrition-premium .recipe-card-category { margin: 0 0 8px; font-size: 10px; color: #adb4b7; }
+.profile-restored-theme .nutrition-premium .recipe-card-body > header > span { font-size: 11px; color: #adb4b7; line-height: 1.7; }
+.profile-restored-theme .nutrition-premium .recipe-card-macros { gap: 12px; }
+.profile-restored-theme .nutrition-premium .recipe-card-macros > span { flex: initial; border: 0; border-radius: 0; padding: 0; background: transparent; text-align: left; }
+.profile-restored-theme .nutrition-premium .recipe-card-macros b { color: #d3d8da; }
+.profile-restored-theme .nutrition-premium .recipe-card-tools > .profile-cancel-button:not(.recipe-favorite-button) { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; padding: 12px 0 0; margin-top: auto; border: 0; border-top: 1px solid #ffffff12; border-radius: 0; background: transparent; color: #ff8738; font-size: 12px; font-weight: 650; text-align: left; }
+.profile-restored-theme .recipe-card-tools > button > svg { width: 18px; height: 18px; transition: transform 200ms; }
+.profile-restored-theme .nutrition-premium .recipe-card-footer > .profile-save-button { background: transparent; color: #f4f5f5; border-color: #ffffff30; }
+.profile-restored-theme .recipe-photo-caption { z-index: 1; background: #080a0bbd; border-radius: 3px; font-size: 9px; }
+/* Same native reveal/focus/reduced-motion pattern already used in the project. */
+.profile-restored-theme [data-nutrition-reveal] { opacity: 1; transform: none; animation: none; }
+.profile-restored-theme [data-profile-reveal='pending'] { opacity: 0; transform: translateY(8px); }
+.profile-restored-theme [data-profile-reveal='visible'] { opacity: 1; transform: none; animation: restored-profile-enter 440ms ease-out backwards; }
+@keyframes restored-profile-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (hover:hover) and (pointer:fine) {
+  .app .profile-restored-theme .profile-save-button:hover:not(:disabled) { background: #ff802d; border-color: #ff802d; box-shadow: 0 6px 20px #ff650025; }
+  .app .profile-restored-theme .profile-cancel-button:hover:not(:disabled) { background: #ffffff0d; border-color: #ff6500; color: #ff8738; }
+  .profile-restored-theme .nutrition-premium .recipe-card:hover { transform: translateY(-4px); border-color: #ff650090; box-shadow: 0 12px 30px #0004; }
+  .profile-restored-theme .nutrition-premium .recipe-card:hover > .recipe-photo img { transform: scale(1.035); }
+  .profile-restored-theme .recipe-card-tools > button:hover > svg { transform: translateX(4px); }
+}
+@media (max-width:900px) { .profile-restored-theme .nutrition-premium .recipe-card > .recipe-photo { height: 185px; } }
+@media (max-width:560px) { .profile-restored-theme .nutrition-premium .recipe-card > .recipe-photo { height: 210px; } }
+@media (prefers-reduced-motion:reduce) {
+  .profile-restored-theme *, .profile-restored-theme *::before, .profile-restored-theme *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .profile-restored-theme [data-profile-reveal] { opacity: 1; transform: none; }
+}
+
+/* Reversible demo polish: presentation only, scoped to Meriem's modules. */
+.profile-restored-theme :is(.health-premium,.nutrition-premium,.sport-badges,.member-history) {
+  --module-surface:#111516; --module-line:#ffffff20;
+}
+.profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) { min-height:200px; margin-bottom:20px; }
+.profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) > div { max-width:540px; }
+.app .profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) h2 { font-size:clamp(28px,3.2vw,40px); letter-spacing:-1px; }
+.profile-restored-theme .health-premium :is(.health-category,.health-sharing-card,.health-measure-form,.health-item-form),
+.profile-restored-theme .nutrition-premium :is(.nutrition-day,.nutrition-goals,.nutrition-history),
+.profile-restored-theme .sport-badges :is(.trophy-spotlight,.sport-badge-card) {
+  border-color:var(--module-line);border-radius:8px;box-shadow:0 10px 24px #0002;
+}
+/* Photographs stay behind two dark gradients; the foreground remains opaque. */
+.profile-restored-theme .health-premium .health-summary-measures {
+  background-image:linear-gradient(90deg,#111516fb 0%,#111516f5 48%,#111516b8 100%),linear-gradient(0deg,#111516cc,#11151680),url('/images/fitness-premium/functional.png');
+  background-size:cover;background-position:center,center,70% 45%;
+}
+.profile-restored-theme .nutrition-premium .nutrition-day {
+  background-image:linear-gradient(105deg,#111516fc 0%,#111516f5 52%,#111516d1 100%),linear-gradient(0deg,#111516cc,#11151688),url('/images/recipes/salade-quinoa.webp');
+  background-size:cover;background-position:center,center,right center;
+}
+.profile-restored-theme .sport-badges .trophy-spotlight {
+  background-image:linear-gradient(90deg,#111516fc 0%,#111516f2 54%,#111516c7 100%),linear-gradient(0deg,#111516cc,#11151688),url('/images/fitness-premium/upper-body.png');
+  background-size:cover;background-position:center,center,80% 45%;
+  padding:22px;
+}
+.profile-restored-theme .member-history-heading {
+  position:relative;isolation:isolate;overflow:hidden;padding:24px;border:1px solid #ffffff20;border-radius:8px;margin-bottom:18px;
+  background-image:linear-gradient(90deg,#111516fb 0%,#111516e8 60%,#111516ad 100%),linear-gradient(0deg,#111516cc,#11151666),url('/images/fitness-premium/cardio.png');
+  background-size:cover;background-position:center,center,right 40%;
+}
+.profile-restored-theme .member-history-heading > div { max-width:580px; }
+.profile-restored-theme .member-history-heading .profile-eyebrow { color:#ff9b59;font-size:10px;letter-spacing:1.6px;margin:0 0 10px; }
+.profile-restored-theme .member-history-heading h2 { font-size:clamp(25px,3vw,34px); }
+.profile-restored-theme .member-history-heading > div > p:last-child { margin-bottom:0;color:#c5cdd1; }
+.profile-restored-theme .health-premium :is(.health-overview,.health-overview-columns,.health-category-grid,.health-sharing-columns) { gap:18px; }
+.profile-restored-theme .health-premium .health-coach-summary { margin-bottom:18px;padding:20px; }
+.profile-restored-theme .nutrition-premium .nutrition-overview { gap:18px; }
+.profile-restored-theme .nutrition-premium :is(.nutrition-day,.nutrition-goals,.nutrition-history) { padding:20px; }
+.profile-restored-theme .sport-badges .badge-statistics { margin:18px 0;gap:12px; }
+.profile-restored-theme .sport-badges .badge-statistics > div { padding:16px;background:linear-gradient(135deg,#171e20,#111516); }
+.profile-restored-theme .sport-badges .sport-badge-grid { gap:14px; }
+.profile-restored-theme .sport-badges .sport-badge-card { padding:20px 14px; }
+.profile-restored-theme .sport-badges .trophy-collection-heading { margin:22px 0 14px; }
+.profile-restored-theme .sport-badges .badge-local-tabs { gap:8px;margin-bottom:16px; }
+.profile-restored-theme .member-history { padding-top:16px; }
+.profile-restored-theme .history-period { margin:12px 0;color:#b8c2c7;font-variant-numeric:tabular-nums; }
+.profile-restored-theme :is(.history-links,.history-filters) { margin:16px 0; }
+.profile-restored-theme .history-timeline { margin:16px 0; }
+.profile-restored-theme .history-timeline li { padding:17px 0;transition:background 180ms ease,border-color 180ms ease; }
+.profile-restored-theme .history-timeline h3 { font-weight:650;line-height:1.4; }
+.profile-restored-theme .history-kind { background:#ffffff04;border-color:#ffffff20;color:#d0d8dc; }
+.profile-restored-theme .history-timeline li[data-category='BADGES'] .history-kind { color:#edc575; }
+.profile-restored-theme :is(.health-premium,.nutrition-premium,.sport-badges,.member-history) :is(button,input,select,textarea,summary):focus-visible { outline:2px solid #ffad75;outline-offset:3px; }
+.profile-restored-theme .member-history-heading { animation:module-photo-enter 420ms ease-out both; }
+@keyframes module-photo-enter { from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none} }
+@media(hover:hover) and (pointer:fine) {
+  .profile-restored-theme .history-timeline li:hover { background:#ffffff03;border-top-color:#ffffff40; }
+  .profile-restored-theme .sport-badges .sport-badge-card:hover { border-color:#ffffff55;transform:translateY(-3px); }
+  .profile-restored-theme .health-premium .health-summary-link:hover { background:#ffffff04;color:#fff; }
+}
+@media(max-width:640px) {
+  .profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) { min-height:180px;padding:20px 12px; }
+  .profile-restored-theme :is(.health-editorial-banner,.nutrition-editorial-banner,.badge-editorial-banner) > div { width:100%;max-width:100%; }
+  .profile-restored-theme .member-history-heading { padding:18px;gap:16px; }
+  .profile-restored-theme .member-history-heading > button { width:100%; }
+  .profile-restored-theme .nutrition-premium :is(.nutrition-day,.nutrition-goals,.nutrition-history) { padding:16px; }
+  .profile-restored-theme .sport-badges .trophy-spotlight { padding:18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .profile-restored-theme .member-history-heading { animation:none; }
+  .profile-restored-theme .history-timeline li { transition:none; }
+}

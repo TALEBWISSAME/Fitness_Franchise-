@@ -1,0 +1,70 @@
+﻿INTEGRATION SPRINT 3 - 5 DECEMBRE 2026
+
+Branche : integration/meriem-sprint3-20261205
+Base : origin/main au commit b480f15.
+Commit Meriem repris : 45176e4, devenu 8bddb8c apres resolution du conflit.
+Aucun push, aucune fusion dans main et aucune migration sur la base habituelle.
+Le dossier de travail original et sa branche restent inchanges.
+
+CONFLITS ET PRESERVATION
+App.jsx : conflit d'import resolu en conservant TrainingPage et NutritionPage.
+MemberExperienceShell.jsx et TopNavigation.jsx : fusion automatique relue ; entrees coaching et nutrition conservees sans doublon.
+Les ajouts locaux de navigation bien-etre/profil et le chargement direct #entrainement sont conserves.
+Les 27 fichiers specifiques roles/coaching/documentation des commits distants sont identiques a origin/main, apres normalisation CRLF/LF.
+AuthForm.jsx, FitnessPremiumLogin.css, design-system.css et vite.config.js sont identiques a origin/main.
+Le cartouche promotionnel et l'alignement global du profil publie sont conserves.
+
+AJOUTS LOCAUX SELECTIONNES
+Sante : HealthRecord.jsx et HealthRecord.css (presentation compacte deja presente localement, IMC, message de partage indisponible).
+Nutrition : NutritionPage.jsx (vue du journal et reutilisation dans le tableau de bord bien-etre).
+Badges : BadgeService et BadgeUnavailableTest ; SportBadges, BadgeShowcase, TrophyMedal, BadgesPreview, hook de celebration, utilitaires et tests.
+Fichiers partages : App.jsx, TopNavigation.jsx, main.jsx et parties sante/nutrition du profil ; inventaire PR et guide badges.
+La reprise du commit initial conserve les API, migrations, tests, recettes et images deja realises par Meriem.
+Aucune nouvelle fonctionnalite de partage medical ou d'attribution reelle des badges n'est developpee dans cette integration.
+
+ELEMENTS ISOLES HORS CODE INTEGRE
+Retouches locales de fond de connexion et styles associes.
+Apercus fictifs coach/admin et leurs routes de developpement.
+Changement global de l'alignement du profil, suppression du cartouche promotionnel et remplacement du style actif de navigation par un degrade.
+Leurs copies originales sont conservees dans la sauvegarde privee, dossier isolated-unreviewed.
+Exports CSV, caches, logs, bases et captures ne sont pas ajoutes a Git.
+
+DESIGN
+Reference generale : quatre images Sprint 1 retrouvees ; aucune maquette specifique Sprint 3 ou mobile dans l'archive.
+Reference precise : profil existant ; fond #0B0D0E, panneaux #111516, orange #FF6500.
+Aucune modification du design-system global ni des ecrans de coaching publies.
+Les ajouts de presentation sont limites aux composants du lot Meriem et a leurs liens de navigation.
+
+VALIDATION
+Frontend : npm ci depuis le lockfile ; lint OK ; build production OK ; 83 tests Node reussis.
+Backend : 160 tests reussis, zero echec et zero ignore ; tests PostgreSQL actives sur trois bases jetables dediees.
+Simulateur : 7 tests Python reussis.
+Playwright : 11 groupes de parcours reussis, 18 captures reelles ; aucune exception JavaScript, aucune reponse 500 observee et aucun appel au backend habituel.
+Connexion via le formulaire existant, session et navigation vers le profil.
+Sante : ancienne entree libre, blessure/allergie/limitation ajoutees dans les formulaires, mesures et F5 ; refus pour un autre adherent.
+Nutrition : riz cru 70 g puis 140 g, 2 portions preparees / 1 consommee, ajout/modification/F5, filtre date, suppression avec confirmation et bilan.
+70 g : 255,5 kcal pour le plat, 127,75 kcal consommees. A 140 g : 511 et 255,5 kcal.
+Recettes : pre-remplissage depuis la bibliotheque, vignette apres F5 ; creation personnelle persistante.
+Sprint 2 : activite acceptee et pages seances/statistiques conservees.
+Coaching : programme cree par le coach attribue, resultat termine saisi par l'adherent dans l'interface et retrouve apres F5, autre coach sans programme ; performances et calendrier ouverts.
+Roles : ADMIN authentifie, API de programmes refusee en 403 comme prevu.
+Badges demo : seuils 0->1, 4->5 et 9->10, clavier, reset, reduction des animations et zero appel API.
+Build production : routes et commandes des demos badges/coach/admin absentes.
+Aucun debordement horizontal du document sur les etats captures, ordinateur 1440 px, mobile 390 px et badges 320 px.
+Les captures longues du profil utilisent un style temporaire Playwright qui etend son conteneur fixe ; les zones exterieures claires visibles dans ces images ne decrivent pas l'ecran normal.
+
+ENVIRONNEMENT DE RECETTE
+Frontend isole : http://127.0.0.1:5174
+Backend isole : port 8082.
+PostgreSQL isole : port 55433 ; bases health_test, fitness_franchise_w01_test et fitness_franchise_training_test.
+Le proxy temporaire est uniquement dans .tmp/vite.integration.config.mjs, ignore par Git. Il remplace l'URL de l'API en memoire pour ne jamais utiliser le backend habituel.
+Les configurations versionnees du frontend, CORS et application.properties ne sont pas adaptees a la machine de test.
+La fixture completed_at n'est utilisee que dans la base jetable pour verifier l'algorithme historique des badges.
+
+RESTE A TRAITER APRES VALIDATION
+Partager les informations medicales par element, prive par defaut et revocable ; s'appuyer sur le rattachement coach_members retenu par l'equipe.
+Raccorder les badges a une definition fiable et unique d'entrainement termine ; le suivi reel reste desactive et distinct de la demo.
+Aucune migration coaching n'est appliquee a la base habituelle, ou ces quatre tables sont actuellement absentes.
+Les limites de navigation existantes (pas de hashchange/popstate general et certaines pages sans URL persistante) ne sont pas refondues ici.
+Les problemes de contraste herites hors du lot Meriem, les apercus admin et les retouches de connexion restent a arbitrer separement.
+Les comptes et donnees de recette sont exclusivement fictifs. Aucun secret habituel n'a ete lu, ajoute ou publie.

@@ -2,6 +2,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../authContext.js'
 import BrandMark from '../components/BrandMark.jsx'
 import './ProfilePage.css'
+import MemberHistory from './MemberHistory.jsx'
+import SportBadges from '../components/SportBadges.jsx'
+import useProfileMotion from '../hooks/useProfileMotion.js'
+import './ProfileRestoredTheme.css'
+import '../components/SportProfileProgress.css'
 
 const ProfilePreview = import.meta.env.DEV
   ? lazy(() => import('../components/ProfilePreview.dev.jsx'))
@@ -18,6 +23,9 @@ const NAV_ITEMS = [
   ['activities', 'Mes séances', 'M4 12h4l2-6 4 12 2-6h4'],
   ['equipment', 'Catalogue', 'M4 7h16M4 12h16M4 17h16'],
   ['profile', 'Mon profil', 'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+  ['nutrition', 'Ma nutrition', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
+  ['wellness', 'Historique santé, nutrition et badges', 'M3 12h4l2-6 4 12 2-6h6'],
+  ['training', 'Programmes et coaching', 'M4 5h16v16H4zM8 3v4M16 3v4M4 11h16'],
 ]
 
 function ProfileIcon({ path, className = '' }) {
@@ -93,7 +101,7 @@ function validateProfile(values) {
   return errors
 }
 
-function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, open }) {
+function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, open, activePage }) {
   return (
     <aside className="profile-sidebar" id="profile-sidebar" aria-label="Navigation espace adhérent"
       data-open={open} aria-hidden={!open} inert={!open}>
@@ -104,7 +112,7 @@ function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, o
       <nav className="profile-side-nav" aria-label="Navigation principale">
         {NAV_ITEMS.map(([page, label, icon]) => (
           <button key={page} className="profile-nav-link" type="button"
-            aria-current={page === 'profile' ? 'page' : undefined}
+            aria-current={page === activePage ? 'page' : undefined}
             aria-label={label} title={label} onClick={() => onNavigate(page)}>
             <ProfileIcon path={icon} />
             <span>{label}</span>
@@ -125,7 +133,7 @@ function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, o
   )
 }
 
-function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageError }) {
+function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageError, children }) {
   const { updateProfile } = useAuth()
   const [values, setValues] = useState(() => profileValues(user))
   const [fieldErrors, setFieldErrors] = useState({})
@@ -255,11 +263,6 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
             <span>Identifiant</span>
             <strong>{user.id}</strong>
           </div>
-          <div className="profile-account-row">
-            <ProfileIcon path="M3 5h18v14H3zM4 6l8 7 8-7" />
-            <span>Email</span>
-            <strong title={user.email}>{user.email}</strong>
-          </div>
         </div>
         <div className="profile-summary-promo">
           <img src="/images/home-premium/hero.png" alt="" />
@@ -361,11 +364,14 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
           </div>
         </div>
       </form>
+      {children}
     </div>
   )
 }
 
-export default function ProfilePage({ onNavigate, user = null, loading = false, error = '' }) {
+export default function ProfilePage({ onNavigate, user = null, loading = false, error = '', activePage = 'profile', children }) {
+  const profileSurface = useRef(null)
+  useProfileMotion(profileSurface)
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 641px)').matches)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -424,6 +430,21 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
     }
   }
 
+  useEffect(()=>{
+    if(activePage!=='profile' || !user)return
+    const root=profileSurface.current
+    const observer=new MutationObserver(revealProgress)
+    function revealProgress(){
+      if(!['#badges','#profil-badges'].includes(window.location.hash)){observer.disconnect();return}
+      const target=root?.querySelector('#profil-badges')
+      if(target){observer.disconnect();target.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});target.focus({preventScroll:true})}
+      else if(root)observer.observe(root,{childList:true,subtree:true})
+    }
+    revealProgress()
+    window.addEventListener('hashchange',revealProgress)
+    return()=>{observer.disconnect();window.removeEventListener('hashchange',revealProgress)}
+  },[activePage,user])
+
   const signedOut = (
     <div className="profile-signed-out">
       <div className="profile-signed-out-mark" aria-hidden="true">FF</div>
@@ -436,12 +457,12 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
   )
 
   return (
-    <section className="member-profile" aria-labelledby="profile-title" aria-busy={loading}
+    <section ref={profileSurface} className="member-profile profile-restored-theme" data-profile-page={activePage} aria-labelledby="profile-title" aria-busy={loading}
       data-menu-open={menuOpen}>
       <button className="profile-menu-backdrop" type="button" aria-label="Fermer le menu"
         tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
       <ProfileSidebar onNavigate={navigateFromMenu} user={user} onLogout={signOut}
-        loggingOut={loggingOut} logoutError={logoutError} open={menuOpen} />
+        loggingOut={loggingOut} logoutError={logoutError} open={menuOpen} activePage={activePage} />
       <div className="profile-content-column">
         <header className="profile-topbar">
           <button className="profile-topbar-menu" type="button"
@@ -465,22 +486,29 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
         </header>
 
         <main className="profile-main">
-          <header className="profile-hero">
+          <header className={activePage === 'profile' ? 'profile-hero' : 'wellness-heading'}>
+            {activePage === 'profile' &&
             <img className="profile-hero-image" src="/images/fitness-premium/gym-interior.png" alt="" />
+            }
             <div className="profile-page-heading">
               <p className="profile-eyebrow">Espace adhérent</p>
-              <h1 id="profile-title">Mon <span>profil.</span></h1>
-              <p>Gérez les informations associées à votre espace Fitness Franchise.</p>
+              <h1 id="profile-title">{activePage === 'wellness' ? 'Historique santé, nutrition et badges' : activePage === 'nutrition' ? <>Ma <span>nutrition.</span></> : activePage === 'health' ? 'Mon espace santé' : <>Mon <span>profil.</span></>}</h1>
+              {activePage === 'profile' && <p>Gérez les informations associées à votre espace Fitness Franchise.</p>}
             </div>
           </header>
           {loading ? (
             <p className="profile-loading" role="status">Chargement de votre profil…</p>
           ) : error ? (
             <p className="profile-message profile-message-error" role="alert">{error}</p>
-          ) : user ? (
-            <ProfileForm user={user} photo={profilePhoto} onSavePhoto={saveProfilePhoto}
-              onDeletePhoto={deleteProfilePhoto} photoStorageError={storedPhoto.error} />
-          ) : import.meta.env.DEV ? (
+          ) : user && activePage === 'wellness' ? (
+            <MemberHistory onNavigate={onNavigate} />
+          ) : user && ['nutrition','health'].includes(activePage) ? children : user ? (
+            <>
+              <ProfileForm user={user} photo={profilePhoto} onSavePhoto={saveProfilePhoto}
+                onDeletePhoto={deleteProfilePhoto} photoStorageError={storedPhoto.error}><SportBadges progressCard key={user.id} /></ProfileForm>
+
+            </>
+          ) : import.meta.env.DEV && activePage === 'profile' ? (
             <Suspense fallback={signedOut}>
               <ProfilePreview>{signedOut}</ProfilePreview>
             </Suspense>
