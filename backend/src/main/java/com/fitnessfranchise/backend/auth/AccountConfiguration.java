@@ -10,7 +10,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class AccountConfiguration {
     @Bean AccountService accountService(AccountStore store, PasswordEncoder encoder,
                                         Optional<EmailConfirmationService> emailConfirmation,
-                                        Optional<MemberAccess> memberAccess, Optional<CoachAccess> coachAccess) {
-        return new AccountService(store, encoder, emailConfirmation, memberAccess, coachAccess);
+                                        Optional<MemberAccess> memberAccess, Optional<CoachAccess> coachAccess,
+                                        Optional<AdminAccess> adminAccess) {
+        return new AccountService(store, encoder, emailConfirmation, memberAccess, coachAccess, adminAccess);
     }
 }

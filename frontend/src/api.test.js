@@ -94,6 +94,23 @@ test('each write obtains a fresh CSRF token and login sends email form field', a
     assert.ok(requests.every(request => request.options.credentials === 'include'))
   } finally { globalThis.fetch = original }
 })
+
+test('password reset request sends the account email with CSRF and handles the generic response', async () => {
+  const original = globalThis.fetch
+  const calls = []
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options })
+    if (url.endsWith('/auth/csrf')) return { ok: true, status: 200, json: async () => ({ headerName: 'X-CSRF-TOKEN', token: 'reset-token' }) }
+    return { ok: true, status: 202, json: async () => ({ accepted: true }) }
+  }
+  try {
+    assert.deepEqual(await writeApi('/auth/password-reset/request', { email: 'member@example.test' }), { accepted: true })
+    assert.equal(calls[1].url, 'http://localhost:8080/api/auth/password-reset/request')
+    assert.equal(calls[1].options.headers['X-CSRF-TOKEN'], 'reset-token')
+    assert.deepEqual(JSON.parse(calls[1].options.body), { email: 'member@example.test' })
+    assert.equal(calls[1].options.credentials, 'include')
+  } finally { globalThis.fetch = original }
+})
 test('expired private reads signal session clearing and retain HTTP status', async () => {
   const originalFetch = globalThis.fetch
   const originalWindow = globalThis.window

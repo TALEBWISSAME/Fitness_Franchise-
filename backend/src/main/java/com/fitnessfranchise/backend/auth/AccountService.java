@@ -11,15 +11,17 @@ public class AccountService {
     private final Optional<EmailConfirmationService> emailConfirmation;
     private final Optional<MemberAccess> memberAccess;
     private final Optional<CoachAccess> coachAccess;
+    private final Optional<AdminAccess> adminAccess;
 
     public AccountService(AccountStore store, PasswordEncoder encoder,
                           Optional<EmailConfirmationService> emailConfirmation, Optional<MemberAccess> memberAccess,
-                          Optional<CoachAccess> coachAccess) {
+                          Optional<CoachAccess> coachAccess, Optional<AdminAccess> adminAccess) {
         this.store = store;
         this.encoder = encoder;
         this.emailConfirmation = emailConfirmation;
         this.memberAccess = memberAccess;
         this.coachAccess = coachAccess;
+        this.adminAccess = adminAccess;
     }
     @Transactional
     public AccountProfile register(RegistrationRequest request) {
@@ -57,6 +59,14 @@ public class AccountService {
                     .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
             return new CoachAccess.CoachPrincipal(account, state);
         }
+        if (account.role() == Role.ADMIN && adminAccess.isPresent()) {
+            if (accountAccessBlocked(account.email())) throw new UsernameNotFoundException("Invalid credentials");
+            return new AdminAccess.AdminPrincipal(account);
+        }
         return User.withUsername(account.email()).password(account.passwordHash()).roles(account.role().name()).build();
+    }
+
+    private boolean accountAccessBlocked(String email) {
+        return adminAccess.map(access -> access.isBlocked(email)).orElse(false);
     }
 }

@@ -90,6 +90,21 @@ nutritionnelle n’est exposée ou implicitement autorisée par l’attribution.
 Les fonctionnalités futures de suivi côté coach devront appeler cette
 autorisation serveur avant de lire les données d’un adhérent.
 
+## Reinitialisation du mot de passe
+
+Appliquer [la migration des jetons de reinitialisation](../database/migrations/add_password_reset_tokens.sql)
+apres `tables.sql` et `add_member_account_management.sql`. Configurer le SMTP
+avec `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH` et
+`SMTP_STARTTLS`. L'URL du formulaire est configurable avec
+`FITNESS_PASSWORD_RESET_URL` (par defaut `http://localhost:8080/api/auth/password-reset`).
+
+La demande repond toujours de la meme facon, que l'adresse existe ou non. Les
+jetons aleatoires sont stockes uniquement sous forme de hash, expirent apres une
+heure et ne sont utilisables qu'une fois. L'emission est limitee a une demande
+par compte et par minute. Apres changement, `access_version` est incremente,
+ce qui invalide les sessions actives des adherents, coachs et administrateurs.
+Le nouveau mot de passe respecte les memes limites que l'inscription.
+
 ## Gestion ADMIN des machines
 
 Le modèle `public.equipments` fournit actuellement le nom, le type et la

@@ -20,13 +20,13 @@ const PROFILE_PHOTO_MAX_DIMENSION = 512
 const PROFILE_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const NAV_ITEMS = [
   ['home', 'Accueil', 'M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9'],
-  ['statistics', 'Mes statistiques', 'M4 19h16M6 16v-5m6 5V6m6 10V9'],
-  ['activities', 'Mes séances', 'M4 12h4l2-6 4 12 2-6h4'],
-  ['equipment', 'Catalogue', 'M4 7h16M4 12h16M4 17h16'],
   ['profile', 'Mon profil', 'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
-  ['nutrition', 'Ma nutrition', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
+  ['activities', 'Mes séances', 'M4 12h4l2-6 4 12 2-6h4'],
+  ['statistics', 'Mes statistiques', 'M4 19h16M6 16v-5m6 5V6m6 10V9'],
+  ['equipment', 'Catalogue', 'M4 7h16M4 12h16M4 17h16'],
   ['wellness', 'Historique santé, nutrition et badges', 'M3 12h4l2-6 4 12 2-6h6'],
   ['training', 'Programmes et coaching', 'M4 5h16v16H4zM8 3v4M16 3v4M4 11h16'],
+  ['nutrition', 'Ma nutrition', 'M5 3v7m3-7v7M3 6h7m-4 4v11M18 3v18m0-18c-4 3-4 9 0 9'],
 ]
 
 function ProfileIcon({ path, className = '' }) {
@@ -102,15 +102,14 @@ function validateProfile(values) {
   return errors
 }
 
-function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, open, activePage }) {
+function ProfileSidebar({ onNavigate, user, photo, onLogout, loggingOut, logoutError, activePage }) {
   return (
-    <aside className="profile-sidebar" id="profile-sidebar" aria-label="Navigation espace adhérent"
-      data-open={open} aria-hidden={!open} inert={!open}>
+    <header className="profile-sidebar">
       <button className="profile-brand" type="button" onClick={() => onNavigate('home')}
         aria-label="Fitness Franchise — Accueil">
         <BrandMark />
       </button>
-      <nav className="profile-side-nav" aria-label="Navigation principale">
+      <nav className="profile-side-nav" id="profile-sidebar" aria-label="Navigation espace adhérent">
         {NAV_ITEMS.map(([page, label, icon]) => (
           <button key={page} className="profile-nav-link" type="button"
             aria-current={page === activePage ? 'page' : undefined}
@@ -123,14 +122,20 @@ function ProfileSidebar({ onNavigate, user, onLogout, loggingOut, logoutError, o
       {user && (
         <div className="profile-sidebar-bottom">
           {logoutError && <p className="profile-logout-error" role="alert">{logoutError}</p>}
-          <button className="profile-nav-link profile-logout-link" type="button"
+          <button className="profile-logout-link" type="button" aria-label={loggingOut ? 'Déconnexion en cours' : 'Se déconnecter'}
             onClick={onLogout} disabled={loggingOut}>
             <ProfileIcon path="M10 17l5-5-5-5m5 5H3m9-9h8v18h-8" />
             <span>{loggingOut ? 'Déconnexion…' : 'Se déconnecter'}</span>
           </button>
         </div>
       )}
-    </aside>
+      <div className="profile-topbar-account">
+        <ProfileAvatar photo={photo}
+          initial={(user?.displayName || user?.email || 'A').trim().charAt(0).toUpperCase()}
+          className="profile-topbar-avatar" />
+        <span className="profile-topbar-name">{user?.displayName || 'Invité'}</span>
+      </div>
+    </header>
   )
 }
 
@@ -143,7 +148,7 @@ function ProfileForm({ user, photo, onSavePhoto, onDeletePhoto, photoStorageErro
   async function resendConfirmation() {
     setResendFeedback(null)
     setResending(true)
-    try { setResendFeedback(await resendEmailConfirmation()) }
+    try { setResendFeedback(await resendEmailConfirmation(user.email)) }
     finally { setResending(false) }
   }
   const [values, setValues] = useState(() => profileValues(user))
@@ -398,7 +403,6 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
   const profileSurface = useRef(null)
   useProfileMotion(profileSurface)
   const { logout } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 641px)').matches)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const [storedPhoto, setStoredPhoto] = useState(() => {
@@ -419,13 +423,6 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
   })
   const profilePhoto = storedPhoto.userId === user?.id ? storedPhoto.data : ''
 
-  useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 641px)')
-    const syncMenuToViewport = event => setMenuOpen(event.matches)
-    desktop.addEventListener('change', syncMenuToViewport)
-    return () => desktop.removeEventListener('change', syncMenuToViewport)
-  }, [])
-
   function saveProfilePhoto(data) {
     localStorage.setItem(profilePhotoStorageKey(user.id), data)
     setStoredPhoto({ userId: user.id, data, error: '' })
@@ -434,11 +431,6 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
   function deleteProfilePhoto() {
     localStorage.removeItem(profilePhotoStorageKey(user.id))
     setStoredPhoto({ userId: user.id, data: '', error: '' })
-  }
-
-  function navigateFromMenu(page) {
-    setMenuOpen(window.matchMedia('(min-width: 641px)').matches)
-    onNavigate(page)
   }
 
   async function signOut() {
@@ -482,34 +474,11 @@ export default function ProfilePage({ onNavigate, user = null, loading = false, 
   )
 
   return (
-    <section ref={profileSurface} className="member-profile profile-restored-theme" data-profile-page={activePage} aria-labelledby="profile-title" aria-busy={loading}
-      data-menu-open={menuOpen}>
-      <button className="profile-menu-backdrop" type="button" aria-label="Fermer le menu"
-        tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
-      <ProfileSidebar onNavigate={navigateFromMenu} user={user} onLogout={signOut}
-        loggingOut={loggingOut} logoutError={logoutError} open={menuOpen} activePage={activePage} />
+    <section ref={profileSurface} className="member-profile profile-restored-theme" data-profile-page={activePage}
+      aria-labelledby="profile-title" aria-busy={loading}>
+      <ProfileSidebar onNavigate={onNavigate} user={user} photo={profilePhoto} onLogout={signOut}
+        loggingOut={loggingOut} logoutError={logoutError} activePage={activePage} />
       <div className="profile-content-column">
-        <header className="profile-topbar">
-          <button className="profile-topbar-menu" type="button"
-            aria-expanded={menuOpen} aria-controls="profile-sidebar"
-            aria-label={menuOpen ? 'Réduire ou fermer le menu latéral' : 'Ouvrir le menu latéral'}
-            onClick={() => setMenuOpen(open => !open)}>
-            <ProfileIcon path={menuOpen ? 'm6 6 12 12M6 18 18 6' : 'M3 8h18M3 16h18'} />
-            <span>Menu</span>
-          </button>
-          <div className="profile-topbar-account">
-            <span className="profile-notification" aria-label="Notifications">
-              <ProfileIcon path="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />
-              <span aria-hidden="true" />
-            </span>
-            <ProfileAvatar photo={profilePhoto}
-              initial={(user?.displayName || user?.email || 'A').trim().charAt(0).toUpperCase()}
-              className="profile-topbar-avatar" />
-            <span className="profile-topbar-name">{user?.displayName || 'Invité'}</span>
-            <ProfileIcon className="profile-topbar-chevron" path="m7 10 5 5 5-5" />
-          </div>
-        </header>
-
         <main className="profile-main">
           <header className={activePage === 'profile' ? 'profile-hero' : 'wellness-heading'}>
             {activePage === 'profile' &&

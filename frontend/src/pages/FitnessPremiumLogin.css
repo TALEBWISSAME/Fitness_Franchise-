@@ -66,6 +66,13 @@
 .app:is(.app-login,.app-register) :is(.login-page,.register-page) .auth-switch { margin:26px 0 0; padding-top:21px; border-color:#ffffff20; color:#aab4b9; font-size:12px; line-height:1.9; }
 .app:is(.app-login,.app-register) :is(.login-page,.register-page) .auth-switch button { color:#ff8738; font-weight:650; min-height:44px; padding:4px 3px; }
 .app:is(.app-login,.app-register) :is(.login-page,.register-page) .auth-switch button:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+.app.app-login .auth-forgot-password { display:block; margin:9px auto 0; border:0; background:none; color:#ff8738; font:inherit; font-size:12px; cursor:pointer; padding:8px; }
+.app.app-login .auth-forgot-password:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+.app.app-login .auth-reset-form { display:grid; gap:10px; margin-top:12px; padding:16px; border:1px solid #ffffff20; border-radius:6px; background:#ffffff05; }
+.app.app-login .auth-reset-form label { color:#e4e9eb; font-size:12px; font-weight:600; }
+.app.app-login .auth-reset-form input { width:100%; min-height:46px; border:1px solid #384044; border-radius:5px; background:#131819; color:#fff; padding:0 12px; }
+.app.app-login .auth-reset-form .api-button { min-height:46px; padding:10px 12px; font-size:12px; }
+.app.app-login .auth-reset-form .ui-success,.app.app-login .auth-reset-form .ui-error { margin:4px 0 0; }
 .app:is(.app-login,.app-register) :is(.login-page,.register-page) .auth-back { color:#aab4b9; align-self:flex-start; min-height:44px; margin-top:12px; font-size:11px; padding:4px 0; }
 .app:is(.app-login,.app-register) :is(.login-page,.register-page) .auth-back:hover { color:#fff; }
 .app:is(.app-login,.app-register) :focus-visible { outline:2px solid #ff6500; outline-offset:4px; }

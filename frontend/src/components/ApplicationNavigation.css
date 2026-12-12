@@ -46,7 +46,7 @@ body:has(.horizontal-layout .member-profile),body:has(.horizontal-layout .statis
 @keyframes account-enter { from { opacity:0;transform:translateY(-6px); } to { opacity:1;transform:none; } }
 
 /* Reclaim the sidebar's space; content and its interactions are unchanged. */
-.app.horizontal-layout .member-profile { inset:0;height:100dvh;display:block;grid-template-columns:none; }
+.app.horizontal-layout .member-profile { inset:0;height:100dvh;display:flex;flex-direction:column;grid-template-columns:none; }
 .horizontal-layout .member-profile > .profile-sidebar,
 .horizontal-layout .member-profile > .profile-menu-backdrop,
 .horizontal-layout .profile-topbar,
@@ -55,11 +55,11 @@ body:has(.horizontal-layout .member-profile),body:has(.horizontal-layout .statis
 .horizontal-layout .statistics-menu-backdrop,
 .horizontal-layout .member-toolbar { display:none!important; }
 /* Initial clearance belongs to scrolling content, never a fixed empty strip. */
-.horizontal-layout .profile-content-column { min-height:100%;padding-top:var(--horizontal-height); }
+.horizontal-layout .profile-content-column { height:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding-top:var(--horizontal-height); }
 .horizontal-layout .profile-main { width:100%;max-width:1440px;margin:0 auto;padding-inline:clamp(16px,3vw,44px); }
-.app.horizontal-layout .statistics-experience { inset:0;height:100dvh;display:block;grid-template-columns:none; }
+.app.horizontal-layout .statistics-experience { inset:0;height:100dvh;display:flex;flex-direction:column;grid-template-columns:none; }
 .horizontal-layout .statistics-page-column { min-width:0;height:100%; }
-.horizontal-layout .statistics-main { width:100%;max-width:1440px;margin-inline:auto;padding-top:calc(var(--horizontal-height) + clamp(14px,2vw,24px)); }
+.horizontal-layout .statistics-main { width:100%;height:auto;max-width:1440px;min-height:0;margin-inline:auto;overflow-y:auto;overscroll-behavior-y:contain;padding-top:calc(var(--horizontal-height) + clamp(14px,2vw,24px)); }
 .app.app-shell.horizontal-layout .content-layout,.app.app-shell.app-coaching.horizontal-layout .content-layout { padding-top:var(--horizontal-height); }
 .app.app-shell.horizontal-layout:has(.member-profile,.statistics-experience) .content-layout { padding-top:0; }
 .horizontal-layout .content-layout .top-navigation { display:none; }

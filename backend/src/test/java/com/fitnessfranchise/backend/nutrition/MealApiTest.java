@@ -21,31 +21,31 @@ class MealApiTest {
     @Test void sessionAndCsrfAreRequired() throws Exception {
         mvc.perform(get("/api/me/meals?date=2026-11-08")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/me/meals").with(csrf()).contentType("application/json").content(BODY)).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/me/meals").with(user("a")).contentType("application/json").content(BODY)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/me/meals").with(user("a").roles("MEMBER")).contentType("application/json").content(BODY)).andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
     @Test void identityComesFromSessionOnly() throws Exception {
-        mvc.perform(post("/api/me/meals").with(user("a@example.test")).with(csrf()).contentType("application/json")
+        mvc.perform(post("/api/me/meals").with(user("a@example.test").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content(BODY.replace("}",",\"adherentId\":999}"))).andExpect(status().isCreated());
         verify(service).add(eq("a@example.test"), any());
     }
     @Test void invalidFieldsAndDatesAreRejected() throws Exception {
         for (String body : new String[]{"{}", BODY.replace("Repas fictif", " "), BODY.replace("LUNCH","OTHER"),
             BODY.replace("2026-11-08","2026-02-30"), BODY.replace("Repas fictif","x".repeat(121))}) {
-            mvc.perform(post("/api/me/meals").with(user("a")).with(csrf()).contentType("application/json").content(body))
+            mvc.perform(post("/api/me/meals").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content(body))
                 .andExpect(status().isBadRequest());
         }
-        mvc.perform(get("/api/me/meals").with(user("a"))).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/me/meals?date=invalid").with(user("a"))).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/me/meals").with(user("a").roles("MEMBER"))).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/me/meals?date=invalid").with(user("a").roles("MEMBER"))).andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
     @Test void editsAndDeletesRequireSessionAndCsrfAndUseSessionIdentity() throws Exception {
         mvc.perform(put("/api/me/meals/1").with(csrf()).contentType("application/json").content(BODY)).andExpect(status().isUnauthorized());
-        mvc.perform(delete("/api/me/meals/1").with(user("a"))).andExpect(status().isForbidden());
-        mvc.perform(put("/api/me/meals/1").with(user("a")).with(csrf()).contentType("application/json").content(BODY))
+        mvc.perform(delete("/api/me/meals/1").with(user("a").roles("MEMBER"))).andExpect(status().isForbidden());
+        mvc.perform(put("/api/me/meals/1").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content(BODY))
             .andExpect(status().isOk());
         verify(service).edit(eq("a"),eq(1L),any());
-        mvc.perform(delete("/api/me/meals/1").with(user("a")).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/me/meals/1").with(user("a").roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
         verify(service).delete("a",1L);
         mvc.perform(options("/api/me/meals/1").header("Origin","http://localhost:5173")
             .header("Access-Control-Request-Method","DELETE").header("Access-Control-Request-Headers","content-type,x-csrf-token"))
@@ -55,7 +55,7 @@ class MealApiTest {
         for(String extra:new String[]{"\"recipeId\":\"../../external.jpg\"", "\"portions\":0", "\"portions\":21", "\"consumedPortions\":0", "\"consumedPortions\":21", "\"foods\":[null]",
             "\"foods\":[{\"name\":\"Fictif\",\"grams\":0}]", "\"foods\":[{\"name\":\"Fictif\",\"grams\":150,\"calories\":-1}]",
             "\"foods\":[{\"name\":\"Fictif\",\"grams\":1.234}]"}) {
-            mvc.perform(post("/api/me/meals").with(user("a")).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/meals").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content(BODY.replace("}",","+extra+"}"))).andExpect(status().isBadRequest());
         }
         verifyNoInteractions(service);

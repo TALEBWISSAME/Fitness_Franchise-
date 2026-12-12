@@ -15,6 +15,7 @@ test('premium ADMIN dashboard loads real statistics and preserves MEMBER navigat
   try {
     const { default: AdminPage } = await server.ssrLoadModule('/src/pages/AdminPage.jsx')
     const { default: MemberExperienceShell } = await server.ssrLoadModule('/src/components/MemberExperienceShell.jsx')
+    const { default: ProfilePage } = await server.ssrLoadModule('/src/pages/ProfilePage.jsx')
     const { AuthContext } = await server.ssrLoadModule('/src/authContext.js')
     const render = component => renderToStaticMarkup(createElement(AuthContext.Provider,
       { value: { user: { displayName: 'Compte test' }, logout: async () => {} } }, component))
@@ -209,10 +210,19 @@ test('premium ADMIN dashboard loads real statistics and preserves MEMBER navigat
     const member = render(createElement(MemberExperienceShell,
       { activePage: 'statistics', onNavigate() {} }, 'Contenu membre'))
     assert.match(member, /aria-label="Navigation espace adhérent"/)
-    assert.match(member, /aria-controls="member-navigation"/)
+    assert.match(member, /id="member-navigation"/)
+    const navigationOrder = ['Accueil', 'Mon profil', 'Mes séances', 'Mes statistiques', 'Catalogue', 'Programmes et coaching', 'Ma nutrition']
+      .map(label => member.indexOf(`aria-label="${label}"`))
+    assert.ok(navigationOrder.every((position, index) => position >= 0 && (index === 0 || position > navigationOrder[index - 1])))
     for (const label of ['Accueil', 'Mes statistiques', 'Mes séances', 'Catalogue', 'Mon profil']) {
       assert.ok(member.includes(`aria-label="${label}"`))
     }
+    const profile = render(createElement(ProfilePage, { onNavigate() {}, user: null }))
+    assert.match(profile, /<nav class="profile-side-nav" id="profile-sidebar" aria-label="Navigation espace adhérent">/)
+    const profileNavigationOrder = ['Accueil', 'Mon profil', 'Mes séances', 'Mes statistiques', 'Catalogue', 'Historique santé, nutrition et badges', 'Programmes et coaching', 'Ma nutrition']
+      .map(label => profile.indexOf(`aria-label="${label}"`))
+    assert.ok(profileNavigationOrder.every((position, index) => position >= 0 && (index === 0 || position > profileNavigationOrder[index - 1])))
+    assert.doesNotMatch(profile, /profile-topbar-menu/)
     assert.doesNotMatch(member, /Attributions|Vue globale/)
     assert.doesNotMatch(member, /Statistiques administrateur/)
   } finally { await server.close() }

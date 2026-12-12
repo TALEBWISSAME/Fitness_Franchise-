@@ -9,23 +9,18 @@
   position: fixed;
   inset: 0;
   z-index: 300;
-  display: grid;
-  grid-template-columns: 194px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  overflow: auto;
+  overflow: hidden;
   background:
     radial-gradient(ellipse at 82% 86%, rgba(255, 101, 0, .055), transparent 34%),
     var(--profile-bg);
   color: var(--profile-text);
   color-scheme: dark;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
-  transition: grid-template-columns 280ms cubic-bezier(.2, .75, .25, 1);
-}
-
-.member-profile[data-menu-open="false"] {
-  grid-template-columns: 0 minmax(0, 1fr);
 }
 
 .member-profile *,
@@ -35,39 +30,29 @@
 }
 
 .profile-sidebar {
-  position: sticky;
+  position: relative;
   top: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  width: 194px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
   min-width: 0;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  padding: 14px 8px 18px;
-  border-right: 1px solid rgba(255, 255, 255, .075);
+  flex: 0 0 auto;
+  padding: 10px clamp(14px, 2vw, 28px);
+  border-bottom: 1px solid rgba(255, 255, 255, .075);
   background: linear-gradient(180deg, #080A0B 0%, #0A0C0D 72%, #0D0E0E 100%);
-  opacity: 1;
-  transition: opacity 220ms ease, border-color 220ms ease, visibility 0s;
-}
-
-.profile-sidebar[data-open="false"] {
-  visibility: hidden;
-  border-right-color: transparent;
-  opacity: 0;
-  transition: opacity 180ms ease, border-color 180ms ease, visibility 0s linear 280ms;
-}
-
-.profile-menu-backdrop {
-  display: none;
 }
 
 .profile-brand {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
+  grid-column: 1;
+  grid-row: 1;
   min-height: 46px;
-  padding: 0 7px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--profile-text);
@@ -106,33 +91,43 @@
 }
 
 .profile-side-nav {
-  display: grid;
-  gap: 4px;
-  margin-top: 24px;
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  flex: 1 1 auto;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3A4447 transparent;
 }
 
 .profile-nav-link {
   display: flex;
   align-items: center;
-  gap: 13px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
+  justify-content: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 15px;
   border: 0;
-  border-left: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   border-radius: 6px;
   background: transparent;
   color: #A7B0B4;
   font: inherit;
-  font-size: 13px;
-  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .profile-nav-link svg {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
   color: #B5BEC2;
 }
@@ -145,8 +140,8 @@
 }
 
 .profile-nav-link[aria-current="page"] {
-  border-left-color: var(--profile-orange);
-  background: linear-gradient(90deg, rgba(255, 101, 0, .2), rgba(255, 101, 0, .07));
+  border-bottom-color: var(--profile-orange);
+  background: linear-gradient(180deg, rgba(255, 101, 0, .2), rgba(255, 101, 0, .07));
   color: var(--profile-orange);
 }
 
@@ -155,15 +150,37 @@
 }
 
 .profile-sidebar-bottom {
-  display: grid;
-  gap: 9px;
-  margin-top: auto;
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
 }
 
 .profile-logout-link {
-  border-top: 1px solid rgba(255, 255, 255, .08);
-  border-radius: 0 0 6px 6px;
-  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 6px;
+  background: transparent;
+  color: #A7B0B4;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.profile-logout-link:hover,
+.profile-logout-link:focus-visible {
+  outline: none;
+  border-color: rgba(255, 101, 0, .4);
+  background: rgba(255, 101, 0, .08);
+  color: #FFF;
 }
 
 .profile-logout-link:disabled {
@@ -173,78 +190,36 @@
 
 .profile-logout-error {
   margin: 0;
-  padding: 9px;
+  padding: 8px;
   border: 1px solid rgba(255, 130, 110, .35);
   border-radius: 6px;
   color: #FFAA9B;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
 .profile-content-column {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-.profile-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 57px;
-  padding: 0 clamp(20px, 3vw, 36px);
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
-  background: rgba(8, 10, 11, .96);
-  backdrop-filter: blur(14px);
-}
-
-.profile-topbar-menu,
 .profile-topbar-account {
   display: flex;
   align-items: center;
 }
 
-.profile-topbar-menu {
-  min-height: 40px;
-  padding: 0 7px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  gap: 12px;
-  color: #E3E6E7;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-
-.profile-topbar-menu:hover,
-.profile-topbar-menu:focus-visible {
-  border-color: rgba(255, 101, 0, .35);
-  outline: none;
-  background: rgba(255, 101, 0, .08);
-  color: #FFF;
-}
-
-.profile-topbar-menu:focus-visible {
-  box-shadow: 0 0 0 2px rgba(255, 101, 0, .35);
-}
-
-.profile-topbar-menu svg {
-  width: 18px;
-  height: 18px;
-  color: #D0D5D6;
-}
-
 .profile-topbar-account {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
   gap: 11px;
   color: #E8EAEB;
-  font-size: 13px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .profile-notification {
@@ -1074,47 +1049,6 @@
 }
 
 @media (max-width: 980px) {
-  .member-profile {
-    grid-template-columns: 76px minmax(0, 1fr);
-  }
-
-  .profile-sidebar {
-    align-items: center;
-    padding-inline: 8px;
-  }
-
-  .profile-brand {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .profile-brand .brand-mark {
-    width: 48px;
-    overflow: hidden;
-  }
-
-  .profile-brand .brand-mark-name {
-    display: none !important;
-  }
-
-  .profile-side-nav {
-    width: 100%;
-  }
-
-  .profile-nav-link {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .profile-nav-link > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
   .profile-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1167,63 +1101,15 @@
 }
 
 @media (max-width: 640px) {
-  .member-profile {
-    display: flex;
-    flex-direction: column;
-  }
-
   .profile-sidebar {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 10;
-    align-items: stretch;
-    width: min(300px, 85vw);
-    height: 100vh;
-    height: 100dvh;
-    padding: 14px 12px 18px;
-    border-right: 1px solid rgba(255, 255, 255, .12);
-    box-shadow: 18px 0 46px rgba(0, 0, 0, .45);
-    opacity: 1;
-    transform: translateX(0);
-    transition: transform 280ms cubic-bezier(.2, .75, .25, 1), opacity 220ms ease, visibility 0s;
-  }
-
-  .profile-sidebar[data-open="false"] {
-    visibility: hidden;
-    border-right-color: rgba(255, 255, 255, .12);
-    opacity: 1;
-    transform: translateX(-105%);
-    transition: transform 280ms cubic-bezier(.2, .75, .25, 1), visibility 0s linear 280ms;
-  }
-
-  .profile-menu-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 8;
-    display: block;
-    border: 0;
-    background: rgba(0, 0, 0, .62);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 240ms ease, visibility 0s linear 240ms;
-    visibility: hidden;
-  }
-
-  .member-profile[data-menu-open="true"] .profile-menu-backdrop {
-    opacity: 1;
-    pointer-events: auto;
-    transition-delay: 0s;
-    visibility: visible;
+    padding-inline: 12px;
   }
 
   .profile-brand {
     justify-content: flex-start;
     flex: 0 0 auto;
-    width: 100%;
     min-height: 46px;
-    padding-inline: 7px;
+    padding-inline: 0;
   }
 
   .profile-brand .brand-mark-emblem {
@@ -1244,54 +1130,34 @@
     display: grid !important;
   }
 
-  .profile-side-nav {
-    display: grid;
-    flex: 0 1 auto;
-    justify-content: stretch;
-    gap: 4px;
-    width: 100%;
-    min-width: 0;
-    margin-top: 24px;
-    overflow: auto;
-  }
-
   .profile-nav-link {
-    justify-content: flex-start;
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 12px;
-    border-left: 2px solid transparent;
-    border-bottom: 0;
-    border-radius: 6px;
+    min-height: 46px;
+    padding-inline: 12px;
+    font-size: 14px;
   }
 
   .profile-sidebar-bottom {
-    flex: 0 0 auto;
-    margin: auto 0 0;
+    grid-column: 3;
+    grid-row: 1;
   }
 
   .profile-logout-link {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    border-top: 1px solid rgba(255, 255, 255, .08);
-    padding: 8px 12px 0;
+    width: 44px;
+    padding-inline: 0;
   }
 
-  .profile-nav-link > span,
   .profile-logout-link > span {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
   .profile-logout-error {
-    position: absolute;
-    top: calc(100% + 6px);
+    position: fixed;
+    top: 70px;
     right: 8px;
     width: min(260px, calc(100vw - 16px));
     background: #17191A;
@@ -1299,22 +1165,6 @@
 
   .profile-content-column {
     min-height: auto;
-  }
-
-  .profile-topbar {
-    position: sticky;
-    z-index: 9;
-    min-height: 48px;
-    padding-inline: 14px;
-  }
-
-  .profile-topbar-menu {
-    gap: 7px;
-    font-size: 12px;
-  }
-
-  .profile-notification {
-    margin-right: 2px;
   }
 
   .profile-topbar-account {
@@ -1386,12 +1236,8 @@
 }
 
 @media (max-width: 460px) {
-  .profile-topbar-menu span {
-    display: none;
-  }
-
   .profile-topbar-name {
-    max-width: 78px;
+    display: none;
   }
 
   .profile-summary {
@@ -1447,8 +1293,6 @@
   .profile-nav-link,
   .profile-input-wrap,
   .profile-sidebar,
-  .profile-menu-backdrop,
-  .profile-topbar-menu,
   .profile-cancel-button,
   .profile-save-button,
   .profile-photo-camera,

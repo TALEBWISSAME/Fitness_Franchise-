@@ -23,6 +23,10 @@ public class Adherent {
     private String gender;
     @Column(name = "sport_objective", length = 64)
     private String sportObjective;
+    @Column(name = "blocked", nullable = false)
+    private boolean blocked;
+    @Column(name = "access_version", nullable = false)
+    private long accessVersion;
 
     protected Adherent() {}
     public Adherent(String email, String displayName, String passwordHash) {
@@ -39,6 +43,8 @@ public class Adherent {
     public String getCity() { return city; }
     public String getGender() { return gender; }
     public String getSportObjective() { return sportObjective; }
+    public boolean isBlocked() { return blocked; }
+    public long getAccessVersion() { return accessVersion; }
     public String displayName() { return displayName; }
     public void updateProfile(String city, String gender, String sportObjective) {
         this.city = optionalText(city);

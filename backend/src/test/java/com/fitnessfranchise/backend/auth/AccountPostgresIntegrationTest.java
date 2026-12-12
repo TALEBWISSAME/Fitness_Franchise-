@@ -14,7 +14,12 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -311,6 +316,69 @@ class AccountPostgresIntegrationTest {
         mvc.perform(get("/api/me").session((org.springframework.mock.web.MockHttpSession)
                 result.getRequest().getSession(false)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
+    }
+
+    @Test void browserResetFormPersistsTheNewPasswordAndAllowsLogin() throws Exception {
+        String email = "password-reset-" + UUID.randomUUID() + "@example.test";
+        String originalPassword = "original-account-password";
+        String newPassword = "new-account-password-2026";
+        var account = store.create(email, "Password Reset Test",
+                encoder.encode(originalPassword));
+        String token = "R".repeat(43);
+        String tokenHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(token.getBytes(StandardCharsets.US_ASCII)));
+        jdbc.update("""
+                INSERT INTO public.password_reset_tokens (adherent_id, token_hash, expires_at)
+                VALUES (?, ?, statement_timestamp() + INTERVAL '1 hour')
+                """, account.id(), tokenHash);
+
+        var form = mvc.perform(get("/api/auth/password-reset")
+                        .header("Host", "localhost:8080")
+                        .param("token", token))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<form method=\"post\" action=\"/api/auth/password-reset\">")))
+                .andReturn();
+        Matcher csrfField = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"")
+                .matcher(form.getResponse().getContentAsString());
+        assertThat(csrfField.find()).isTrue();
+        MockHttpSession session = (MockHttpSession) form.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mvc.perform(post("/api/auth/password-reset")
+                        .session(session)
+                        .header("Origin", "http://127.0.0.1:8080")
+                        .header("Host", "localhost:8080")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("token", token)
+                        .param("password", newPassword)
+                        .param("confirmation", newPassword)
+                        .param("_csrf", csrfField.group(1)))
+                .andExpect(status().isSeeOther())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:8080"))
+                .andExpect(header().string("Location",
+                        "http://localhost:5173/login?password-reset=success"));
+
+        entityManager.clear();
+        String savedHash = jdbc.queryForObject(
+                "SELECT password_hash FROM public.adherents WHERE id = ?",
+                String.class, account.id());
+        assertThat(encoder.matches(newPassword, savedHash)).isTrue();
+        assertThat(encoder.matches(originalPassword, savedHash)).isFalse();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM public.password_reset_tokens WHERE adherent_id = ?
+                """, Long.class, account.id())).isZero();
+
+        mvc.perform(post("/api/auth/login").with(csrf())
+                        .param("email", email).param("password", originalPassword))
+                .andExpect(status().isUnauthorized());
+        var login = mvc.perform(post("/api/auth/login").with(csrf())
+                        .param("email", email).param("password", newPassword))
+                .andExpect(status().isOk()).andReturn();
+        mvc.perform(get("/api/me").session((MockHttpSession)
+                        login.getRequest().getSession(false)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email));
     }
     @Test void storeEnforcesUniqueEmailWithoutServicePrecheck() {
         var email = "w01-" + UUID.randomUUID() + "@example.test";

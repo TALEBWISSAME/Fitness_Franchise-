@@ -1,4 +1,4 @@
-const pages = ['home', 'equipment', 'activities', 'login', 'register', 'profile', 'statistics', 'training', 'nutrition', 'wellness', 'coach', 'admin',
+const pages = ['home', 'equipment', 'activities', 'login', 'register', 'profile', 'statistics', 'health', 'training', 'nutrition', 'wellness', 'coach', 'admin',
   'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment']
 
 export function pageFromPath(path, hash = '') {

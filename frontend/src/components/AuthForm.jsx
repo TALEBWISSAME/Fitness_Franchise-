@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { validateRegistration } from '../validation/registration.js'
 import { writeApi } from '../api.js'
 import { useAuth } from '../authContext.js'
+import { consumePasswordResetSuccess } from '../passwordResetNavigation.js'
 import gymBanner from '../assets/gym-banner.png'
 
 export default function AuthForm({ mode, onNavigate }) {
@@ -12,6 +13,21 @@ export default function AuthForm({ mode, onNavigate }) {
   const [busy, setBusy] = useState(false)
   const [success, setSuccess] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
+  const [resetError, setResetError] = useState('')
+  const [resetComplete, setResetComplete] = useState(false)
+
+  useEffect(() => {
+    if (registering) return
+    const result = consumePasswordResetSuccess(window.location.search)
+    if (!result.succeeded) return
+    setResetComplete(true)
+    window.history.replaceState(window.history.state, '',
+      `${window.location.pathname}${result.search}${window.location.hash}`)
+  }, [registering])
   const fields = [
     ...(registering ? [{ name: 'displayName', label: 'Nom d’affichage', type: 'text', autoComplete: 'nickname' }] : []),
     { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
@@ -41,6 +57,17 @@ export default function AuthForm({ mode, onNavigate }) {
     } catch (err) { setError(err instanceof TypeError ? 'Le service est momentanément inaccessible. Réessayez dans un instant.' : err.message) }
     finally { setBusy(false) }
   }
+  async function submitPasswordReset(event) {
+    event.preventDefault()
+    if (resetBusy || !resetEmail.trim()) return
+    setResetBusy(true); setResetError(''); setResetSent(false)
+    try {
+      await writeApi('/auth/password-reset/request', { email: resetEmail.trim() })
+      setResetSent(true)
+    } catch {
+      setResetError('La demande n’a pas pu être envoyée. Réessayez dans un instant.')
+    } finally { setResetBusy(false) }
+  }
   return <div className={`auth-layout ${registering ? 'register-page' : 'login-page'}`}>
     <aside className="auth-story" aria-label="Votre espace Fitness Franchise">
       <img className="auth-story-photo" src={gymBanner} alt="" />
@@ -50,6 +77,7 @@ export default function AuthForm({ mode, onNavigate }) {
     <p className="auth-eyebrow">{registering ? 'LE PREMIER PAS' : 'HEUREUX DE VOUS RETROUVER'}</p>
     <h1 id={`${mode}-title`}>{registering ? 'Créer mon espace' : 'Connexion'}</h1>
     <p className="auth-description">{registering ? 'Créez votre compte et donnez une place à chaque entraînement.' : 'Connectez-vous pour retrouver votre progression.'}</p>
+    {resetComplete && <p className="ui-success" role="status">Votre mot de passe a bien été réinitialisé. Connectez-vous avec le nouveau.</p>}
     <form noValidate onSubmit={submit}>
       <p className="auth-hint">Tous les champs sont obligatoires.</p>
       {fields.map(field => <div className="auth-field" key={field.name}>
@@ -66,7 +94,21 @@ export default function AuthForm({ mode, onNavigate }) {
       <button className="api-button" disabled={busy} type="submit">{busy && <span className="ui-spinner" aria-hidden="true" />}{busy ? 'Veuillez patienter…' : registering ? 'Créer mon compte' : 'Accéder à mon espace'}<span aria-hidden="true">→</span></button>
       {error && <p className="ui-error" role="alert">{error}</p>}
       {success && <p className="ui-success" role="status">Compte créé avec succès. Connectez-vous pour commencer.</p>}
+      {!registering && <button className="auth-forgot-password" type="button" onClick={event => {
+        const currentEmail = event.currentTarget.form?.elements.namedItem('email')?.value?.trim() ?? ''
+        setResetEmail(currentEmail); setResetOpen(open => !open); setResetSent(false); setResetError('')
+      }}>{resetOpen ? 'Fermer' : 'Mot de passe oublie ?'}</button>}
     </form>
+    {!registering && resetOpen && <form className="auth-reset-form" noValidate onSubmit={submitPasswordReset}>
+      <label htmlFor="password-reset-email">Adresse e-mail du compte</label>
+      <input id="password-reset-email" type="email" autoComplete="email" required maxLength={254}
+        value={resetEmail} disabled={resetBusy} onChange={event => { setResetEmail(event.target.value); setResetSent(false) }} />
+      <button className="api-button" type="submit" disabled={resetBusy || !resetEmail.trim()}>
+        {resetBusy ? 'Envoi en cours...' : 'Envoyer le lien de reinitialisation'}
+      </button>
+      {resetSent && <p className="ui-success" role="status">Si un compte est associe a cette adresse, un lien de reinitialisation va etre envoye.</p>}
+      {resetError && <p className="ui-error" role="alert">{resetError}</p>}
+    </form>}
     <p className="auth-switch">{registering ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?'} <button type="button" disabled={busy} onClick={() => onNavigate(registering ? 'login' : 'register')}>{registering ? 'Se connecter' : 'Créer mon espace'}</button></p>
     <button className="auth-back" type="button" disabled={busy} onClick={() => onNavigate('home')}>← Retour à l’accueil</button>
     </section>

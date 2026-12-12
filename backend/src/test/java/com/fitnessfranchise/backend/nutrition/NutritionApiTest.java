@@ -20,38 +20,38 @@ class NutritionApiTest {
     @Test void allReadsRequireSessionAndWritesRequireCsrf() throws Exception {
         for(String path:new String[]{"/goals","/favorites","/history?end=2026-12-07"})
             mvc.perform(get("/api/me/nutrition"+path)).andExpect(status().isUnauthorized());
-        mvc.perform(put("/api/me/nutrition/goals").with(user("a")).contentType("application/json").content("{}"))
+        mvc.perform(put("/api/me/nutrition/goals").with(user("a").roles("MEMBER")).contentType("application/json").content("{}"))
             .andExpect(status().isForbidden());
-        mvc.perform(post("/api/me/nutrition/favorites").with(user("a")).contentType("application/json").content("{\"recipeId\":\"salade\"}"))
+        mvc.perform(post("/api/me/nutrition/favorites").with(user("a").roles("MEMBER")).contentType("application/json").content("{\"recipeId\":\"salade\"}"))
             .andExpect(status().isForbidden());
-        mvc.perform(post("/api/me/nutrition/favorites/remove").with(user("a")).contentType("application/json").content("{\"recipeId\":\"salade\"}"))
+        mvc.perform(post("/api/me/nutrition/favorites/remove").with(user("a").roles("MEMBER")).contentType("application/json").content("{\"recipeId\":\"salade\"}"))
             .andExpect(status().isForbidden());
-        mvc.perform(post("/api/me/nutrition/goals/reset").with(user("a"))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/me/nutrition/goals/reset").with(user("a").roles("MEMBER"))).andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
     @Test void writesUseSessionIdentityAndPostRemovalSupportsExistingCors() throws Exception {
-        mvc.perform(put("/api/me/nutrition/goals").with(user("owner@example.test")).with(csrf()).contentType("application/json")
+        mvc.perform(put("/api/me/nutrition/goals").with(user("owner@example.test").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content("{\"calories\":2000,\"adherentId\":999}" )).andExpect(status().isOk());
         verify(service).saveGoals(eq("owner@example.test"),any());
-        mvc.perform(post("/api/me/nutrition/favorites").with(user("owner@example.test")).with(csrf()).contentType("application/json")
+        mvc.perform(post("/api/me/nutrition/favorites").with(user("owner@example.test").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content("{\"recipeId\":\"salade\",\"adherentId\":999}" )).andExpect(status().isCreated());
         verify(service).addFavorite("owner@example.test","salade");
-        mvc.perform(post("/api/me/nutrition/favorites/remove").with(user("owner@example.test")).with(csrf()).contentType("application/json")
+        mvc.perform(post("/api/me/nutrition/favorites/remove").with(user("owner@example.test").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content("{\"recipeId\":\"salade\"}" )).andExpect(status().isNoContent());
         verify(service).deleteFavorite("owner@example.test","salade");
-        mvc.perform(post("/api/me/nutrition/goals/reset").with(user("owner@example.test")).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(post("/api/me/nutrition/goals/reset").with(user("owner@example.test").roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
         verify(service).deleteGoals("owner@example.test");
         mvc.perform(options("/api/me/nutrition/favorites/remove").header("Origin","http://localhost:5173").header("Access-Control-Request-Method","POST"))
             .andExpect(status().isOk());
     }
     @Test void invalidGoalsRecipeIdentifiersAndHistoryDatesAreRejected() throws Exception {
         for(String value:new String[]{"0","-1","100001","1.001","\"NaN\""})
-            mvc.perform(put("/api/me/nutrition/goals").with(user("a")).with(csrf()).contentType("application/json").content("{\"calories\":"+value+"}"))
+            mvc.perform(put("/api/me/nutrition/goals").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"calories\":"+value+"}"))
                 .andExpect(status().isBadRequest());
         for(String id:new String[]{"","../secret","Bad Id","x".repeat(61)})
-            mvc.perform(post("/api/me/nutrition/favorites").with(user("a")).with(csrf()).contentType("application/json").content("{\"recipeId\":\""+id+"\"}"))
+            mvc.perform(post("/api/me/nutrition/favorites").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"recipeId\":\""+id+"\"}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/api/me/nutrition/history?end=2026-02-30").with(user("a"))).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/me/nutrition/history?end=2026-02-30").with(user("a").roles("MEMBER"))).andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
 }

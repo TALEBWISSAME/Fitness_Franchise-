@@ -20,7 +20,7 @@ class FoodCatalogApiTest {
     @Test void catalogRequiresSession() throws Exception {
         mvc.perform(get("/api/foods")).andExpect(status().isUnauthorized());
         verifyNoInteractions(catalog);
-        mvc.perform(get("/api/foods").with(user("a@example.test"))).andExpect(status().isOk());
+        mvc.perform(get("/api/foods").with(user("a@example.test").roles("MEMBER"))).andExpect(status().isOk());
         verify(catalog).list();
     }
 }
