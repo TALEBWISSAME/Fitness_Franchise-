@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Fitness Franchise — Soutenance finale</title>
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+  <main class="deck" aria-label="Présentation Fitness Franchise">
+    <section class="slide cover" aria-label="Diapositive 1">
+      <div class="cover-art"></div>
+      <div class="cover-content">
+        <img class="cover-logo" src="assets/logo.png" alt="Logo Fitness Franchise">
+        <p class="eyebrow">Université d’Avignon · Master 1 Informatique</p>
+        <h1>Fitness<br><span>Franchise</span></h1>
+        <p class="cover-subtitle">Du suivi d’une séance à un espace sportif partagé</p>
+        <div class="cover-rule"></div>
+        <p class="team-line">Wissame Taleb&nbsp;&nbsp;·&nbsp;&nbsp;Lamia&nbsp;&nbsp;·&nbsp;&nbsp;Meriem Takdjerad</p>
+        <p class="cover-foot">Soutenance finale · Projet de développement logiciel</p>
+      </div>
+      <div class="cover-tag">SPRINTS 01 — 03</div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 2">
+      <header class="slide-head"><p class="eyebrow">01 / ORGANISATION</p><h2>Trois incréments ont fait évoluer le produit</h2><p class="subtitle">Chaque sprint part d’un objectif utilisateur et nourrit le backlog suivant avec les retours du Product Owner.</p></header>
+      <div class="sprint-line">
+        <article class="sprint-step"><div class="step-number">01</div><h3>Poser le socle</h3><p>React · API Spring Boot<br>PostgreSQL · première séance simulée</p><span>05–13 oct. 2026</span></article>
+        <div class="line-join"></div>
+        <article class="sprint-step"><div class="step-number">02</div><h3>Suivre l’adhérent</h3><p>Compte · historique<br>indicateurs · objectif hebdomadaire</p><span>Incrément documenté fin octobre</span></article>
+        <div class="line-join"></div>
+        <article class="sprint-step"><div class="step-number">03</div><h3>Intégrer les espaces</h3><p>Administration · coaching<br>santé · nutrition · badges</p><span>Intégration d’équipe · décembre</span></article>
+      </div>
+      <div class="team-grid">
+        <div><b>Wissame</b><span>Comptes, sécurité, administration et intégration</span></div>
+        <div><b>Lamia</b><span>Base, simulateur et espace coach</span></div>
+        <div><b>Meriem</b><span>Interface, santé, nutrition et badges</span></div>
+      </div>
+      <div class="scrum-rail"><strong>Scrum</strong><span>Product Backlog</span><i></i><span>Sprint Goal</span><i></i><span>Incrément démontrable</span><i></i><span>Revue et ajustement</span><b>Branches Git · intégration dédiée</b></div>
+      <footer><span>Fitness Franchise · Université d’Avignon</span><span>02 / 08</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 3">
+      <header class="slide-head"><p class="eyebrow">02 / ARCHITECTURE</p><h2>Une application web, une API et un stockage partagé</h2><p class="subtitle">Le serveur porte les règles d’accès et relie l’interface, le simulateur et PostgreSQL.</p></header>
+      <div class="architecture">
+        <div class="arch-client"><div class="arch-icon">FF</div><h3>React + Vite</h3><p>Espaces adhérent<br>coach et administrateur</p><small>Interface web</small></div>
+        <div class="connector"><span>API REST<br>session · CSRF</span></div>
+        <div class="arch-server"><div class="arch-icon">JAVA</div><h3>Spring Boot</h3><p>Authentification<br>règles métier · rôles</p><small>API sécurisée</small></div>
+        <div class="connector"><span>Accès<br>aux données</span></div>
+        <div class="arch-data"><div class="arch-icon">DB</div><h3>PostgreSQL</h3><p>Comptes · séances<br>programmes · santé</p><small>Base relationnelle</small></div>
+      </div>
+      <div class="simulator-branch"><div class="simulator-pill">Python · simulateur de tapis</div><div class="dashed-line"></div><div class="simulator-note">Le simulateur appelle la même API avec une session authentifiée.</div></div>
+      <div class="security-strip"><span>BCrypt</span><span>Rôles contrôlés côté serveur</span><span>CSRF sur les écritures</span><span>Données personnelles isolées par compte</span></div>
+      <footer><span>Architecture constatée dans le dépôt intégré</span><span>03 / 08</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 4">
+      <header class="slide-head"><p class="eyebrow">03 / SPRINT 1 · SOCLE</p><h2>Le premier sprint vérifie le flux d’une activité</h2><p class="subtitle">Objectif : partir d’un projet vide et enregistrer une séance issue d’un équipement simulé.</p></header>
+      <div class="s1-layout">
+        <div class="flow-panel">
+          <div class="flow-node"><span class="node-index">01</span><b>Tapis simulé</b><small>Génère une séance</small></div>
+          <div class="flow-link"><i></i></div>
+          <div class="flow-node"><span class="node-index">02</span><b>API REST</b><small>Reçoit les données</small></div>
+          <div class="flow-link"><i></i></div>
+          <div class="flow-node"><span class="node-index">03</span><b>Spring Boot</b><small>Valide et traite</small></div>
+          <div class="flow-link"><i></i></div>
+          <div class="flow-node"><span class="node-index">04</span><b>PostgreSQL</b><small>Conserve la séance</small></div>
+          <div class="s1-outcome"><strong>Résultat recherché</strong><span>Un incrément technique qui permet aux prochaines fonctionnalités de s’appuyer sur un flux métier réel.</span></div>
+        </div>
+        <aside class="s1-side"><div class="metric-mark">S1</div><h3>Construire avant d’enrichir</h3><ul><li>Initialisation du frontend et du backend</li><li>Première structure de données métier</li><li>Communication API et base</li><li>Préparation d’un scénario de démonstration</li></ul><p class="small-note">Les documents Sprint 1 décrivent surtout le périmètre et le plan de réalisation ; aucun bilan quantifié de tests n’y est consigné.</p></aside>
+      </div>
+      <footer><span>Source : docs/sprints/sprint1.md · objectifs et tâches du Sprint 1</span><span>04 / 08</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 5">
+      <header class="slide-head"><p class="eyebrow">04 / SPRINT 2 · ESPACE ADHÉRENT</p><h2>Le flux devient un suivi personnel</h2><p class="subtitle">L’adhérent retrouve ses séances, filtre son historique et suit son rythme.</p></header>
+      <div class="s2-layout">
+        <figure class="screen-frame s2-screen"><img src="assets/sprint2-progress-chart.png" alt="Capture réelle du tableau de bord adhérent et du graphique hebdomadaire"><figcaption>Capture réelle · compte fictif de documentation · octobre 2026</figcaption></figure>
+        <div class="s2-features">
+          <div class="feature"><span>01</span><p><b>Compte et profil</b><small>Session personnelle, inscription et déconnexion</small></p></div>
+          <div class="feature"><span>02</span><p><b>Séances et historique</b><small>Équipement, date, filtres et détails</small></p></div>
+          <div class="feature"><span>03</span><p><b>Progression</b><small>Totaux, graphique sur quatre semaines, objectif hebdomadaire</small></p></div>
+          <div class="evidence-box"><strong>Essai consigné</strong><p>Le tapis simulé a transmis une séance de <b>16 min · 2,74 km</b>, acceptée en HTTP 202 puis retrouvée dans PostgreSQL.</p><small>Rapport de réalisation Sprint 2 · test rapporté par l’équipe</small></div>
+        </div>
+      </div>
+      <footer><span>Source visuelle : docs/assets/sprint2/10-graphique.png</span><span>05 / 08</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 6">
+      <header class="slide-head"><p class="eyebrow">05 / SPRINT 3 · TROIS CONTRIBUTIONS</p><h2>Les espaces spécialisés se raccordent au même compte</h2><p class="subtitle">Les rôles donnent accès aux fonctions ; les attributions et les consentements limitent les données visibles.</p></header>
+      <div class="s3-layout">
+        <div class="s3-people">
+          <article class="person-row"><div class="person-mark">W</div><div><h3>Wissame · administration</h3><p>Rôles et sécurité · comptes adhérents et coachs · attributions · machines · confirmation e-mail</p></div></article>
+          <article class="person-row"><div class="person-mark">L</div><div><h3>Lamia · coaching</h3><p>Adhérents attribués · programmes · exercices et résultats · calendrier · courbes de performance</p></div></article>
+          <article class="person-row"><div class="person-mark">M</div><div><h3>Meriem · accompagnement</h3><p>Dossier santé · partage consenti · repas et nutrition · recettes · objectifs · badges sportifs</p></div></article>
+          <div class="privacy-callout"><b>Contrôle d’accès</b><span>Un coach consulte seulement les adhérents qui lui sont attribués. Les éléments médicaux dépendent du choix de partage de l’adhérent.</span></div>
+        </div>
+        <figure class="screen-frame s3-screen"><img src="assets/admin-dashboard.png" alt="Capture réelle du tableau de bord administrateur dans l’application"><figcaption>Interface admin réelle · données de la base de test<br>Les chiffres de cette capture illustrent l’écran, pas un bilan de production.</figcaption></figure>
+      </div>
+      <footer><span>Sources : docs/sprints/sprint03 · intégration finale du 8 décembre 2026</span><span>06 / 08</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 7">
+      <header class="slide-head"><p class="eyebrow">06 / INTÉGRATION & QUALITÉ</p><h2>Nous avons intégré les modules et vérifié les frontières d’accès</h2><p class="subtitle">Les contrats API, les migrations et les parcours par rôle ont guidé la mise en commun.</p></header>
+      <div class="quality-layout">
+        <div class="quality-left">
+          <div class="integration-path"><div><b>Admin</b><small>attribue</small></div><i></i><div><b>Coach</b><small>programme</small></div><i></i><div><b>Adhérent</b><small>consulte et suit</small></div></div>
+          <div class="quality-points"><p><b>Conflits résolus</b><span>Navigation partagée, pages profil et API harmonisées sur la branche d’intégration.</span></p><p><b>Données protégées</b><span>Session, CSRF, propriété du compte, attribution active et consentement vérifiés côté serveur.</span></p><p><b>Base maîtrisée</b><span>Migrations examinées sur copie isolée, sauvegarde et restauration vérifiées avant intervention principale.</span></p></div>
+        </div>
+        <div class="test-score"><p class="eyebrow">RECETTE D’INTÉGRATION DOCUMENTÉE · 08 DÉC. 2026</p><div class="test-number"><strong>101</strong><span>tests frontend<br>réussis</span></div><div class="test-number"><strong>186</strong><span>tests backend<br>réussis</span></div><div class="test-foot">Résultats du rapport d’intégration, sur les environnements décrits. Ils ne constituent pas une mesure de couverture.</div></div>
+      </div>
+      <div class="pending-note"><b>À rejouer avant l’oral :</b> réception réelle Gmail après le dernier redémarrage du backend.</div>
+      <footer><span>Source : docs/pr/integration-finale-20261208.md · rapport de tests intégré</span><span>07 / 08</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 8">
+      <header class="slide-head"><p class="eyebrow">07 / SIMULATEUR & DÉMONSTRATION</p><h2>Le simulateur rend visible une évolution sur 30 jours</h2><p class="subtitle">L’administrateur suit les événements générés par le backend et peut rejouer un scénario.</p></header>
+      <div class="simulation-layout">
+        <div class="timeline-panel"><div class="timeline-top"><b>SCÉNARIO TEMPOREL</b><span>JOUR 01 — JOUR 30</span></div><div class="timeline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="timeline-labels"><span>J1</span><span>J7</span><span>J14</span><span>J21</span><span>J30</span></div><div class="sim-legend"><b>Indicateurs suivis dans la vue globale</b><div><span>Séances</span><span>Repas</span><span>Badges</span><span>Machines</span></div></div><p>Les courbes s’appuient sur les événements enregistrés par le moteur de simulation, puis alimentent les espaces existants.</p></div>
+        <div class="demo-panel"><p class="eyebrow">DÉMONSTRATION · 2 MINUTES</p><ol><li><b>Admin</b><span>Attribution coach–adhérent et tableau de bord</span><em>00:00–00:30</em></li><li><b>Coach</b><span>Adhérent attribué, programme et calendrier</span><em>00:30–01:05</em></li><li><b>Adhérent</b><span>Résultat, consentement santé, repas et badge</span><em>01:05–01:40</em></li><li><b>Admin</b><span>Vue globale du scénario et indicateurs</span><em>01:40–02:00</em></li></ol></div>
+      </div>
+      <div class="calorie-note"><b>Limite annoncée :</b> calories consommées par minute d’effort et algorithme associé non développés ; la méthode et les données nécessaires restent à valider.</div>
+      <div class="closing-line">Un produit construit par étapes, puis relié par des règles d’accès et des parcours vérifiables.</div>
+      <footer><span>Scénario de démonstration · préparer les sessions avant de commencer</span><span>08 / 08</span></footer>
+    </section>
+  </main>
+  <script src="slides.js"></script>
+</body>
+</html>
