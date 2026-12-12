@@ -32,18 +32,18 @@ class NutritionPostgresTest {
                 expected.add(recipeId);
                 String body=mapper.createObjectNode().put("recipeId",recipeId).toString();
                 for(int twice=0;twice<2;twice++)
-                    mvc.perform(post("/api/me/nutrition/favorites").with(user(a)).with(csrf()).contentType("application/json").content(body))
+                    mvc.perform(post("/api/me/nutrition/favorites").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json").content(body))
                         .andExpect(status().isCreated());
             }
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(status().isOk()).andExpect(content().json(expected.toString()));
-            mvc.perform(get("/api/me/nutrition/favorites?adherentId="+accounts.findByEmail(a).orElseThrow().id()).with(user(b)))
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(status().isOk()).andExpect(content().json(expected.toString()));
+            mvc.perform(get("/api/me/nutrition/favorites?adherentId="+accounts.findByEmail(a).orElseThrow().id()).with(user(b).roles("MEMBER")))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
-            mvc.perform(post("/api/me/nutrition/favorites/remove").with(user(b)).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/nutrition/favorites/remove").with(user(b).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"cafe-glace\"}" )).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(content().json(expected.toString()));
-            mvc.perform(post("/api/me/nutrition/favorites/remove").with(user(a)).with(csrf()).contentType("application/json")
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(content().json(expected.toString()));
+            mvc.perform(post("/api/me/nutrition/favorites/remove").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"cafe-glace\"}" )).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(jsonPath("$.length()").value(5));
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.length()").value(5));
         } finally { jdbc.update("DELETE FROM adherents WHERE email IN (?,?)",a,b); }
     }
     @Test void additionalRecipeIdsUseTheSameServerPortionCalculationWithoutChangingDishGrams() throws Exception {
@@ -74,7 +74,7 @@ class NutritionPostgresTest {
                         expected.put(nutrient,expected.get(nutrient).add(per100.multiply(java.math.BigDecimal.valueOf(ingredient[1])).movePointLeft(2)));
                     }
                 }
-                var response=mvc.perform(post("/api/me/meals").with(user(a)).with(csrf()).contentType("application/json").content(body.toString()))
+                var response=mvc.perform(post("/api/me/meals").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json").content(body.toString()))
                     .andExpect(status().isCreated()).andExpect(jsonPath("$.recipeId").value(recipeId)).andExpect(jsonPath("$.type").value("SNACK")).andReturn();
                 var result=mapper.readTree(response.getResponse().getContentAsString());
                 for(String nutrient:NutritionService.NUTRIENTS) {
@@ -84,33 +84,33 @@ class NutritionPostgresTest {
                 originalDay=originalDay.add(expected.get("calories").multiply(half));
                 if(firstId==0){firstId=result.get("id").asLong();firstDish=expected.get("calories");}
             }
-            var loaded=mvc.perform(get("/api/me/meals?date=2026-12-07").with(user(a))).andExpect(status().isOk())
+            var loaded=mvc.perform(get("/api/me/meals?date=2026-12-07").with(user(a).roles("MEMBER"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(6)).andExpect(jsonPath("$[0].totals.calories.value").value(firstDish.multiply(half).doubleValue())).andReturn();
-            mvc.perform(get("/api/me/meals?date=2026-12-07").with(user(b))).andExpect(content().json("[]"));
+            mvc.perform(get("/api/me/meals?date=2026-12-07").with(user(b).roles("MEMBER"))).andExpect(content().json("[]"));
             var meal=(com.fasterxml.jackson.databind.node.ObjectNode)mapper.readTree(loaded.getResponse().getContentAsString()).get(0);
             meal.put("portions",2);
-            mvc.perform(put("/api/me/meals/"+firstId).with(user(a)).with(csrf()).contentType("application/json").content(meal.toString()))
+            mvc.perform(put("/api/me/meals/"+firstId).with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json").content(meal.toString()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totals.calories.value").value(firstDish.multiply(quarter).doubleValue())).andExpect(jsonPath("$.foods[0].grams").value(150));
-            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(a))).andExpect(jsonPath("$.days[6].totals.calories.value").value(originalDay.subtract(firstDish.multiply(quarter)).doubleValue()));
-            mvc.perform(delete("/api/me/meals/"+firstId).with(user(a)).with(csrf())).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(a))).andExpect(jsonPath("$.days[6].totals.calories.value").value(originalDay.subtract(firstDish.multiply(half)).doubleValue()));
+            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.days[6].totals.calories.value").value(originalDay.subtract(firstDish.multiply(quarter)).doubleValue()));
+            mvc.perform(delete("/api/me/meals/"+firstId).with(user(a).roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
+            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.days[6].totals.calories.value").value(originalDay.subtract(firstDish.multiply(half)).doubleValue()));
         } finally { jdbc.update("DELETE FROM adherents WHERE email IN (?,?)",a,b); }
     }
     @Test void goalsPersistRemainPrivateAndCanBeDisabled() throws Exception {
         String a="nutrition-goals-a@example.test",b="nutrition-goals-b@example.test";
         try {
             accounts.create(a,"Objectifs fictifs A","unused");accounts.create(b,"Objectifs fictifs B","unused");
-            mvc.perform(get("/api/me/nutrition/goals").with(user(a))).andExpect(status().isOk()).andExpect(jsonPath("$.calories").isEmpty());
-            mvc.perform(put("/api/me/nutrition/goals").with(user(a)).with(csrf()).contentType("application/json")
+            mvc.perform(get("/api/me/nutrition/goals").with(user(a).roles("MEMBER"))).andExpect(status().isOk()).andExpect(jsonPath("$.calories").isEmpty());
+            mvc.perform(put("/api/me/nutrition/goals").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"calories\":2000.5,\"protein\":100,\"carbs\":null,\"fat\":60}" )).andExpect(status().isOk());
-            mvc.perform(get("/api/me/nutrition/goals").with(user(a))).andExpect(jsonPath("$.calories").value(2000.5)).andExpect(jsonPath("$.carbs").isEmpty());
-            mvc.perform(get("/api/me/nutrition/goals?adherentId="+accounts.findByEmail(a).orElseThrow().id()).with(user(b)))
+            mvc.perform(get("/api/me/nutrition/goals").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.calories").value(2000.5)).andExpect(jsonPath("$.carbs").isEmpty());
+            mvc.perform(get("/api/me/nutrition/goals?adherentId="+accounts.findByEmail(a).orElseThrow().id()).with(user(b).roles("MEMBER")))
                 .andExpect(jsonPath("$.calories").isEmpty());
-            mvc.perform(put("/api/me/nutrition/goals").with(user(b)).with(csrf()).contentType("application/json").content("{\"calories\":1500}" )).andExpect(status().isOk());
-            mvc.perform(post("/api/me/nutrition/goals/reset").with(user(b)).with(csrf())).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/goals").with(user(a))).andExpect(jsonPath("$.calories").value(2000.5));
-            mvc.perform(delete("/api/me/nutrition/goals").with(user(a)).with(csrf())).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/goals").with(user(a))).andExpect(jsonPath("$.calories").isEmpty());
+            mvc.perform(put("/api/me/nutrition/goals").with(user(b).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"calories\":1500}" )).andExpect(status().isOk());
+            mvc.perform(post("/api/me/nutrition/goals/reset").with(user(b).roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
+            mvc.perform(get("/api/me/nutrition/goals").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.calories").value(2000.5));
+            mvc.perform(delete("/api/me/nutrition/goals").with(user(a).roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
+            mvc.perform(get("/api/me/nutrition/goals").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.calories").isEmpty());
         } finally { jdbc.update("DELETE FROM adherents WHERE email IN (?,?)",a,b); }
     }
     @Test void favoritesAreUniquePrivateAndPersonalRecipeDeletionCascades() throws Exception {
@@ -118,26 +118,26 @@ class NutritionPostgresTest {
         try {
             accounts.create(a,"Favoris fictifs A","unused");accounts.create(b,"Favoris fictifs B","unused");
             String recipeBody="{\"name\":\"Recette favorite fictive\",\"portions\":2,\"foods\":[{\"foodId\":20444,\"grams\":140}]}";
-            var response=mvc.perform(post("/api/me/recipes").with(user(a)).with(csrf()).contentType("application/json").content(recipeBody))
+            var response=mvc.perform(post("/api/me/recipes").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json").content(recipeBody))
                 .andExpect(status().isCreated()).andReturn();
             long id=mapper.readTree(response.getResponse().getContentAsString()).get("id").asLong();
-            for(int i=0;i<2;i++)mvc.perform(post("/api/me/nutrition/favorites").with(user(a)).with(csrf()).contentType("application/json")
+            for(int i=0;i<2;i++)mvc.perform(post("/api/me/nutrition/favorites").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"salade\"}" )).andExpect(status().isCreated());
-            mvc.perform(post("/api/me/nutrition/favorites").with(user(a)).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/nutrition/favorites").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"personal-"+id+"\"}" )).andExpect(status().isCreated());
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(jsonPath("$.length()").value(2));
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(b))).andExpect(content().json("[]"));
-            mvc.perform(post("/api/me/nutrition/favorites").with(user(b)).with(csrf()).contentType("application/json")
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.length()").value(2));
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(b).roles("MEMBER"))).andExpect(content().json("[]"));
+            mvc.perform(post("/api/me/nutrition/favorites").with(user(b).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"personal-"+id+"\"}" )).andExpect(status().isNotFound());
-            mvc.perform(post("/api/me/nutrition/favorites").with(user(a)).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/nutrition/favorites").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"unknown-recipe\"}" )).andExpect(status().isBadRequest());
-            mvc.perform(post("/api/me/nutrition/favorites/remove").with(user(b)).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/nutrition/favorites/remove").with(user(b).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"recipeId\":\"salade\"}" )).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(jsonPath("$.length()").value(2));
-            mvc.perform(delete("/api/me/recipes/"+id).with(user(a)).with(csrf())).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(content().json("[\"salade\"]"));
-            mvc.perform(delete("/api/me/nutrition/favorites/salade").with(user(a)).with(csrf())).andExpect(status().isNoContent());
-            mvc.perform(get("/api/me/nutrition/favorites").with(user(a))).andExpect(content().json("[]"));
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$.length()").value(2));
+            mvc.perform(delete("/api/me/recipes/"+id).with(user(a).roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(content().json("[\"salade\"]"));
+            mvc.perform(delete("/api/me/nutrition/favorites/salade").with(user(a).roles("MEMBER")).with(csrf())).andExpect(status().isNoContent());
+            mvc.perform(get("/api/me/nutrition/favorites").with(user(a).roles("MEMBER"))).andExpect(content().json("[]"));
         } finally { jdbc.update("DELETE FROM adherents WHERE email IN (?,?)",a,b); }
     }
     @Test void sevenDayHistoryUsesConsumedSnapshotsDistinguishesZeroUnknownAndEmptyAndExcludesOtherAccounts() throws Exception {
@@ -146,14 +146,14 @@ class NutritionPostgresTest {
             accounts.create(a,"Historique fictif A","unused");accounts.create(b,"Historique fictif B","unused");
             jdbc.update("INSERT INTO food_catalog(id,name,calories,protein,carbs,fat,source,source_url) VALUES(900101,'Zéro fictif',0,0,NULL,0,'Fixture fictive','https://example.test')");
             String rice="{\"name\":\"Riz fictif\",\"type\":\"LUNCH\",\"date\":\"2026-12-07\",\"portions\":2,\"consumedPortions\":1,\"foods\":[{\"foodId\":20444,\"grams\":140}]}";
-            mvc.perform(post("/api/me/meals").with(user(a)).with(csrf()).contentType("application/json").content(rice)).andExpect(status().isCreated());
-            mvc.perform(post("/api/me/meals").with(user(b)).with(csrf()).contentType("application/json").content(rice)).andExpect(status().isCreated());
+            mvc.perform(post("/api/me/meals").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json").content(rice)).andExpect(status().isCreated());
+            mvc.perform(post("/api/me/meals").with(user(b).roles("MEMBER")).with(csrf()).contentType("application/json").content(rice)).andExpect(status().isCreated());
             for(String date:new String[]{"2026-12-07","2026-12-04"})
-                mvc.perform(post("/api/me/meals").with(user(a)).with(csrf()).contentType("application/json")
+                mvc.perform(post("/api/me/meals").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                     .content("{\"name\":\"Ancien repas fictif\",\"type\":\"LUNCH\",\"date\":\""+date+"\"}" )).andExpect(status().isCreated());
-            mvc.perform(post("/api/me/meals").with(user(a)).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/meals").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"name\":\"Apport nul fictif\",\"type\":\"LUNCH\",\"date\":\"2026-12-06\",\"foods\":[{\"foodId\":900101,\"grams\":100}]}" )).andExpect(status().isCreated());
-            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(a)))
+            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(a).roles("MEMBER")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.start").value("2026-12-01")).andExpect(jsonPath("$.days.length()").value(7))
                 .andExpect(jsonPath("$.days[0].mealCount").value(0)).andExpect(jsonPath("$.days[0].totals.calories.value").isEmpty())
                 .andExpect(jsonPath("$.days[3].mealCount").value(1)).andExpect(jsonPath("$.days[3].totals.calories.value").isEmpty())
@@ -161,7 +161,7 @@ class NutritionPostgresTest {
                 .andExpect(jsonPath("$.days[6].totals.calories.value").value(255.5)).andExpect(jsonPath("$.days[6].totals.calories.partial").value(true))
                 .andExpect(jsonPath("$.daysWithMeals").value(3)).andExpect(jsonPath("$.averageSampleDays.calories").value(2))
                 .andExpect(jsonPath("$.average.calories.value").value(127.75)).andExpect(jsonPath("$.average.calories.partial").value(true));
-            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(b))).andExpect(jsonPath("$.days[6].mealCount").value(1));
+            mvc.perform(get("/api/me/nutrition/history?end=2026-12-07").with(user(b).roles("MEMBER"))).andExpect(jsonPath("$.days[6].mealCount").value(1));
         } finally { jdbc.update("DELETE FROM adherents WHERE email IN (?,?)",a,b);jdbc.update("DELETE FROM food_catalog WHERE id=900101"); }
     }
     @Test void metadataIsOptionalValidatedAndRetainedAfterReload() throws Exception {
@@ -169,12 +169,12 @@ class NutritionPostgresTest {
         try {
             accounts.create(a,"Métadonnées fictives","unused");
             String base="{\"name\":\"Recette fictive\",\"portions\":2,\"foods\":[{\"foodId\":20444,\"grams\":140}]";
-            mvc.perform(post("/api/me/recipes").with(user(a)).with(csrf()).contentType("application/json")
+            mvc.perform(post("/api/me/recipes").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json")
                 .content(base+",\"description\":\"Un bol fictif\",\"category\":\"DINNER\",\"minutes\":20}" )).andExpect(status().isCreated());
-            mvc.perform(get("/api/me/recipes").with(user(a))).andExpect(jsonPath("$[0].description").value("Un bol fictif"))
+            mvc.perform(get("/api/me/recipes").with(user(a).roles("MEMBER"))).andExpect(jsonPath("$[0].description").value("Un bol fictif"))
                 .andExpect(jsonPath("$[0].category").value("DINNER")).andExpect(jsonPath("$[0].minutes").value(20));
             for(String extra:new String[]{",\"description\":\""+"x".repeat(501)+"\"}",",\"category\":\"MAIN\"}",",\"minutes\":0}",",\"minutes\":1441}",",\"minutes\":2.5}"})
-                mvc.perform(post("/api/me/recipes").with(user(a)).with(csrf()).contentType("application/json").content(base+extra)).andExpect(status().isBadRequest());
+                mvc.perform(post("/api/me/recipes").with(user(a).roles("MEMBER")).with(csrf()).contentType("application/json").content(base+extra)).andExpect(status().isBadRequest());
         } finally { jdbc.update("DELETE FROM adherents WHERE email=?",a); }
     }
 }

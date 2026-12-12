@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
 /** Real PostgreSQL migration/repository tests, restricted to a dedicated disposable database.
  * Account lookup is mocked; HTTP/session/CSRF are covered separately in TrainingApiTest.
  */
-@EnabledIfEnvironmentVariable(named="TRAINING_TEST_DB_URL",matches="jdbc:postgresql://(?:localhost|127\\.0\\.0\\.1):[0-9]+/fitness_franchise_training_test")
+@EnabledIfEnvironmentVariable(named="TRAINING_TEST_DB_URL",matches="jdbc:postgresql://(?:localhost|127\\.0\\.0\\.1):[0-9]+/fitness_franchise_training_test(?:_clean)?")
 class TrainingPostgresIntegrationTest {
     static DriverManagerDataSource source;
     Connection connection;
@@ -35,6 +35,7 @@ class TrainingPostgresIntegrationTest {
         jdbc.execute("""
             CREATE TABLE IF NOT EXISTS public.adherents(
                 id BIGINT PRIMARY KEY,
+                email VARCHAR(255) NOT NULL UNIQUE,
                 display_name VARCHAR(100) NOT NULL,
                 role VARCHAR(20) NOT NULL,
                 blocked BOOLEAN NOT NULL DEFAULT FALSE
@@ -64,8 +65,9 @@ class TrainingPostgresIntegrationTest {
             throw new IllegalStateException("Training test database contains reconciliation fixture IDs");
         }
         jdbc.update("""
-            INSERT INTO public.adherents(id,display_name,role,blocked)
-            VALUES (900000001,'Migration Coach','COACH',FALSE),(900000002,'Migration Member','MEMBER',FALSE)
+            INSERT INTO public.adherents(id,email,display_name,role,blocked)
+            VALUES (900000001,'migration-coach@example.test','Migration Coach','COACH',FALSE),
+                   (900000002,'migration-member@example.test','Migration Member','MEMBER',FALSE)
             """);
         jdbc.execute("""
             CREATE TABLE IF NOT EXISTS public.coach_members(
@@ -106,9 +108,9 @@ class TrainingPostgresIntegrationTest {
         connection=source.getConnection(); connection.setAutoCommit(false);
         db=new JdbcTemplate(new SingleConnectionDataSource(connection,true));
         db.update("""
-            INSERT INTO public.adherents(id,display_name,role,blocked)
-            VALUES (1,'Coach A','COACH',FALSE),(2,'Member A','MEMBER',FALSE),
-                   (3,'Member B','MEMBER',FALSE),(4,'Coach B','COACH',FALSE)
+            INSERT INTO public.adherents(id,email,display_name,role,blocked)
+            VALUES (1,'1@example.test','Coach A','COACH',FALSE),(2,'2@example.test','Member A','MEMBER',FALSE),
+                   (3,'3@example.test','Member B','MEMBER',FALSE),(4,'4@example.test','Coach B','COACH',FALSE)
             """);
         db.update("INSERT INTO public.coach_assignments(member_id,coach_id) VALUES (2,1),(3,4)");
         repository=new TrainingRepository(db);
