@@ -48,6 +48,17 @@ test('the equipment-management route is reserved to ADMIN', () => {
   assert.equal(resolveRolePage(page, user, 'ADMIN', false), page)
 })
 
+test('the time-simulation route is reserved to ADMIN', () => {
+  const page = pageFromPath('/admin/simulation')
+  assert.equal(page, 'admin-simulation')
+  assert.equal(pathFromPage(page), '/admin/simulation')
+  assert.equal(resolveRolePage(page, null, null, true), 'session-loading')
+  assert.equal(resolveRolePage(page, null, null, false), 'login')
+  assert.equal(resolveRolePage(page, user, 'MEMBER', false), 'statistics')
+  assert.equal(resolveRolePage(page, user, 'COACH', false), 'coach')
+  assert.equal(resolveRolePage(page, user, 'ADMIN', false), page)
+})
+
 test('the training workspace is available only to authenticated members and coaches', () => {
   const page = pageFromPath('/training')
   assert.equal(page, 'training')

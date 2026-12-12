@@ -126,3 +126,21 @@ Le catalogue `GET /api/equipments` conserve les champs existants et ajoute
 `AVAILABLE`; le serveur revérifie le statut sous verrou avant chaque nouvelle
 séance et refuse les autres états. Les filtres des séances continuent toutefois
 à inclure les types du catalogue pour retrouver l’historique.
+
+## Simulateur temporel ADMIN
+
+Avant le redémarrage du backend, appliquer
+[`add_global_time_simulator.sql`](../database/migrations/add_global_time_simulator.sql)
+dans pgAdmin sur `fitness_franchise`, comme propriétaire des tables, après les
+migrations des comptes, du statut des équipements, des séances, des repas, du
+catalogue alimentaire et des badges. La migration ajoute uniquement l’état, le
+journal et le registre des lignes produites par le simulateur.
+
+`/admin/simulation` et `/api/admin/simulation/**` sont réservés au rôle ADMIN.
+Le moteur fait évoluer les programmes, résultats, activités, repas issus du
+catalogue existant et badges canoniques d’Adam et Sarah. Les deux comptes doivent
+être actifs et attribués à un coach actif. Les données médicales et consentements
+ne sont pas modifiés. La remise à zéro supprime seulement les identifiants
+présents dans `simulation_records`; elle ne supprime ni les comptes ni leurs
+données antérieures. Faire une sauvegarde de la base avant d’appliquer la
+migration, comme pour toute évolution de schéma.

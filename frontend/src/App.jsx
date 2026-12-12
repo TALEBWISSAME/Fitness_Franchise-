@@ -100,7 +100,7 @@ function App() {
           <div key={`${user?.id ?? 'anonymous'}:${role ?? ''}`}>
           {currentPage === 'session-loading' && <p role="status">Vérification de votre session…</p>}
           {currentPage === 'coach' && <CoachPage user={user} />}
-          {['admin', 'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment'].includes(currentPage) && <AdminPage onNavigate={navigate} currentPage={currentPage} />}
+          {['admin', 'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment', 'admin-simulation'].includes(currentPage) && <AdminPage onNavigate={navigate} currentPage={currentPage} />}
           {currentPage === 'home' && <HomePage onNavigate={navigate} />}
           {currentPage === 'equipment' && <EquipmentPage onNavigate={navigate} initialCategory={equipmentCategory} />}
           {currentPage === 'activities' && <MemberExperienceShell activePage="activities" onNavigate={navigate}><ActivitiesPage /></MemberExperienceShell>}

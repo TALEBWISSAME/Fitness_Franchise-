@@ -21,26 +21,26 @@ class MedicalRecordApiTest {
         mvc.perform(get("/api/me/health")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/me/health/items").with(csrf()).contentType("application/json")
             .content("{\"category\":\"ALLERGY\",\"description\":\"Fictif\"}")).andExpect(status().isUnauthorized());
-        mvc.perform(delete("/api/me/health/items/1").with(user("a@example.test"))).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/me/health/items/1").with(user("a@example.test").roles("MEMBER"))).andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
     @Test void identityComesOnlyFromSession() throws Exception {
-        mvc.perform(put("/api/me/health").with(user("a@example.test")).with(csrf()).contentType("application/json")
+        mvc.perform(put("/api/me/health").with(user("a@example.test").roles("MEMBER")).with(csrf()).contentType("application/json")
             .content("{\"heightCm\":170,\"weightKg\":65,\"adherentId\":999}" )).andExpect(status().isOk());
         verify(service).update(eq("a@example.test"), any());
-        mvc.perform(delete("/api/me/health/items/42").with(user("b@example.test")).with(csrf()))
+        mvc.perform(delete("/api/me/health/items/42").with(user("b@example.test").roles("MEMBER")).with(csrf()))
             .andExpect(status().isNoContent());
         verify(service).delete("b@example.test", 42L);
     }
     @Test void invalidMeasurementsAndItemsAreRejected() throws Exception {
         for (String body : new String[]{"{\"heightCm\":0}", "{\"heightCm\":301}", "{\"weightKg\":701}", "{\"weightKg\":-1}", "{\"weightKg\":65.123}"}) {
-            mvc.perform(put("/api/me/health").with(user("a")).with(csrf()).contentType("application/json").content(body))
+            mvc.perform(put("/api/me/health").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content(body))
                 .andExpect(status().isBadRequest());
         }
         for (String body : new String[]{"{}", "{\"category\":\"OTHER\",\"description\":\"Fictif\"}",
                 "{\"category\":\"ALLERGY\",\"description\":\"   \"}",
                 "{\"category\":\"INJURY\",\"description\":\"" + "x".repeat(301) + "\"}"}) {
-            mvc.perform(post("/api/me/health/items").with(user("a")).with(csrf()).contentType("application/json").content(body))
+            mvc.perform(post("/api/me/health/items").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content(body))
                 .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(service);

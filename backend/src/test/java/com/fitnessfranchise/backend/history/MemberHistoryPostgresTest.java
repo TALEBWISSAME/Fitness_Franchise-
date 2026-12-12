@@ -42,9 +42,9 @@ class MemberHistoryPostgresTest {
   db.update("INSERT INTO meals(adherent_id,name,meal_type,meal_date) VALUES (?,'Futur','LUNCH',?)",owner,today.plusDays(1));
   db.update("INSERT INTO health_records(adherent_id,height_cm) VALUES (?,170)",owner);
   db.update("INSERT INTO sport_badges(adherent_id,badge_code,acquired_at) VALUES (?,'FIRST_WORKOUT',CURRENT_TIMESTAMP)",owner);
-  mvc.perform(get("/api/me/history").with(user(email))).andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.healthAvailable").value(true)).andExpect(jsonPath("$.health.length()").value(1)).andExpect(jsonPath("$.meals.length()").value(1)).andExpect(jsonPath("$.badges.length()").value(1)).andExpect(jsonPath("$.start").value(today.minusDays(29).toString()));
+  mvc.perform(get("/api/me/history").with(user(email).roles("MEMBER"))).andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.healthAvailable").value(true)).andExpect(jsonPath("$.health.length()").value(1)).andExpect(jsonPath("$.meals.length()").value(1)).andExpect(jsonPath("$.badges.length()").value(1)).andExpect(jsonPath("$.start").value(today.minusDays(29).toString()));
   String second="history-b-"+UUID.randomUUID()+"@example.test";create(second,"MEMBER");
-  mvc.perform(get("/api/me/history").with(user(second))).andExpect(status().isOk()).andExpect(jsonPath("$.health.length()").value(0)).andExpect(jsonPath("$.meals.length()").value(0)).andExpect(jsonPath("$.badges.length()").value(0));
+  mvc.perform(get("/api/me/history").with(user(second).roles("MEMBER"))).andExpect(status().isOk()).andExpect(jsonPath("$.health.length()").value(0)).andExpect(jsonPath("$.meals.length()").value(0)).andExpect(jsonPath("$.badges.length()").value(0));
   String coach="history-coach-"+UUID.randomUUID()+"@example.test";create(coach,"COACH");
   mvc.perform(get("/api/me/history").with(user(coach).roles("MEMBER"))).andExpect(status().isForbidden());
   mvc.perform(get("/api/me/history")).andExpect(status().isUnauthorized());

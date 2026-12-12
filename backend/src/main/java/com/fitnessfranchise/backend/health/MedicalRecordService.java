@@ -67,7 +67,7 @@ public class MedicalRecordService {
     }
     private boolean table(String name) { return Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass(?) IS NOT NULL",Boolean.class,"public."+name)); }
     private void lockAssignment(long owner) {
-        if(table("coach_members"))jdbc.query("SELECT member_id FROM public.coach_members WHERE member_id=? FOR UPDATE",(r,n)->r.getLong(1),owner);
+        if(table("coach_assignments"))jdbc.query("SELECT member_id FROM public.coach_assignments WHERE member_id=? FOR UPDATE",(r,n)->r.getLong(1),owner);
     }
     private boolean changed(BigDecimal before,BigDecimal after) { return before==null ? after!=null : after==null || before.compareTo(after)!=0; }
     private void requireFound(int changed) {

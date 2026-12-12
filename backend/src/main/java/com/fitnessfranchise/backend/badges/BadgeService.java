@@ -29,14 +29,19 @@ public class BadgeService {
     }
     public View list(String email) {return view(owner(email),false);}
     @Transactional public View sync(String email) {return view(owner(email),true);}
+    @Transactional public View syncFromSimulation(String email,java.time.LocalDate virtualDate) {return view(owner(email),true,true,virtualDate);}
     private View view(long owner,boolean sync) {
+        return view(owner,sync,false,null);
+    }
+    private View view(long owner,boolean sync,boolean simulation,java.time.LocalDate virtualDate) {
         if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('public.sport_badges') IS NOT NULL",Boolean.class))) {
             return new View(false,null,DEFINITIONS.stream().map(badge->new Badge(badge.code(),badge.name(),badge.threshold(),false,null)).toList());
         }
         jdbc.query("SELECT id FROM public.adherents WHERE id=? FOR "+(sync?"UPDATE":"SHARE"),(r,n)->r.getLong(1),owner);
-        var count=sessions.count(owner);
+        var count=simulation?sessions.countForSimulation(owner):sessions.count(owner);
         if(sync && count.isPresent()) for(var badge:DEFINITIONS) if(count.getAsLong()>=badge.threshold()) {
-            jdbc.update("INSERT INTO public.sport_badges(adherent_id,badge_code) VALUES (?,?) ON CONFLICT(adherent_id,badge_code) DO NOTHING",owner,badge.code());
+            if(simulation && virtualDate!=null) jdbc.update("INSERT INTO public.sport_badges(adherent_id,badge_code,acquired_at) VALUES (?,?,?::date + time '00:01') ON CONFLICT(adherent_id,badge_code) DO NOTHING",owner,badge.code(),virtualDate);
+            else jdbc.update("INSERT INTO public.sport_badges(adherent_id,badge_code) VALUES (?,?) ON CONFLICT(adherent_id,badge_code) DO NOTHING",owner,badge.code());
         }
         var acquired=jdbc.query("SELECT badge_code,acquired_at FROM public.sport_badges WHERE adherent_id=?",
             (rs,row)->java.util.Map.entry(rs.getString(1),rs.getObject(2,OffsetDateTime.class)),owner).stream()

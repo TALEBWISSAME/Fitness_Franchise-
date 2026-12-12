@@ -29,54 +29,54 @@ class BadgePostgresTest {
     @Autowired org.springframework.transaction.PlatformTransactionManager transactions;
     String ae,be,ce;long a,b,c;final String password="Badges-fictif-2026!";
     LocalDate today(){return LocalDate.now(ZoneId.of("Europe/Paris"));}
-    @BeforeEach void fixture(){String suffix=UUID.randomUUID().toString();ae="badge-a-"+suffix+"@example.test";be="badge-b-"+suffix+"@example.test";ce="badge-c-"+suffix+"@example.test";a=create(ae,"MEMBER");b=create(be,"MEMBER");c=create(ce,"COACH");db.update("INSERT INTO coach_members(member_id,coach_id) VALUES (?,?)",a,c);}
+    @BeforeEach void fixture(){String suffix=UUID.randomUUID().toString();ae="badge-a-"+suffix+"@example.test";be="badge-b-"+suffix+"@example.test";ce="badge-c-"+suffix+"@example.test";a=create(ae,"MEMBER");b=create(be,"MEMBER");c=create(ce,"COACH");db.update("INSERT INTO coach_assignments(member_id,coach_id) VALUES (?,?)",a,c);}
     long create(String email,String role){return db.queryForObject("INSERT INTO adherents(email,display_name,password_hash,role) VALUES (?,'Badge fictif',?,?) RETURNING id",Long.class,email,encoder.encode(password),role);}
     @AfterEach void cleanup(){
         db.update("DELETE FROM badge_sessions WHERE adherent_id IN (?,?)",a,b);
         db.update("DELETE FROM training_results WHERE exercise_id IN (SELECT e.id FROM training_exercises e JOIN training_programs p ON p.id=e.program_id WHERE p.member_id IN (?,?))",a,b);
         db.update("DELETE FROM training_exercises WHERE program_id IN (SELECT id FROM training_programs WHERE member_id IN (?,?))",a,b);
         db.update("DELETE FROM training_programs WHERE member_id IN (?,?)",a,b);
-        db.update("DELETE FROM activities WHERE adherent_id IN (?,?)",a,b);db.update("DELETE FROM coach_members WHERE member_id IN (?,?)",a,b);db.update("DELETE FROM adherents WHERE id IN (?,?,?)",a,b,c);
+        db.update("DELETE FROM activities WHERE adherent_id IN (?,?)",a,b);db.update("DELETE FROM coach_assignments WHERE member_id IN (?,?)",a,b);db.update("DELETE FROM adherents WHERE id IN (?,?,?)",a,b,c);
     }
     long activity(String email,LocalDate date)throws Exception{
-        mvc.perform(post("/api/activities").with(user(email)).with(csrf()).contentType("application/json").content("{\"equipmentType\":\"TREADMILL\",\"durationMinutes\":20,\"distanceKm\":1,\"date\":\""+date+"T00:00:00\"}")).andExpect(status().isAccepted());
-        var rows=json.readTree(mvc.perform(get("/api/activities").with(user(email))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());long id=0;for(var row:rows)id=Math.max(id,row.get("id").asLong());return id;
+        mvc.perform(post("/api/activities").with(user(email).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"equipmentType\":\"TREADMILL\",\"durationMinutes\":20,\"distanceKm\":1,\"date\":\""+date+"T00:00:00\"}")).andExpect(status().isAccepted());
+        var rows=json.readTree(mvc.perform(get("/api/activities").with(user(email).roles("MEMBER"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());long id=0;for(var row:rows)id=Math.max(id,row.get("id").asLong());return id;
     }
     long program()throws Exception{
-        var response=mvc.perform(post("/api/training/programs").with(user(ce)).with(csrf()).contentType("application/json").content("{\"memberId\":"+a+",\"title\":\"Programme fictif\",\"scheduledDate\":\""+today()+"\",\"exercises\":[{\"name\":\"Squat\",\"sets\":3,\"repetitions\":10,\"weightKg\":20},{\"name\":\"Tirage\",\"sets\":3,\"repetitions\":10,\"weightKg\":20}]}")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();return json.readTree(response).get("id").asLong();
+        var response=mvc.perform(post("/api/training/programs").with(user(ce).roles("COACH")).with(csrf()).contentType("application/json").content("{\"memberId\":"+a+",\"title\":\"Programme fictif\",\"scheduledDate\":\""+today()+"\",\"exercises\":[{\"name\":\"Squat\",\"sets\":3,\"repetitions\":10,\"weightKg\":20},{\"name\":\"Tirage\",\"sets\":3,\"repetitions\":10,\"weightKg\":20}]}")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();return json.readTree(response).get("id").asLong();
     }
-    void result(long exercise,boolean completed,LocalDate date)throws Exception{mvc.perform(put("/api/training/exercises/"+exercise+"/result").with(user(ae)).with(csrf()).contentType("application/json").content("{\"completed\":"+completed+",\"sets\":3,\"repetitions\":10,\"weightKg\":20,\"performedDate\":\""+date+"\"}")).andExpect(status().isNoContent());}
+    void result(long exercise,boolean completed,LocalDate date)throws Exception{mvc.perform(put("/api/training/exercises/"+exercise+"/result").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"completed\":"+completed+",\"sets\":3,\"repetitions\":10,\"weightKg\":20,\"performedDate\":\""+date+"\"}")).andExpect(status().isNoContent());}
     WorkoutSessionService.Result complete(List<Long> ids,Long program)throws Exception{
-        var response=mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).with(csrf()).contentType("application/json").content(json.writeValueAsString(new WorkoutSessionController.Completion(ids,program)))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();return json.readValue(response,WorkoutSessionService.Result.class);
+        var response=mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content(json.writeValueAsString(new WorkoutSessionController.Completion(ids,program)))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();return json.readValue(response,WorkoutSessionService.Result.class);
     }
     @Test void realActivitiesThresholdsPersistenceIdempotenceAndHistoricalAwards()throws Exception{
         assertThat(badges.sync(ae).completedSessions()).isZero();
-        long future=activity(ae,today().plusDays(1));mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).with(csrf()).contentType("application/json").content("{\"activityIds\":["+future+"]}")).andExpect(status().isBadRequest());
+        long future=activity(ae,today().plusDays(1));mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"activityIds\":["+future+"]}")).andExpect(status().isBadRequest());
         for(int n=1;n<=11;n++){long id=activity(ae,today().minusDays(1));assertThat(badges.list(ae).completedSessions()).isEqualTo(n-1);var response=complete(List.of(id),null);assertThat(response.after().completedSessions()).isEqualTo(n);assertThat(response.after().badges().stream().filter(BadgeService.Badge::unlocked).count()).isEqualTo(n<5?1:n<10?2:3);assertThat(complete(List.of(id),null).after().completedSessions()).isEqualTo(n);}
         var dates=badges.list(ae).badges().stream().map(BadgeService.Badge::acquiredAt).toList();for(var session:sessions.list(ae))sessions.change(ae,session.id(),WorkoutSessionController.State.DELETED);
         assertThat(badges.sync(ae).completedSessions()).isZero();assertThat(badges.list(ae).badges()).allMatch(BadgeService.Badge::unlocked);assertThat(badges.list(ae).badges().stream().map(BadgeService.Badge::acquiredAt).toList()).isEqualTo(dates);assertThat(badges.list(be).completedSessions()).isZero();
     }
     @Test void coachExercisesAreNotSessionsAndExplicitSourcesDoNotDoubleCount()throws Exception{
         long p=program();var exercises=db.queryForList("SELECT id FROM training_exercises WHERE program_id=? ORDER BY id",Long.class,p);
-        result(exercises.get(0),true,today());mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).with(csrf()).contentType("application/json").content("{\"programId\":"+p+"}")).andExpect(status().isBadRequest());
-        result(exercises.get(1),true,today().minusDays(1));mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).with(csrf()).contentType("application/json").content("{\"programId\":"+p+"}")).andExpect(status().isBadRequest());
+        result(exercises.get(0),true,today());mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"programId\":"+p+"}")).andExpect(status().isBadRequest());
+        result(exercises.get(1),true,today().minusDays(1));mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"programId\":"+p+"}")).andExpect(status().isBadRequest());
         result(exercises.get(1),true,today());assertThat(badges.sync(ae).completedSessions()).isZero();long x=activity(ae,today().minusDays(1));long y=activity(ae,today().minusDays(1));
         // A single real session with multiple activities, and a distinct program session.
         complete(List.of(x,y),null);var first=complete(List.of(),p);assertThat(first.after().completedSessions()).isEqualTo(2);var session=first.sessions().stream().filter(s->s.programIds().contains(p)).findFirst().orElseThrow();
         result(exercises.get(1),true,today());assertThat(badges.list(ae).completedSessions()).isEqualTo(2);
         result(exercises.get(1),false,today());assertThat(badges.list(ae).completedSessions()).isEqualTo(1);assertThat(sessions.list(ae).stream().filter(s->s.id()==session.id()).findFirst().orElseThrow().status()).isEqualTo("NEEDS_CONFIRMATION");
         result(exercises.get(1),true,today());long z=activity(ae,today());var linked=complete(List.of(z),p);assertThat(linked.after().completedSessions()).isEqualTo(2);assertThat(linked.sessions().size()).isEqualTo(2);
-        assertThat(complete(List.of(z),p).after().completedSessions()).isEqualTo(2);mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).with(csrf()).contentType("application/json").content("{\"programId\":"+p+"}")).andExpect(status().isConflict());
+        assertThat(complete(List.of(z),p).after().completedSessions()).isEqualTo(2);mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"programId\":"+p+"}")).andExpect(status().isConflict());
         sessions.change(ae,session.id(),WorkoutSessionController.State.CANCELLED);assertThat(badges.list(ae).completedSessions()).isEqualTo(1);
     }
     @Test void authenticationCsrfOwnershipAndNoCounterSpoofing()throws Exception{
         long id=activity(ae,today().minusDays(1));long other=activity(be,today().minusDays(1));
         mvc.perform(get("/api/me/badges")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).contentType("application/json").content("{}")).andExpect(status().isForbidden());
-        mvc.perform(get("/api/me/badges").with(user(ce))).andExpect(status().isForbidden());mvc.perform(get("/api/me/badges/sessions").with(user(ce))).andExpect(status().isForbidden());
-        mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae)).with(csrf()).contentType("application/json").content("{\"activityIds\":["+other+"]}")).andExpect(status().isNotFound());
-        mvc.perform(post("/api/me/badges/sync").with(user(ae)).with(csrf()).contentType("application/json").content("{\"completedSessions\":999,\"adherentId\":"+b+"}")).andExpect(jsonPath("$.completedSessions").value(0));
-        var done=complete(List.of(id),null);long session=done.sessions().getFirst().id();mvc.perform(put("/api/me/badges/sessions/"+session+"/state").with(user(be)).with(csrf()).contentType("application/json").content("{\"status\":\"DELETED\"}")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).contentType("application/json").content("{}")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/me/badges").with(user(ce).roles("COACH"))).andExpect(status().isForbidden());mvc.perform(get("/api/me/badges/sessions").with(user(ce).roles("COACH"))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/me/badges/sessions/complete").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"activityIds\":["+other+"]}")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/me/badges/sync").with(user(ae).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"completedSessions\":999,\"adherentId\":"+b+"}")).andExpect(jsonPath("$.completedSessions").value(0));
+        var done=complete(List.of(id),null);long session=done.sessions().getFirst().id();mvc.perform(put("/api/me/badges/sessions/"+session+"/state").with(user(be).roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"status\":\"DELETED\"}")).andExpect(status().isNotFound());
         var login=(MockHttpSession)mvc.perform(post("/api/auth/login").with(csrf()).param("email",ae).param("password",password)).andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         mvc.perform(get("/api/me/badges").session(login)).andExpect(jsonPath("$.completedSessions").value(1));mvc.perform(post("/api/auth/logout").session(login).with(csrf())).andExpect(status().isNoContent());mvc.perform(get("/api/me/badges")).andExpect(status().isUnauthorized());
     }

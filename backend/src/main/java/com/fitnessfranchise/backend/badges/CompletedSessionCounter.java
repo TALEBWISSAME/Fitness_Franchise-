@@ -17,6 +17,11 @@ public class CompletedSessionCounter {
     public boolean available() { return enabled && tablesPresent(); }
     public OptionalLong count(long owner) {
         if(!available())return OptionalLong.empty();
+        return countCanonical(owner);
+    }
+    /** Used only by the admin simulation to reuse badge thresholds without globally enabling the badge feature flag. */
+    public OptionalLong countForSimulation(long owner) { return tablesPresent()?countCanonical(owner):OptionalLong.empty(); }
+    private OptionalLong countCanonical(long owner) {
         return OptionalLong.of(jdbc.queryForObject("SELECT count(*) FROM public.badge_sessions WHERE adherent_id=? AND status='COMPLETED' AND completed_at<=CURRENT_TIMESTAMP AND performed_date<=(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Paris')::date",Long.class,owner));
     }
 }

@@ -1,5 +1,5 @@
 const pages = ['home', 'equipment', 'activities', 'login', 'register', 'profile', 'statistics', 'health', 'training', 'nutrition', 'wellness', 'coach', 'admin',
-  'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment']
+  'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment', 'admin-simulation']
 
 export function pageFromPath(path, hash = '') {
   if (path === '/') {
@@ -12,6 +12,7 @@ export function pageFromPath(path, hash = '') {
   if (page === 'admin/coaches') return 'admin-coaches'
   if (page === 'admin/assignments') return 'admin-assignments'
   if (page === 'admin/equipment') return 'admin-equipment'
+  if (page === 'admin/simulation') return 'admin-simulation'
   return pages.includes(page) ? page : 'home'
 }
 
@@ -20,6 +21,7 @@ export function pathFromPage(page) {
   if (page === 'admin-coaches') return '/admin/coaches'
   if (page === 'admin-assignments') return '/admin/assignments'
   if (page === 'admin-equipment') return '/admin/equipment'
+  if (page === 'admin-simulation') return '/admin/simulation'
   return page === 'home' ? '/' : `/${page}`
 }
 
@@ -41,7 +43,7 @@ export function resolveSessionPage(page, user, role, loading, search) {
 export function resolveRolePage(page, user, role, loading, sessionChanged = false) {
   const requiredRole = { activities: 'MEMBER', statistics: 'MEMBER', health: 'MEMBER', nutrition: 'MEMBER', wellness: 'MEMBER', coach: 'COACH', admin: 'ADMIN',
     'admin-members': 'ADMIN', 'admin-coaches': 'ADMIN', 'admin-assignments': 'ADMIN',
-    'admin-equipment': 'ADMIN' }[page]
+    'admin-equipment': 'ADMIN', 'admin-simulation': 'ADMIN' }[page]
   const allowedRoles = page === 'training' ? ['MEMBER', 'COACH']
     : requiredRole ? [requiredRole] : null
   if (allowedRoles || page === 'profile') {

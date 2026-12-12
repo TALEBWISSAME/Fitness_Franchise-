@@ -10,6 +10,7 @@ import AdminMembersPage from './AdminMembersPage.jsx'
 import AdminCoachesPage from './AdminCoachesPage.jsx'
 import AdminAssignmentsPage from './AdminAssignmentsPage.jsx'
 import AdminEquipmentPage from './AdminEquipmentPage.jsx'
+import AdminSimulationPage from './AdminSimulationPage.jsx'
 import './StatisticsPage.css'
 import './AdminPage.css'
 import './AdminPremium.css'
@@ -20,12 +21,14 @@ const ADMIN_NAV_ITEMS = [
   ['admin-coaches', 'Coachs', 'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
   ['admin-assignments', 'Attributions', 'M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4'],
   ['admin-equipment', 'Machines', 'M3 8v8m4-11v14M7 12h10m0-7v14m4-11v8'],
+  ['admin-simulation', 'Simulation', 'M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0'],
 ]
 
 export default function AdminPage({ onNavigate, currentPage = 'admin' }) {
   return <div className="admin-page">
     <AdminShell onNavigate={onNavigate} navItems={ADMIN_NAV_ITEMS} currentPage={currentPage}>
-      {currentPage === 'admin-members' ? <AdminMembersPage />
+      {currentPage === 'admin-simulation' ? <AdminSimulationPage />
+        : currentPage === 'admin-members' ? <AdminMembersPage />
         : currentPage === 'admin-coaches' ? <AdminCoachesPage />
           : currentPage === 'admin-assignments' ? <AdminAssignmentsPage />
             : currentPage === 'admin-equipment' ? <AdminEquipmentPage /> : <AdminOverview />}

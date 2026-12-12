@@ -37,6 +37,7 @@ test('premium ADMIN dashboard loads real statistics and preserves MEMBER navigat
     assert.match(admin, /aria-label="Coachs" title="Coachs"/)
     assert.ok(admin.includes('aria-label="Attributions" title="Attributions"'))
     assert.ok(admin.includes('aria-label="Machines" title="Machines"'))
+    assert.ok(admin.includes('aria-label="Simulation" title="Simulation"'))
     assert.ok(!admin.includes('aria-label="Machines" aria-disabled="true"'))
     const assignments = render(createElement(AdminPage, {
       currentPage: 'admin-assignments', onNavigate() {},
@@ -57,6 +58,10 @@ test('premium ADMIN dashboard loads real statistics and preserves MEMBER navigat
     assert.doesNotMatch(admin, /Ctrl \+ K|\+17%|\+0%/)
     assert.doesNotMatch(admin, /<canvas|<table|Mes statistiques|Mes séances/)
     assert.match(admin, /Se déconnecter/)
+    const simulation = render(createElement(AdminPage, { currentPage: 'admin-simulation', onNavigate() {} }))
+    assert.match(simulation, /Simulation temporelle/)
+    assert.match(simulation, /JOURNAL CHRONOLOGIQUE/)
+    assert.match(simulation, /Avancer :/)
     const cards = admin.match(/<dl[^>]*aria-label="Statistiques administrateur"[\s\S]*?<\/dl>/)?.[0]
     assert.ok(cards, 'ADMIN statistics must have an accessible group')
     assert.deepEqual([...cards.matchAll(/<dt\b[^>]*>(.*?)<\/dt>/g)].map(match => match[1]),

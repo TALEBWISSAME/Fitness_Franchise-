@@ -19,10 +19,10 @@ class BadgeApiTest {
     @MockitoBean BadgeService service;
     @Test void identityComesFromSessionAndSyncRequiresCsrf() throws Exception {
         mvc.perform(get("/api/me/badges")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/me/badges/sync").with(user("a"))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/me/badges/sync").with(user("a").roles("MEMBER"))).andExpect(status().isForbidden());
         verifyNoInteractions(service);
-        mvc.perform(get("/api/me/badges?adherentId=999").with(user("a"))).andExpect(status().isOk());verify(service).list("a");
-        mvc.perform(post("/api/me/badges/sync").with(user("a")).with(csrf()).contentType("application/json").content("{\"completedSessions\":999,\"adherentId\":999}"))
+        mvc.perform(get("/api/me/badges?adherentId=999").with(user("a").roles("MEMBER"))).andExpect(status().isOk());verify(service).list("a");
+        mvc.perform(post("/api/me/badges/sync").with(user("a").roles("MEMBER")).with(csrf()).contentType("application/json").content("{\"completedSessions\":999,\"adherentId\":999}"))
             .andExpect(status().isOk());verify(service).sync("a");
     }
 }
