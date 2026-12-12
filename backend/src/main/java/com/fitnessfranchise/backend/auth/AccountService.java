@@ -42,7 +42,7 @@ public class AccountService {
     }
     private AccountProfile personalProfile(AccountStore.Account account) {
         Boolean verified = account.role() == Role.MEMBER
-                ? emailConfirmation.map(confirmation -> confirmation.isVerified(account.id())).orElse(null)
+                ? emailConfirmation.map(confirmation -> confirmation.verificationStatus(account.id())).orElse(null)
                 : null;
         return AccountProfile.from(account, verified);
     }
@@ -52,7 +52,8 @@ public class AccountService {
         if (account.role() == Role.MEMBER && memberAccess.isPresent()) {
             var state = memberAccess.get().find(account.email())
                     .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
-            return new MemberAccess.MemberPrincipal(account, state);
+            boolean emailAllowed = emailConfirmation.map(confirmation -> confirmation.canLogin(account.id())).orElse(true);
+            return new MemberAccess.MemberPrincipal(account, state, emailAllowed);
         }
         if (account.role() == Role.COACH && coachAccess.isPresent()) {
             var state = coachAccess.get().find(account.email())

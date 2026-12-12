@@ -55,7 +55,7 @@ class EmailConfirmationService {
 
     void prepare(AccountStore.Account account) {
         String token = generateToken();
-        issueToken(account.id(), token);
+        createInitialToken(account.id(), token);
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
@@ -66,10 +66,11 @@ class EmailConfirmationService {
     }
 
     ResendResult resend(AccountStore.Account account) {
+        Boolean verified = verificationStatus(account.id());
+        // Accounts created before confirmation was enabled have no row and remain exempt.
+        if (verified == null || verified) return ResendResult.ALREADY_VERIFIED;
         String token = generateToken();
-        if (!issueToken(account.id(), token)) {
-            return isVerified(account.id()) ? ResendResult.ALREADY_VERIFIED : ResendResult.TOO_SOON;
-        }
+        if (!rotatePendingToken(account.id(), token)) return ResendResult.TOO_SOON;
         return send(account.id(), account.email(), token) ? ResendResult.SENT : ResendResult.DELIVERY_FAILED;
     }
 
@@ -79,16 +80,22 @@ class EmailConfirmationService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
     }
 
-    private boolean issueToken(Long accountId, String token) {
-        // Every issuance uses the same lifetime, so comparing expiries also compares issuance times.
-        return jdbc.update("""
-                INSERT INTO public.email_confirmations AS current_token (adherent_id, token_hash, expires_at)
+    private void createInitialToken(Long accountId, String token) {
+        jdbc.update("""
+                INSERT INTO public.email_confirmations (adherent_id, token_hash, expires_at)
                 VALUES (?, ?, statement_timestamp() + INTERVAL '24 hours')
-                ON CONFLICT (adherent_id) DO UPDATE
-                SET token_hash = EXCLUDED.token_hash, expires_at = EXCLUDED.expires_at
-                WHERE current_token.confirmed_at IS NULL
-                    AND current_token.expires_at <= EXCLUDED.expires_at - INTERVAL '60 seconds'
-                """, accountId, hash(token)) == 1;
+                """, accountId, hash(token));
+    }
+
+    private boolean rotatePendingToken(Long accountId, String token) {
+        // Reissuing rotates the one-time token and is limited to once per 60 seconds.
+        return jdbc.update("""
+                UPDATE public.email_confirmations
+                SET token_hash = ?, expires_at = statement_timestamp() + INTERVAL '24 hours'
+                WHERE adherent_id = ? AND confirmed_at IS NULL
+                    -- expires_at is issued_at + 24 hours; infer issued_at to enforce the cooldown.
+                    AND expires_at <= statement_timestamp() + INTERVAL '23 hours 59 minutes'
+                """, hash(token), accountId) == 1;
     }
 
     boolean confirm(String token) {
@@ -99,11 +106,21 @@ class EmailConfirmationService {
                 """, hash(token)) == 1;
     }
 
+    Boolean verificationStatus(Long accountId) {
+        return jdbc.query("""
+                SELECT confirmed_at IS NOT NULL AS verified
+                FROM public.email_confirmations WHERE adherent_id = ?
+                """, (row, index) -> row.getBoolean("verified"), accountId)
+                .stream().findFirst().orElse(null);
+    }
+
+    boolean canLogin(Long accountId) {
+        Boolean verified = verificationStatus(accountId);
+        return verified == null || verified;
+    }
+
     boolean isVerified(Long accountId) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("""
-                SELECT EXISTS (SELECT 1 FROM public.email_confirmations
-                    WHERE adherent_id = ? AND confirmed_at IS NOT NULL)
-                """, Boolean.class, accountId));
+        return Boolean.TRUE.equals(verificationStatus(accountId));
     }
 
     boolean isPending(String token) {
@@ -127,9 +144,13 @@ class EmailConfirmationService {
             content.setSubject("Confirmez votre adresse e-mail · Fitness Franchise");
             content.setText(template.replace("{{confirmationUrl}}", HtmlUtils.htmlEscape(link)), true);
             mail.send(message);
+            LOG.info("Confirmation email accepted by SMTP for account {}", accountId);
             return true;
         } catch (MessagingException | MailException error) {
-            LOG.warn("Échec SMTP pour la confirmation du compte {} ({})", accountId, error.getClass().getSimpleName());
+            Throwable cause = error;
+            while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
+            LOG.warn("SMTP failure while sending account confirmation (account {}, error {}, cause {})", accountId,
+                    error.getClass().getSimpleName(), cause.getClass().getSimpleName());
             return false;
         }
     }

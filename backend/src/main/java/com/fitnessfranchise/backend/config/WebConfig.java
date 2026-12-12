@@ -85,7 +85,8 @@ public class WebConfig implements WebMvcConfigurer {
             .authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/register", "/api/auth/login",
-                    "/api/auth/password-reset", "/api/auth/password-reset/request").permitAll()
+                    "/api/auth/password-reset", "/api/auth/password-reset/request",
+                    "/api/auth/confirm-email/resend").permitAll()
                 .requestMatchers("/api/auth/confirm-email", "/api/auth/set-coach-password").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/email-confirmation.css").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
@@ -97,10 +98,10 @@ public class WebConfig implements WebMvcConfigurer {
                 .requestMatchers(org.springframework.http.HttpMethod.PUT,
                     "/api/training/exercises/*/result").hasRole("MEMBER")
                 .requestMatchers("/api/activities", "/api/activities/dashboard",
-                    "/api/me/activity-summary", "/api/me/activity-trend", "/api/me/weekly-goal",
-                    "/api/me/email-confirmation/resend").hasRole("MEMBER")
+                    "/api/me/activity-summary", "/api/me/activity-trend", "/api/me/weekly-goal").hasRole("MEMBER")
                 .requestMatchers("/api/me/health/**", "/api/me/nutrition/**", "/api/me/meals/**",
                     "/api/me/recipes/**", "/api/me/badges/**", "/api/foods").hasRole("MEMBER")
+                .requestMatchers("/api/me/history").hasRole("MEMBER")
                 .requestMatchers("/api/me", "/api/equipments").hasAnyRole("MEMBER", "COACH", "ADMIN")
                 .anyRequest().denyAll())
             .requestCache(c -> c.disable())

@@ -4,7 +4,7 @@ export function apiResourceUrl(path) { return `${API_URL}${path}` }
 export async function requestApi(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, { ...options, credentials: 'include' })
   if (!response.ok) {
-    const error = new Error(response.status === 401 ? (path === '/auth/login' ? 'Email ou mot de passe incorrect.'
+    const error = new Error(response.status === 401 ? (path === '/auth/login' ? 'Identifiants incorrects ou adresse e-mail non confirmée. Si vous venez de créer votre compte, confirmez votre adresse ou demandez un nouveau lien.'
       : path === '/auth/register' ? 'Inscription refusée. Actualisez la page et réessayez.'
         : 'Votre session a expiré. Reconnectez-vous.')
       : response.status === 409 && path === '/auth/register' ? 'Cette adresse email est déjà utilisée.'

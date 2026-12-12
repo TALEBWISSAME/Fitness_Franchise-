@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { validateRegistration } from '../validation/registration.js'
 import { writeApi } from '../api.js'
+import { resendEmailConfirmation } from '../emailConfirmation.js'
 import { useAuth } from '../authContext.js'
 import { consumePasswordResetSuccess } from '../passwordResetNavigation.js'
 import gymBanner from '../assets/gym-banner.png'
@@ -12,6 +13,7 @@ export default function AuthForm({ mode, onNavigate }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [registrationNeedsConfirmation, setRegistrationNeedsConfirmation] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [resetEmail, setResetEmail] = useState('')
@@ -19,14 +21,23 @@ export default function AuthForm({ mode, onNavigate }) {
   const [resetSent, setResetSent] = useState(false)
   const [resetError, setResetError] = useState('')
   const [resetComplete, setResetComplete] = useState(false)
+  const [confirmationOpen, setConfirmationOpen] = useState(false)
+  const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [confirmationBusy, setConfirmationBusy] = useState(false)
+  const [confirmationMessage, setConfirmationMessage] = useState('')
+  const [confirmationError, setConfirmationError] = useState('')
 
   useEffect(() => {
     if (registering) return
     const result = consumePasswordResetSuccess(window.location.search)
-    if (!result.succeeded) return
-    setResetComplete(true)
-    window.history.replaceState(window.history.state, '',
-      `${window.location.pathname}${result.search}${window.location.hash}`)
+    if (result.succeeded) {
+      setResetComplete(true)
+      window.history.replaceState(window.history.state, '',
+        `${window.location.pathname}${result.search}${window.location.hash}`)
+    }
+    if (new URLSearchParams(window.location.search).get('email-confirmation') === 'resend') {
+      setConfirmationOpen(true)
+    }
   }, [registering])
   const fields = [
     ...(registering ? [{ name: 'displayName', label: 'Nom d’affichage', type: 'text', autoComplete: 'nickname' }] : []),
@@ -49,7 +60,8 @@ export default function AuthForm({ mode, onNavigate }) {
     setBusy(true)
     try {
       if (registering) {
-        await writeApi('/auth/register', { email: values.email.trim(), displayName: values.displayName.trim(), password: values.password })
+        const account = await writeApi('/auth/register', { email: values.email.trim(), displayName: values.displayName.trim(), password: values.password })
+        setRegistrationNeedsConfirmation(account.emailVerified === false)
         form.reset(); setSuccess(true)
       } else {
         await login(values.email.trim(), values.password)
@@ -67,6 +79,16 @@ export default function AuthForm({ mode, onNavigate }) {
     } catch {
       setResetError('La demande n’a pas pu être envoyée. Réessayez dans un instant.')
     } finally { setResetBusy(false) }
+  }
+  async function submitConfirmationResend(event) {
+    event.preventDefault()
+    if (confirmationBusy || !confirmationEmail.trim()) return
+    setConfirmationBusy(true); setConfirmationError(''); setConfirmationMessage('')
+    try {
+      const result = await resendEmailConfirmation(confirmationEmail.trim())
+      if (result.success) setConfirmationMessage(result.message)
+      else setConfirmationError(result.message)
+    } finally { setConfirmationBusy(false) }
   }
   return <div className={`auth-layout ${registering ? 'register-page' : 'login-page'}`}>
     <aside className="auth-story" aria-label="Votre espace Fitness Franchise">
@@ -93,11 +115,18 @@ export default function AuthForm({ mode, onNavigate }) {
       </div>)}
       <button className="api-button" disabled={busy} type="submit">{busy && <span className="ui-spinner" aria-hidden="true" />}{busy ? 'Veuillez patienter…' : registering ? 'Créer mon compte' : 'Accéder à mon espace'}<span aria-hidden="true">→</span></button>
       {error && <p className="ui-error" role="alert">{error}</p>}
-      {success && <p className="ui-success" role="status">Compte créé avec succès. Connectez-vous pour commencer.</p>}
+      {success && <p className="ui-success" role="status">{registrationNeedsConfirmation
+        ? 'Compte créé. Confirmez votre adresse e-mail depuis le message envoyé avant de vous connecter. Vérifiez aussi vos courriers indésirables.'
+        : 'Compte créé avec succès. Connectez-vous pour commencer.'}</p>}
       {!registering && <button className="auth-forgot-password" type="button" onClick={event => {
         const currentEmail = event.currentTarget.form?.elements.namedItem('email')?.value?.trim() ?? ''
         setResetEmail(currentEmail); setResetOpen(open => !open); setResetSent(false); setResetError('')
       }}>{resetOpen ? 'Fermer' : 'Mot de passe oublie ?'}</button>}
+      {!registering && <button className="auth-forgot-password" type="button" onClick={event => {
+        const currentEmail = event.currentTarget.form?.elements.namedItem('email')?.value?.trim() ?? ''
+        setConfirmationEmail(currentEmail); setConfirmationOpen(open => !open)
+        setConfirmationMessage(''); setConfirmationError('')
+      }}>{confirmationOpen ? 'Fermer' : 'Renvoyer l’e-mail de confirmation'}</button>}
     </form>
     {!registering && resetOpen && <form className="auth-reset-form" noValidate onSubmit={submitPasswordReset}>
       <label htmlFor="password-reset-email">Adresse e-mail du compte</label>
@@ -108,6 +137,17 @@ export default function AuthForm({ mode, onNavigate }) {
       </button>
       {resetSent && <p className="ui-success" role="status">Si un compte est associe a cette adresse, un lien de reinitialisation va etre envoye.</p>}
       {resetError && <p className="ui-error" role="alert">{resetError}</p>}
+    </form>}
+    {!registering && confirmationOpen && <form className="auth-reset-form" noValidate onSubmit={submitConfirmationResend}>
+      <label htmlFor="confirmation-resend-email">Adresse e-mail du compte</label>
+      <input id="confirmation-resend-email" type="email" autoComplete="email" required maxLength={254}
+        value={confirmationEmail} disabled={confirmationBusy}
+        onChange={event => { setConfirmationEmail(event.target.value); setConfirmationMessage(''); setConfirmationError('') }} />
+      <button className="api-button" type="submit" disabled={confirmationBusy || !confirmationEmail.trim()}>
+        {confirmationBusy ? 'Envoi en cours…' : 'Renvoyer l’e-mail de confirmation'}
+      </button>
+      {confirmationMessage && <p className="ui-success" role="status">{confirmationMessage}</p>}
+      {confirmationError && <p className="ui-error" role="alert">{confirmationError}</p>}
     </form>}
     <p className="auth-switch">{registering ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?'} <button type="button" disabled={busy} onClick={() => onNavigate(registering ? 'login' : 'register')}>{registering ? 'Se connecter' : 'Créer mon espace'}</button></p>
     <button className="auth-back" type="button" disabled={busy} onClick={() => onNavigate('home')}>← Retour à l’accueil</button>

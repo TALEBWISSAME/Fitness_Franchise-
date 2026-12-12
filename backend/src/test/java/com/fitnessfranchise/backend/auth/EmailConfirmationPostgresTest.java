@@ -54,7 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnabledIfEnvironmentVariable(named = "W01_TEST_DB_PASSWORD", matches = ".+")
 class EmailConfirmationPostgresTest {
     private static final String PATH = "/api/auth/confirm-email";
-    private static final String RESEND = "/api/me/email-confirmation/resend";
+    private static final String RESEND = "/api/auth/confirm-email/resend";
     private static final GreenMail SMTP = new GreenMail(new ServerSetup(0, "127.0.0.1", "smtp"));
     private final List<String> testEmails = new ArrayList<>();
 
@@ -81,9 +81,9 @@ class EmailConfirmationPostgresTest {
         register(email).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.role").value("MEMBER")).andExpect(jsonPath("$.emailVerified").value(false))
                 .andExpect(jsonPath("$.token").doesNotExist());
-        var memberSession = login(email);
-        mvc.perform(get("/api/me").session(memberSession))
-                .andExpect(jsonPath("$.emailVerified").value(false));
+        mvc.perform(post("/api/auth/login").with(csrf()).param("email", email)
+                .param("password", "example-password")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
         MimeMessage message = receivedMessage(email);
         assertThat(message.getSubject()).contains("Confirmez votre adresse e-mail");
         assertThat(message.isMimeType("text/html")).isTrue();
@@ -109,6 +109,7 @@ class EmailConfirmationPostgresTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Adresse e-mail confirmée !")))
                 .andExpect(content().string(containsString("http://localhost:5173/login")));
+        var memberSession = login(email);
         mvc.perform(get("/api/me").session(memberSession))
                 .andExpect(jsonPath("$.emailVerified").value(true));
         mvc.perform(put("/api/me").session(memberSession).with(csrf()).contentType("application/json")
@@ -150,59 +151,60 @@ class EmailConfirmationPostgresTest {
                 VALUES (?, 'Ancien compte', ?)
                 """, email, encoder.encode("example-password"));
         mvc.perform(get("/api/me").session(login(email))).andExpect(status().isOk())
-                .andExpect(jsonPath("$.emailVerified").value(false));
+                .andExpect(jsonPath("$.emailVerified").value(org.hamcrest.Matchers.nullValue()));
     }
 
-    @Test void resendDeliversNewLinkInvalidatesOldLinkAndEnforcesCooldown() throws Exception {
+    @Test void unauthenticatedResendDeliversNewLinkInvalidatesOldLinkAndEnforcesCooldown() throws Exception {
         String email = newEmail();
         register(email).andExpect(status().isCreated());
         String oldToken = tokenFrom((String) receivedMessage(email).getContent());
-        var session = login(email);
-        mvc.perform(post(RESEND).session(session).with(csrf())).andExpect(status().isTooManyRequests());
+        mvc.perform(post(RESEND).with(csrf()).contentType("application/json")
+                .content("{\"email\":\"" + email + "\"}"))
+                .andExpect(status().isAccepted()).andExpect(jsonPath("$.accepted").value(true));
+        assertThat(SMTP.getReceivedMessages()).hasSize(1);
         jdbc.update("""
                 UPDATE public.email_confirmations SET expires_at = statement_timestamp() + INTERVAL '23 hours 58 minutes'
                 WHERE adherent_id = (SELECT id FROM public.adherents WHERE email = ?)
                 """, email);
-        mvc.perform(post(RESEND).session(session).with(csrf()).contentType("application/json")
-                .content("{\"email\":\"other@example.test\"}")).andExpect(status().isNoContent());
+        mvc.perform(post(RESEND).with(csrf()).contentType("application/json")
+                .content("{\"email\":\"" + email + "\"}"))
+                .andExpect(status().isAccepted()).andExpect(jsonPath("$.accepted").value(true));
         var messages = SMTP.getReceivedMessages();
         assertThat(messages).hasSize(2);
         assertThat(messages[1].getAllRecipients()[0].toString()).isEqualTo(email);
         String newToken = tokenFrom((String) messages[1].getContent());
         assertThat(newToken).isNotEqualTo(oldToken);
-        mvc.perform(post(RESEND).session(login(email)).with(csrf())).andExpect(status().isTooManyRequests());
+        mvc.perform(post(RESEND).with(csrf()).contentType("application/json")
+                .content("{\"email\":\"" + email + "\"}"))
+                .andExpect(status().isAccepted());
+        assertThat(SMTP.getReceivedMessages()).hasSize(2);
+        mvc.perform(post(RESEND).with(csrf()).contentType("application/json")
+                .content("{\"email\":\"unknown@example.test\"}"))
+                .andExpect(status().isAccepted()).andExpect(jsonPath("$.accepted").value(true));
         mvc.perform(get(PATH).param("token", oldToken)).andExpect(status().isBadRequest())
                 .andExpect(content().string(containsString("/profile?email-confirmation=resend")));
         mvc.perform(post(PATH).with(csrf()).param("token", oldToken)).andExpect(status().isBadRequest());
         mvc.perform(post(PATH).with(csrf()).param("token", newToken)).andExpect(status().isOk());
-        mvc.perform(post(RESEND).session(session).with(csrf())).andExpect(status().isConflict());
-        mvc.perform(get(PATH).session(session).param("token", oldToken)).andExpect(status().isBadRequest())
+        var memberSession = login(email);
+        mvc.perform(get("/api/me").session(memberSession)).andExpect(jsonPath("$.emailVerified").value(true));
+        mvc.perform(get(PATH).session(memberSession).param("token", oldToken)).andExpect(status().isBadRequest())
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/profile?email-confirmation=resend"))));
         assertThat(SMTP.getReceivedMessages()).hasSize(2);
     }
 
-    @Test void resendRequiresMemberSessionAndCsrfAndReportsSmtpFailure() throws Exception {
+    @Test void unauthenticatedResendRequiresCsrfAndHidesDeliveryFailure() throws Exception {
         String email = newEmail();
-        String coachEmail = newEmail();
+        register(email).andExpect(status().isCreated());
         jdbc.update("""
-                INSERT INTO public.adherents (email, display_name, password_hash)
-                VALUES (?, 'Ancien compte', ?)
-                """, email, encoder.encode("example-password"));
-        jdbc.update("""
-                INSERT INTO public.adherents (email, display_name, password_hash, role)
-                VALUES (?, 'Coach compte', ?, 'COACH')
-                """, coachEmail, encoder.encode("example-password"));
-        var session = login(email);
-        mvc.perform(post(RESEND).with(csrf())).andExpect(status().isUnauthorized());
-        for (String role : List.of("COACH", "ADMIN")) {
-            String actor = role.equals("COACH") ? coachEmail : email;
-            mvc.perform(post(RESEND).with(user(actor).roles(role)).with(csrf())).andExpect(status().isForbidden());
-        }
-        mvc.perform(post(RESEND).session(session)).andExpect(status().isForbidden());
-        mvc.perform(post(RESEND).session(session).with(csrf().useInvalidToken())).andExpect(status().isForbidden());
+                UPDATE public.email_confirmations SET expires_at = statement_timestamp() + INTERVAL '23 hours 58 minutes'
+                WHERE adherent_id = (SELECT id FROM public.adherents WHERE email = ?)
+                """, email);
+        mvc.perform(post(RESEND).contentType("application/json").content("{\"email\":\"" + email + "\"}"))
+                .andExpect(status().isForbidden());
         doThrow(new MailSendException("Test SMTP failure")).when(sender).send(any(MimeMessage.class));
-        mvc.perform(post(RESEND).session(session).with(csrf())).andExpect(status().isServiceUnavailable());
-        mvc.perform(post(RESEND).session(session).with(csrf())).andExpect(status().isTooManyRequests());
+        mvc.perform(post(RESEND).with(csrf()).contentType("application/json")
+                .content("{\"email\":\"" + email + "\"}"))
+                .andExpect(status().isAccepted()).andExpect(jsonPath("$.accepted").value(true));
         assertThat(SMTP.getReceivedMessages()).isEmpty();
     }
 

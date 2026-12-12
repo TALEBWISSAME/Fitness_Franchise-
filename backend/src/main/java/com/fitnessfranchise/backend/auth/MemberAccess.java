@@ -9,9 +9,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class MemberAccess {
     private final JdbcTemplate jdbc;
+    private final Optional<EmailConfirmationService> emailConfirmation;
 
-    public MemberAccess(JdbcTemplate jdbc) {
+    public MemberAccess(JdbcTemplate jdbc, Optional<EmailConfirmationService> emailConfirmation) {
         this.jdbc = jdbc;
+        this.emailConfirmation = emailConfirmation;
     }
 
     Optional<State> find(String email) {
@@ -24,7 +26,8 @@ public class MemberAccess {
     }
 
     public boolean isSessionCurrent(Authentication authentication) {
-        return find(authentication.getName()).filter(state -> !state.blocked()).map(state ->
+        return find(authentication.getName()).filter(state -> !state.blocked())
+                .filter(state -> emailConfirmation.map(service -> service.canLogin(state.id())).orElse(true)).map(state ->
                 authentication.getPrincipal() instanceof MemberPrincipal principal
                         ? principal.accountId == state.id() && principal.accessVersion == state.version()
                         : state.version() == 0).orElse(false);
@@ -36,8 +39,8 @@ public class MemberAccess {
         private final long accountId;
         private final long accessVersion;
 
-        MemberPrincipal(AccountStore.Account account, State state) {
-            super(account.email(), account.passwordHash(), !state.blocked(), true, true, true,
+        MemberPrincipal(AccountStore.Account account, State state, boolean emailAllowed) {
+            super(account.email(), account.passwordHash(), !state.blocked() && emailAllowed, true, true, true,
                     org.springframework.security.core.authority.AuthorityUtils.createAuthorityList("ROLE_MEMBER"));
             accountId = state.id();
             accessVersion = state.version();
