@@ -50,14 +50,14 @@
 .history-day ol { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:12px;list-style:none;padding:0;margin:0;border:0; }
 .history-event { position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:250px;aspect-ratio:1;padding:0;border:1px solid #ffffff1b;border-radius:8px;background:linear-gradient(145deg,#172023,#0e1416);transition:transform 200ms,border-color 200ms; }
 .history-event-visual { position:relative;isolation:isolate;display:grid;place-items:center;flex-shrink:0;width:100%;height:100px;overflow:hidden;color:var(--history-accent);background:var(--history-tint); }
-.history-event[data-category='HEALTH'] .history-event-visual::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1114e8,#0b1114a8),var(--event-photo,url('/images/fitness-premium/functional.png')) center/cover;transition:transform 550ms ease; }
+.history-event[data-category='HEALTH'] .history-event-visual::before { content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#0b1114b8,#0b111475),var(--event-photo,url('/images/fitness-premium/functional.png')) center/cover;transition:transform 550ms ease; }
 .history-event[data-subject='INJURY'] { --event-photo:url('/images/fitness-premium/lower-body.png'); }
 .history-event[data-subject='ALLERGY'] { --event-photo:url('/images/fitness-premium/gym-interior.png'); }
 .history-event[data-subject='MEASUREMENTS'] { --event-photo:url('/images/fitness-premium/upper-body.png'); }
-.history-event-visual > svg:not(.trophy-medal) { width:28px;height:28px;padding:8px;box-sizing:content-box;border:1px solid #ffffff20;border-radius:50%;background:#0b0d0e70; }
+.history-event-visual > svg:not(.trophy-medal) { position:relative;z-index:1;width:28px;height:28px;padding:8px;box-sizing:content-box;border:1px solid #ffffff20;border-radius:50%;background:#0b0d0e70; }
 .member-history .history-event-visual .trophy-medal { width:77px;height:87px;margin:0; }
 .member-history .history-event-visual .recipe-photo { width:100%;height:100%;overflow:hidden;border-radius:0;background:#172023; }
-.member-history .recipe-photo img { width:100%;height:100%;object-fit:cover;transition:transform 550ms ease; }
+.member-history .recipe-photo img { display:block;width:100%;height:100%;object-fit:cover;transition:transform 550ms ease; }
 .member-history .recipe-photo-placeholder { display:grid;place-items:center;width:100%;height:100%;color:#9eafb7; }
 .member-history .recipe-photo-placeholder svg { width:28px;height:28px; }
 .history-event-content { flex:1;min-width:0;padding:12px 14px; }

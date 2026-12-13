@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { getApi } from '../api.js'
+import { getApi, apiResourceUrl } from '../api.js'
 import { readHealthDescription } from '../utils/healthDescription.js'
 import RecipePhoto from '../components/RecipePhoto.jsx'
 import TrophyMedal from '../components/TrophyMedal.jsx'
+import { mealCategoryPhoto } from '../utils/recipePhotoSources.js'
 import './MemberHistory.css'
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' })
@@ -89,7 +90,7 @@ export default function MemberHistory({ onNavigate }) {
     {result.loading ? <p className="history-state" role="status">Chargement de l’historique…</p> : result.error ? <p role="alert" className="profile-message profile-message-error">{result.error}</p> : visible.length ? <div className="history-timeline">{[...days].map(([date,events])=><section className="history-day" key={date} aria-label={dateFormat.format(new Date(`${date}T12:00:00Z`))}>
       <header className="history-day-heading"><span aria-hidden="true" /><h3><time dateTime={date}>{dateFormat.format(new Date(`${date}T12:00:00Z`))}</time></h3><small>{events.length} élément{events.length>1?'s':''}</small></header>
       <ol>{events.map(entry=><li className="history-event" key={entry.key} data-category={entry.category} data-metal={entry.badge?.code} data-subject={entry.subject}>
-        <div className="history-event-visual">{entry.meal ? <RecipePhoto recipeId={entry.meal.recipeId} thumbnail /> : entry.badge ? <TrophyMedal code={entry.badge.code} /> : <HistoryIcon kind={entry.subject} />}</div>
+        <div className="history-event-visual">{entry.meal ? <RecipePhoto recipeId={entry.meal.recipeId} thumbnail src={entry.meal.hasPhoto ? apiResourceUrl(`/me/meals/${entry.meal.id}/photo`) : undefined} fallbackSrc={mealCategoryPhoto(entry.meal.type)} /> : entry.badge ? <TrophyMedal code={entry.badge.code} /> : <HistoryIcon kind={entry.subject} />}</div>
         <div className="history-event-content"><span className="history-kind">{entry.category==='HEALTH'?'Santé':entry.category==='NUTRITION'?'Nutrition':'Trophée obtenu'}</span><h4>{entry.title}</h4>
           {entry.meal ? <p>{entry.meal.consumedPortions} portion(s) consommée(s){entry.meal.totals.calories.partial && ' · Total partiel'}</p> : entry.category!=='BADGES' && <p>{entry.detail}</p>}
           {entry.timestamp && <time className="history-event-time" dateTime={entry.timestamp}>{entry.badge ? `Obtenu le ${dateFormat.format(new Date(entry.timestamp))}` : timeFormat.format(new Date(entry.timestamp))}</time>}
