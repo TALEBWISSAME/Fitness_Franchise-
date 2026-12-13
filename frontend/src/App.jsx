@@ -83,7 +83,7 @@ function App() {
   }
 
   return (
-    <div className={`app app-shell${publicPage ? ' app-home' : ''}${currentPage === 'login' ? ' app-login' : ''}${currentPage === 'register' ? ' app-register' : ''}${currentPage === 'training' ? ' app-coaching' : ''} horizontal-layout`}>
+    <div className={`app app-shell${publicPage ? ' app-home' : ''}${currentPage === 'login' ? ' app-login' : ''}${currentPage === 'register' ? ' app-register' : ''}${['coach', 'training'].includes(currentPage) ? ' app-coaching' : ''} horizontal-layout`}>
       <a className="skip-link" href="#main-content">
         Aller au contenu
       </a>
@@ -91,7 +91,7 @@ function App() {
       <ApplicationNavigation user={user} role={role} currentPage={currentPage} onNavigate={navigate} />
       <div className="content-layout">
         <main className="main" id="main-content" tabIndex={-1}>
-          {user && !publicPage && currentPage !== 'training' && <div className="member-toolbar"><span><span className="member-presence" />Bonjour, <strong>{user.displayName}</strong></span><div>{role === 'MEMBER' && <button className="button-outline" type="button" onClick={() => navigate('statistics')}>Ma progression</button>} <button className="button-outline" type="button" disabled={loggingOut} onClick={async () => {
+          {user && !publicPage && !['coach', 'training'].includes(currentPage) && <div className="member-toolbar"><span><span className="member-presence" />Bonjour, <strong>{user.displayName}</strong></span><div>{role === 'MEMBER' && <button className="button-outline" type="button" onClick={() => navigate('statistics')}>Ma progression</button>} <button className="button-outline" type="button" disabled={loggingOut} onClick={async () => {
             setLoggingOut(true)
             try { await logout(); setLogoutError(''); navigate('login') } catch { setLogoutError('Déconnexion impossible. Réessayez.') }
             finally { setLoggingOut(false) }
@@ -99,7 +99,7 @@ function App() {
           {logoutError && <p className="ui-error" role="alert">{logoutError}</p>}
           <div key={`${user?.id ?? 'anonymous'}:${role ?? ''}`}>
           {currentPage === 'session-loading' && <p role="status">Vérification de votre session…</p>}
-          {currentPage === 'coach' && <CoachPage user={user} />}
+          {currentPage === 'coach' && <CoachPage onNavigate={navigate} />}
           {['admin', 'admin-members', 'admin-coaches', 'admin-assignments', 'admin-equipment', 'admin-simulation'].includes(currentPage) && <AdminPage onNavigate={navigate} currentPage={currentPage} />}
           {currentPage === 'home' && <HomePage onNavigate={navigate} />}
           {currentPage === 'equipment' && <EquipmentPage onNavigate={navigate} initialCategory={equipmentCategory} />}
