@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitness Franchise | Soutenance finale</title><link rel="stylesheet" href="slides.css">
+</head>
+<body><main class="deck">
+  <section class="slide cover">
+    <img class="cover-photo" src="assets/gym-interior.png" alt="Salle de sport, photographie d'ambiance">
+    <div class="cover-shade"></div><div class="cover-content">
+      <img class="logo" src="assets/logo.png" alt="Fitness Franchise">
+      <p class="eyebrow">SOUTENANCE FINALE · MASTER INFORMATIQUE</p>
+      <h1>Fitness<br><em>Franchise</em></h1>
+      <p class="cover-thesis">Comment relier le suivi sportif, le coaching et l'administration dans un produit unique ?</p>
+      <div class="orange-rule"></div>
+      <p class="names">Wissame Taleb <span>·</span> Lamia Taleb <span>·</span> Meriem Takdjerad</p>
+      <p class="cover-sub">Pilotage Scrum · développement · intégration · validation</p>
+    </div><div class="cover-tag">10 DIAPOS · 9 MIN 45 S</div>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">02 · CONTEXTE, PÉRIMÈTRE ET VALEUR</div><h2>Un parcours cohérent pour la salle et ses adhérents</h2><p class="subtitle">Problématique : relier l'activité, l'accompagnement et la gestion sans fragmenter les données ni les droits.</p></header>
+    <div class="scope-columns">
+      <article class="scope-main"><div class="scope-icon">01</div><h3>Adhérent</h3><p>Historique des séances, objectifs, programmes, santé, nutrition et badges.</p><span class="scope-value">Valeur : visibilité sur son parcours</span></article>
+      <article><div class="scope-icon">02</div><h3>Coach</h3><p>Adhérents attribués, programmes personnalisés, calendrier et performances.</p><span class="scope-value">Valeur : accompagnement ciblé</span></article>
+      <article><div class="scope-icon">03</div><h3>Administrateur</h3><p>Comptes, rôles, attributions coach-adhérent, machines et indicateurs.</p><span class="scope-value">Valeur : gestion centralisée</span></article>
+    </div>
+    <div class="scope-bottom"><b>Valeur métier</b><span>Une lecture partagée du parcours, avec des droits propres à chaque rôle.</span><span class="scope-source">Référentiel : backlog et objectifs de Sprint 3. Aucun cahier des charges client signé n'est archivé.</span></div>
+    <footer><span>Sources : docs/sprints/sprint1.md · SPRINT 03</span><span>02 / 10</span></footer>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">03 · ORGANISATION SCRUM</div><h2>Planifier, construire, inspecter, ajuster</h2><p class="subtitle">Une équipe de trois développeurs a découpé le backlog en incréments démontrables.</p></header>
+    <div class="scrum-cycle">
+      <div><span>1</span><h3>Planification</h3><p>Besoin → User Story → priorité et objectif de sprint.</p></div><b>›</b>
+      <div><span>2</span><h3>Réalisation</h3><p>Tâches réparties, intégration régulière du code et des contrats API.</p></div><b>›</b>
+      <div><span>3</span><h3>Revue et ajustement</h3><p>Vérifier l'incrément, noter les écarts et réviser les priorités.</p></div>
+    </div>
+    <div class="scrum-bottom">
+      <div><strong>Wissame</strong><span>Coordination Scrum documentée au Sprint 1 · backend, comptes, sécurité et administration.</span></div>
+      <div><strong>Lamia</strong><span>Base et équipements au démarrage · coaching, programmes et calendrier.</span></div>
+      <div><strong>Meriem</strong><span>Interface initiale · santé, nutrition et badges.</span></div>
+    </div>
+    <div class="source-note">GitHub Projects est mentionné dans les documents ; aucune capture/export authentique du tableau n'est archivé, donc aucun état de cartes n'est reconstitué.</div>
+    <footer><span>Sources : Sprint 1 · SPRINT 02 · SPRINT 03 · historique Git</span><span>03 / 10</span></footer>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">04 · PLANIFICATION ET ÉCONOMIE</div><h2>Un chiffrage professionnel, partiel et explicite</h2><p class="subtitle">Le coût ci-dessous valorise une estimation de charge documentée, pas le temps réellement passé.</p></header>
+    <div class="timeline">
+      <div class="time-item"><strong>SPRINT 1</strong><b>5–13 oct. 2026</b><span>Socle technique et premier flux d'activité.</span></div>
+      <div class="time-item"><strong>SPRINT 2</strong><b>Revue prévue le 2 nov.</b><span>Suivi adhérent. Début et fin réels non consignés.</span></div>
+      <div class="time-item"><strong>SPRINT 3</strong><b>Durée prévue : 1 semaine</b><span>Administration, coaching, santé, nutrition. Dates calendaires non consignées.</span></div>
+    </div>
+    <div class="budget-panel">
+      <div class="budget-number"><span>HYPOTHÈSE DE VALORISATION</span><strong>35 €<small> / h</small></strong><em>coût horaire chargé provisoire</em></div>
+      <div class="budget-calc"><div><span>Charge planifiée Sprint 2</span><b>37,5 h-personnes</b><strong>1 312,50 €</strong></div><div><span>Avec réserve documentée de 7 h</span><b>44,5 h de capacité</b><strong>1 557,50 €</strong></div></div>
+    </div>
+    <div class="budget-foot"><b>À retenir</b> Estimation de Sprint 2 seulement. Les dépenses réelles et coûts techniques ne sont pas consignés ; les charges des Sprints 1 et 3 ne permettent pas un budget total fiable.</div>
+    <footer><span>Source : SPRINT 02, estimation révisée · hypothèse de coût : équipe, 35 €/h</span><span>04 / 10</span></footer>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">05 · ARCHITECTURE</div><h2>Séparer l'interface, le métier et les données</h2><p class="subtitle">Le découpage permet à trois développeurs de travailler en parallèle sur des contrats communs.</p></header>
+    <div class="architecture">
+      <div class="arch-client"><b>React + Vite</b><span>Espaces et navigation par rôle</span></div><div class="arch-arrow">REST / JSON ›</div>
+      <div class="arch-api"><b>Spring Boot</b><span>API · services métier · Spring Security</span><small>Session et contrôles d'accès serveur</small></div><div class="arch-arrow">›</div>
+      <div class="arch-db"><b>PostgreSQL</b><span>Comptes · activités · programmes · suivi</span></div>
+      <div class="arch-sim"><b>Simulateur Python</b><span>Équipement et scénario temporel</span></div><div class="arch-arrow sim-arrow">API REST ›</div>
+      <div class="arch-principles"><span><b>Pourquoi React ?</b> composants d'interface réutilisables</span><span><b>Pourquoi Spring Boot ?</b> services séparés et règles centralisées</span><span><b>Pourquoi PostgreSQL ?</b> relations métier et intégrité des données</span></div>
+    </div>
+    <div class="architecture-note">Le simulateur envoie ses événements via l'API ; les vues consomment les données du backend.</div>
+    <footer><span>Architecture constatée dans le dépôt intégré · API REST</span><span>05 / 10</span></footer>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">06 · INCRÉMENTS DES SPRINTS 1 ET 2</div><h2>Du premier flux au suivi individuel</h2><p class="subtitle">Le projet passe d'un socle exécutable à un parcours d'entraînement consultable.</p></header>
+    <div class="sprints-layout">
+      <div class="sprint-flow">
+        <div class="sprint-block"><label>SPRINT 1 · 5–13 OCTOBRE</label><h3>Établir le socle</h3><p>React · API Spring Boot · PostgreSQL · simulateur d'équipement.</p><div class="flow-mini"><span>Équipement</span><i>›</i><span>API</span><i>›</i><span>Base</span></div></div>
+        <div class="sprint-block"><label>SPRINT 2 · REVUE PRÉVUE 2 NOVEMBRE</label><h3>Rendre l'activité lisible</h3><p>Profil, séances, filtres, statistiques, courbe hebdomadaire et objectif.</p><div class="proof-box"><b>Essai manuel rapporté</b><span>16 min · 2,74 km · HTTP 202 · ligne vérifiée dans PostgreSQL</span></div></div>
+      </div>
+      <figure class="evidence-shot"><img src="assets/sprint2-progress-chart.png" alt="Capture réelle du suivi adhérent du Sprint 2"><figcaption>Capture authentique · 30 oct. 2026 · compte fictif de documentation</figcaption></figure>
+    </div>
+    <div class="sprint-note">La période exacte du Sprint 2 n'est pas archivée. Le rapport de réalisation est daté du 1er novembre 2026.</div>
+    <footer><span>Sources : docs/sprints/sprint1.md · docs/Rapport de réalisation Sprint 2.md</span><span>06 / 10</span></footer>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">07 · SPRINT 3 · CONTRIBUTIONS</div><h2>Trois contributions, un parcours intégré</h2><p class="subtitle">Chaque membre présente les fonctions qu'il a développées et leur point de raccordement.</p></header>
+    <div class="members">
+      <article class="member wissame"><div class="member-head"><span>01</span><div><h3>Wissame Taleb</h3><small>Comptes · sécurité · administration</small></div></div><p>Rôles, accès, confirmation e-mail, gestion des comptes, attributions et machines.</p><figure><img src="assets/admin-dashboard.png" alt="Capture authentique du tableau de bord administrateur"><figcaption>Administration · capture de test</figcaption></figure></article>
+      <article class="member lamia"><div class="member-head"><span>02</span><div><h3>Lamia Taleb</h3><small>Coaching · programmes · calendrier</small></div></div><p>Suivi des adhérents attribués, exercices, progression et séances planifiées.</p><figure><img src="assets/coach-space-redacted.png" alt="Capture authentique de l'espace coach, adresses masquées"><figcaption>Espace coach · adresses masquées</figcaption></figure></article>
+      <article class="member meriem"><div class="member-head"><span>03</span><div><h3>Meriem Takdjerad</h3><small>Santé · nutrition · badges</small></div></div><p>Mesures et consentements, journal des repas et macros, badges selon les règles métier.</p><div class="health-flow"><span>Données adhérent</span><i>›</i><span>Consentement</span><i>›</i><span>Accès coach contrôlé</span></div><div class="visual-disclosure">Parcours fonctionnel schématique · aucune capture récente de ces écrans n'est archivée.</div></article>
+    </div>
+    <footer><span>Sources : SPRINT 03 · captures authentiques des espaces disponibles</span><span>07 / 10</span></footer>
+  </section>
+
+  <section class="slide">
+    <header><div class="kicker">08 · INTÉGRATION, RISQUES ET QUALITÉ</div><h2>Raccorder sans ouvrir les accès</h2><p class="subtitle">Les conflits ont été résolus aux frontières entre navigation, schéma de données et règles de sécurité.</p></header>
+    <div class="integration-table">
+      <div class="integration-row row-head"><b>RISQUE / ÉCART</b><b>RÉPONSE APPORTÉE</b><b>CONTRÔLE</b></div>
+      <div class="integration-row"><span>Routes et navigation partagées</span><span>Fusion des composants et routes React, en conservant les espaces.</span><b>Parcours navigateur</b></div>
+      <div class="integration-row"><span>Schémas locaux divergents</span><span>Copies restaurées, migrations compatibles, contrôle des données.</span><b>PostgreSQL isolé</b></div>
+      <div class="integration-row"><span>Rôle coach trop large</span><span>Vérification serveur de l'attribution et du consentement santé.</span><b>Tests d'accès</b></div>
+    </div>
+    <div class="security-strip"><span><b>Accès</b> rôle + propriété + consentement</span><span><b>Intégrité</b> contrôles API et base</span><span><b>Régression</b> parcours historiques conservés</span></div>
+    <div class="risk-note">Exemple d'intégration : un coach voit uniquement les adhérents qui lui sont affectés ; la lecture santé dépend aussi du partage choisi par l'adhérent.</div>
+    <footer><span>Sources : docs/tests/integration-sprint3.txt · rapport d'intégration du 8 déc. 2026</span><span>08 / 10</span></footer>
+  </section>
+
+  <section class="slide demo-slide">
+    <header><div class="kicker">09 · DÉMONSTRATION EN DIRECT · 2 MINUTES</div><h2>Observer le scénario évoluer dans le temps</h2><p class="subtitle">Lamia pilote la démonstration ; les indicateurs affichés viennent du backend et de PostgreSQL.</p></header>
+    <div class="demo-layout">
+      <div class="demo-clock"><div class="clock-ring"><strong>02:00</strong><span>DÉMO RÉELLE</span></div><p>Ouvrir <b>/admin/simulation</b><br>sur l'environnement de démonstration préparé.</p><div class="demo-warning">Ne pas réinitialiser la base principale pendant la soutenance.</div></div>
+      <div class="demo-timeline">
+        <div><time>00:00–00:30</time><b>Démarrer</b><span>État, jour courant et progression du scénario.</span></div>
+        <div><time>00:30–01:00</time><b>Pause · reprise</b><span>Confirmer les transitions d'état visibles.</span></div>
+        <div><time>01:00–01:30</time><b>Accélérer</b><span>Montrer séances et utilisation des machines.</span></div>
+        <div><time>01:30–02:00</time><b>Lire les résultats</b><span>Comparer repas, badges et bilan du scénario.</span></div>
+      </div>
+    </div>
+    <div class="demo-indicators"><span>SÉANCES CUMULÉES</span><i></i><span>REPAS</span><i></i><span>BADGES</span><i></i><span>MACHINES</span></div>
+    <div class="source-note">Aucune capture récente du simulateur à 30/30 n'est archivée ; la diapositive décrit le protocole, pas un résultat illustré.</div>
+    <footer><span>Simulateur temporel · démonstration live Lamia · données réelles du backend</span><span>09 / 10</span></footer>
+  </section>
+
+  <section class="slide closing">
+    <header><div class="kicker">10 · BILAN ET PERSPECTIVES</div><h2>Un produit intégré, une validation à dater</h2><p class="subtitle">Les résultats ci-dessous sont ceux consignés dans le rapport d'intégration du 8 décembre 2026.</p></header>
+    <div class="results">
+      <div><strong>101</strong><span>tests frontend</span><small>0 échec rapporté</small></div>
+      <div><strong>186</strong><span>tests backend</span><small>0 échec, 0 ignoré rapporté</small></div>
+      <div class="result-details"><b>Validation complémentaire</b><p>83 groupes navigateur · 44 Nutrition · 22 Santé · 12 Badges/Activités · 5 consultation coach.</p><small>Groupes complémentaires, non additionnés aux tests unitaires. Tests sur environnements isolés ; non recomptés sur le HEAD actuel.</small></div>
+    </div>
+    <div class="gmail-line"><span class="gmail-dot"></span><p><b>Confirmation Gmail :</b> parcours complet déclaré fonctionnel par l'équipe lors de son dernier essai ; un courriel de confirmation est visible dans la boîte le 12 décembre 2026. Non rejoué ici.</p></div>
+    <div class="future"><b>Pour la suite</b><span>Mesurer la charge réelle · stabiliser une répétition de démonstration · consolider la traçabilité du backlog et les captures d'acceptation.</span></div>
+    <div class="closing-words">Trois sprints pour construire. Une intégration pour relier. Des contrôles pour sécuriser.</div>
+    <footer><span>Source : docs/pr/integration-finale-20261208.md · état Gmail rapporté le 12 déc.</span><span>10 / 10</span></footer>
+  </section>
+</main></body></html>
